@@ -1,0 +1,183 @@
+import {
+  MoreHorizontal,
+  PlusCircle,
+  Users
+} from "lucide-react"
+
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs"
+
+const users = [
+    { name: 'Admin User', role: 'Admin', status: 'Approved', joined: '2023-01-15' },
+    { name: 'Staff User 1', role: 'Staff', status: 'Approved', joined: '2023-02-20' },
+    { name: 'Staff User 2', role: 'Staff', status: 'Pending', joined: '2024-07-20' },
+    { name: 'Staff User 3', role: 'Staff', status: 'Approved', joined: '2023-05-10' },
+];
+
+const appointmentTypes = [
+    { name: 'Routine Check-up', duration: '30 mins' },
+    { name: 'Ultrasound', duration: '45 mins' },
+    { name: 'Consultation', duration: '60 mins' },
+    { name: 'Lab Tests', duration: '15 mins' },
+]
+
+export default function SettingsPage() {
+  return (
+    <Tabs defaultValue="users">
+      <TabsList className="grid w-full grid-cols-2">
+        <TabsTrigger value="users">User Management</TabsTrigger>
+        <TabsTrigger value="scheduling">Scheduling</TabsTrigger>
+      </TabsList>
+      <TabsContent value="users">
+        <Card>
+          <CardHeader>
+            <CardTitle>Users</CardTitle>
+            <CardDescription>
+              Manage system users and their roles.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Role</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Joined Date</TableHead>
+                  <TableHead>
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {users.map(user => (
+                <TableRow key={user.name}>
+                  <TableCell className="font-medium">{user.name}</TableCell>
+                  <TableCell>
+                    <Badge variant={user.role === 'Admin' ? 'default' : 'secondary'}>{user.role}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={user.status === 'Approved' ? 'outline' : 'destructive'}>{user.status}</Badge>
+                  </TableCell>
+                  <TableCell>{user.joined}</TableCell>
+                  <TableCell>
+                     <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button aria-haspopup="true" size="icon" variant="ghost">
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          {user.status === 'Pending' && <DropdownMenuItem>Approve User</DropdownMenuItem>}
+                          <DropdownMenuItem>Change Role</DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem className="text-destructive">Delete User</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </TabsContent>
+      <TabsContent value="scheduling">
+        <div className="grid gap-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Scheduling Limits</CardTitle>
+                    <CardDescription>
+                    Set the maximum number of appointments per day and hour.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <form className="grid md:grid-cols-2 gap-4">
+                        <div className="grid gap-2">
+                            <Label htmlFor="daily-limit">Daily Limit</Label>
+                            <Input id="daily-limit" type="number" defaultValue="20" />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="hourly-limit">Hourly Limit</Label>
+                            <Input id="hourly-limit" type="number" defaultValue="2" />
+                        </div>
+                    </form>
+                </CardContent>
+                <CardContent>
+                    <Button>Save Changes</Button>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Appointment Types</CardTitle>
+                    <CardDescription>
+                    Manage the types of appointments available for scheduling.
+                    </CardDescription>
+                </CardHeader>
+                 <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Type Name</TableHead>
+                                <TableHead>Duration</TableHead>
+                                <TableHead><span className="sr-only">Actions</span></TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {appointmentTypes.map(type => (
+                            <TableRow key={type.name}>
+                                <TableCell className="font-medium">{type.name}</TableCell>
+                                <TableCell>{type.duration}</TableCell>
+                                <TableCell className="text-right">
+                                    <Button variant="ghost" size="icon">
+                                        <MoreHorizontal className="h-4 w-4" />
+                                    </Button>
+                                </TableCell>
+                            </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                    <Button size="sm" variant="outline" className="mt-4 gap-1">
+                        <PlusCircle className="h-3.5 w-3.5" />
+                        Add New Type
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
+      </TabsContent>
+    </Tabs>
+  )
+}
