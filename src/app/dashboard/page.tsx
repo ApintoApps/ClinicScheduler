@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Activity,
   ArrowUpRight,
@@ -37,18 +39,33 @@ import {
 } from "@/components/ui/table"
 import Link from "next/link"
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts"
+import { useEffect, useState } from "react";
 
-const chartData = [
-  { name: "Mon", total: Math.floor(Math.random() * 20) + 5 },
-  { name: "Tue", total: Math.floor(Math.random() * 20) + 5 },
-  { name: "Wed", total: Math.floor(Math.random() * 20) + 5 },
-  { name: "Thu", total: Math.floor(Math.random() * 20) + 5 },
-  { name: "Fri", total: Math.floor(Math.random() * 20) + 5 },
-  { name: "Sat", total: Math.floor(Math.random() * 20) + 5 },
-  { name: "Sun", total: Math.floor(Math.random() * 20) + 5 },
+const initialChartData = [
+  { name: "Mon", total: 0 },
+  { name: "Tue", total: 0 },
+  { name: "Wed", total: 0 },
+  { name: "Thu", total: 0 },
+  { name: "Fri", total: 0 },
+  { name: "Sat", total: 0 },
+  { name: "Sun", total: 0 },
 ]
 
 export default function Dashboard() {
+  const [chartData, setChartData] = useState(initialChartData);
+
+  useEffect(() => {
+    setChartData([
+      { name: "Mon", total: Math.floor(Math.random() * 20) + 5 },
+      { name: "Tue", total: Math.floor(Math.random() * 20) + 5 },
+      { name: "Wed", total: Math.floor(Math.random() * 20) + 5 },
+      { name: "Thu", total: Math.floor(Math.random() * 20) + 5 },
+      { name: "Fri", total: Math.floor(Math.random() * 20) + 5 },
+      { name: "Sat", total: Math.floor(Math.random() * 20) + 5 },
+      { name: "Sun", total: Math.floor(Math.random() * 20) + 5 },
+    ]);
+  }, []);
+
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
