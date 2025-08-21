@@ -45,10 +45,10 @@ body {
   .dark {
     --background: 222 47% 10%;
     --foreground: 210 40% 98%;
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 71.4% 4.1%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 71.4% 4.1%;
     --primary: 217 100% 61%;
     --primary-foreground: 0 0% 100%;
     --secondary: 217 33% 17%;
@@ -75,6 +75,7 @@ body {
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217 33% 17%;
     --sidebar-ring: 217 100% 61%;
+    --radius: 0.5rem;
   }
 }
 
