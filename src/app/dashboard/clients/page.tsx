@@ -1,3 +1,4 @@
+
 import { MoreHorizontal, PlusCircle, Search } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -45,7 +46,7 @@ const clients = [
     address: "123 Palm St, Accra",
     gestationalAge: "32 weeks",
     status: "Active",
-    avatar: "https://placehold.co/40x40.png"
+    avatar: "https://placehold.co/40x40.png?text=AM"
   },
   {
     name: "Bolanle Adebayo",
@@ -53,7 +54,7 @@ const clients = [
     address: "456 Baobab Ave, Kumasi",
     gestationalAge: "28 weeks",
     status: "Due",
-    avatar: "https://placehold.co/40x40.png"
+    avatar: "https://placehold.co/40x40.png?text=BA"
   },
   {
     name: "Chidinma Okoro",
@@ -61,7 +62,7 @@ const clients = [
     address: "789 Hibiscus Ln, Takoradi",
     gestationalAge: "36 weeks",
     status: "Overdue",
-    avatar: "https://placehold.co/40x40.png"
+    avatar: "https://placehold.co/40x40.png?text=CO"
   },
   {
     name: "Dede Ayitey",
@@ -69,7 +70,7 @@ const clients = [
     address: "101 Neem Rd, Cape Coast",
     gestationalAge: "30 weeks",
     status: "Active",
-    avatar: "https://placehold.co/40x40.png"
+    avatar: "https://placehold.co/40x40.png?text=DA"
   },
   {
     name: "Efe Amor",
@@ -77,7 +78,7 @@ const clients = [
     address: "212 Mango Blvd, Tamale",
     gestationalAge: "25 weeks",
     status: "Active",
-    avatar: "https://placehold.co/40x40.png"
+    avatar: "https://placehold.co/40x40.png?text=EA"
   },
 ];
 
