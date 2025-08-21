@@ -10,7 +10,7 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
-  title: 'ANC LAN Scheduler',
+  title: 'AintoGH ANC Scheduler',
   description: 'Antenatal Care Local Area Network Scheduler',
 };
 
