@@ -1,4 +1,7 @@
-import { MoreHorizontal, PlusCircle } from "lucide-react"
+
+'use client';
+
+import { MoreHorizontal, PlusCircle, Search, Users, Clock, CalendarIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -44,10 +47,11 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Calendar } from "@/components/ui/calendar"
-import {
-  RadioGroup,
-  RadioGroupItem
-} from "@/components/ui/radio-group"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { useState } from "react"
+import { cn } from "@/lib/utils"
+import { format } from "date-fns"
 
 
 const appointments = [
@@ -88,7 +92,48 @@ const appointments = [
   },
 ]
 
+const clientList = [
+    {
+        name: "Mary Asante",
+        phone: "233241234567",
+        region: "Kumasi, Ashanti Region",
+    },
+    {
+        name: "Grace Osei",
+        phone: "233244567890",
+        region: "Accra, Greater Accra",
+    },
+    {
+        name: "Efua Asare",
+        phone: "233209876543",
+        region: "Ho, Volta Region",
+    },
+    {
+        name: "Akwasi Mensah",
+        phone: "233201112233",
+        region: "Takoradi, Western Region",
+    },
+    {
+        name: "Yaa Boateng",
+        phone: "233554443322",
+        region: "Cape Coast, Central Region",
+    },
+];
+
+const timeSlots = [
+  { time: "8:00 - 9:00 AM", available: true },
+  { time: "9:00 - 10:00 AM", available: true },
+  { time: "10:00 - 11:00 AM", available: false },
+  { time: "11:00 - 12:00 PM", available: true },
+  { time: "1:00 - 2:00 PM", available: true },
+  { time: "2:00 - 3:00 PM", available: false },
+];
+
 export default function AppointmentsPage() {
+  const [selectedClient, setSelectedClient] = useState<string | null>(null);
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [date, setDate] = useState<Date>()
+
   return (
     <Card>
       <CardHeader>
@@ -106,35 +151,99 @@ export default function AppointmentsPage() {
                 </span>
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[800px]">
-              <DialogHeader>
-                <DialogTitle>Schedule New Appointment</DialogTitle>
-                <DialogDescription>
-                  Fill in the details to book a new appointment.
-                </DialogDescription>
-              </DialogHeader>
+            <DialogContent className="sm:max-w-4xl">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-4">
+                {/* Left Column: Select Client */}
                 <div className="space-y-4">
-                  <div className="grid gap-2">
-                    <Label htmlFor="client-name">Client</Label>
-                    <Select>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a client" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="akwasi-mensah">Akwasi Mensah</SelectItem>
-                        <SelectItem value="esi-arthur">Esi Arthur</SelectItem>
-                        <SelectItem value="kwame-ofori">Kwame Ofori</SelectItem>
-                         <SelectItem value="yaa-boateng">Yaa Boateng</SelectItem>
-                         <SelectItem value="kofi-annan">Kofi Annan</SelectItem>
-                      </SelectContent>
-                    </Select>
+                  <div className="flex items-center gap-2">
+                    <Users className="h-5 w-5 text-primary" />
+                    <h3 className="text-lg font-semibold">Select Client</h3>
                   </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="appointment-type">Appointment Type</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Search and select a client for the appointment
+                  </p>
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input placeholder="Search by name or phone number..." className="pl-8" />
+                  </div>
+                  <ScrollArea className="h-64 rounded-md border">
+                    <div className="p-2">
+                        {clientList.map(client => (
+                             <div key={client.phone}
+                                className={cn("p-3 rounded-md cursor-pointer hover:bg-muted", selectedClient === client.name && "bg-muted border border-primary")}
+                                onClick={() => setSelectedClient(client.name)}
+                            >
+                                <p className="font-semibold">{client.name}</p>
+                                <p className="text-sm text-muted-foreground">{client.phone}</p>
+                                <p className="text-sm text-muted-foreground">{client.region}</p>
+                            </div>
+                        ))}
+                    </div>
+                  </ScrollArea>
+                </div>
+                {/* Right Column: Appointment Details */}
+                <div className="space-y-4">
+                   <div className="flex items-center gap-2">
+                    <Clock className="h-5 w-5 text-primary" />
+                    <h3 className="text-lg font-semibold">Appointment Details</h3>
+                  </div>
+                   <p className="text-sm text-muted-foreground">
+                    Select date, time slot, and appointment type
+                  </p>
+                  <div className="space-y-2">
+                      <Label>Date</Label>
+                       <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant={"outline"}
+                            className={cn(
+                              "w-full justify-start text-left font-normal",
+                              !date && "text-muted-foreground"
+                            )}
+                          >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {date ? format(date, "PPP") : <span>Pick a date</span>}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                          <Calendar
+                            mode="single"
+                            selected={date}
+                            onSelect={setDate}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Time Slot</Label>
+                    <div className="space-y-2">
+                      {timeSlots.map((slot) => (
+                        <div
+                           key={slot.time}
+                          className={cn(
+                            "flex items-center justify-between rounded-md border p-3 cursor-pointer",
+                            selectedTime === slot.time && "border-primary",
+                            !slot.available && "opacity-50 cursor-not-allowed"
+                          )}
+                           onClick={() => slot.available && setSelectedTime(slot.time)}
+                        >
+                          <span>{slot.time}</span>
+                          <Badge
+                            variant={slot.available ? "secondary" : "destructive"}
+                            className={cn(slot.available ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800')}
+                           >
+                            {slot.available ? "Available" : "Full"}
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                   <div className="space-y-2">
+                    <Label>Appointment Type</Label>
                     <Select>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a type" />
+                        <SelectValue placeholder="Select appointment type" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="routine">Routine Check-up</SelectItem>
@@ -144,59 +253,13 @@ export default function AppointmentsPage() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="grid gap-2">
-                    <Label>Appointment Date</Label>
-                     <Calendar
-                        mode="single"
-                        className="rounded-md border"
-                      />
-                  </div>
-                </div>
-                 <div className="space-y-4">
-                   <Label>Time Slot</Label>
-                    <RadioGroup defaultValue="9am" className="grid grid-cols-2 gap-4">
-                      <div>
-                        <RadioGroupItem value="9am" id="9am" className="peer sr-only" />
-                        <Label htmlFor="9am" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
-                          09:00 AM
-                        </Label>
-                      </div>
-                      <div>
-                        <RadioGroupItem value="10am" id="10am" className="peer sr-only" />
-                        <Label htmlFor="10am" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
-                          10:00 AM
-                        </Label>
-                      </div>
-                       <div>
-                        <RadioGroupItem value="11am" id="11am" className="peer sr-only" />
-                        <Label htmlFor="11am" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
-                          11:00 AM
-                        </Label>
-                      </div>
-                       <div>
-                        <RadioGroupItem value="2pm" id="2pm" className="peer sr-only" />
-                        <Label htmlFor="2pm" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
-                          02:00 PM
-                        </Label>
-                      </div>
-                       <div>
-                        <RadioGroupItem value="3pm" id="3pm" className="peer sr-only" />
-                        <Label htmlFor="3pm" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
-                          03:00 PM
-                        </Label>
-                      </div>
-                       <div>
-                        <RadioGroupItem value="4pm" id="4pm" className="peer sr-only" disabled/>
-                        <Label htmlFor="4pm" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary peer-data-[state=disabled]:opacity-50">
-                          04:00 PM
-                        </Label>
-                      </div>
-                    </RadioGroup>
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline">Cancel</Button>
-                <Button type="submit">Schedule</Button>
+                 <Button type="submit" className="w-full">
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Book Appointment
+                </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
