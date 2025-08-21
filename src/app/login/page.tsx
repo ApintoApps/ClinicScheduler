@@ -46,7 +46,7 @@ export default function LoginPage() {
       </div>
       <div className="hidden bg-muted lg:block">
         <Image
-          src="https://placehold.co/1200x900.png"
+          src="https://raw.githubusercontent.com/SmartSappInfo/DynamicWebsiteImages/main/anc-home.jpg"
           alt="Image"
           width="1200"
           height="900"
