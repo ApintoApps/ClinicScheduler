@@ -110,17 +110,19 @@ export default function AppointmentsPage() {
   const [selectedClient, setSelectedClient] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [date, setDate] = useState<Date>(new Date());
+  const [appointmentType, setAppointmentType] = useState<string | null>(null);
 
   const handleEditOpen = (appointment: Appointment) => {
     setEditingAppointment(appointment);
     setSelectedClient(appointment.client);
     setSelectedTime(appointment.time);
+    setAppointmentType(appointment.type);
     // You might need to parse date from appointment if available
     setEditDialogOpen(true);
   };
 
   const handleUpdateAppointment = () => {
-    if (editingAppointment && selectedClient && selectedTime) {
+    if (editingAppointment && selectedClient && selectedTime && appointmentType) {
       const updatedAppointments = appointments.map(appt => {
         if (appt.phone === editingAppointment.phone) {
           const clientData = clientList.find(c => c.name === selectedClient);
@@ -129,6 +131,7 @@ export default function AppointmentsPage() {
             client: selectedClient,
             phone: clientData?.phone || appt.phone,
             time: selectedTime,
+            type: appointmentType,
             // You can add other fields from the form here
           };
         }
@@ -357,7 +360,7 @@ export default function AppointmentsPage() {
                         </div>
                         <div className="space-y-2">
                           <Label>Appointment Type</Label>
-                          <Select defaultValue={editingAppointment.type}>
+                          <Select onValueChange={setAppointmentType} value={appointmentType || ''}>
                             <SelectTrigger>
                               <SelectValue placeholder="Select appointment type" />
                             </SelectTrigger>

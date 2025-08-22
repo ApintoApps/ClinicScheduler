@@ -40,7 +40,7 @@ import Image from 'next/image';
 import { AppLogo } from '@/components/app-logo';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -48,6 +48,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useState, useMemo } from 'react';
 import { format } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
+import { appointmentsData } from '@/lib/data';
+import { useToast } from '@/hooks/use-toast';
 
 const clientList = [
     {
@@ -91,9 +93,53 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { toast } = useToast();
+  const [appointments, setAppointments] = useState(appointmentsData);
+  const [open, setOpen] = useState(false);
+
   const [selectedClient, setSelectedClient] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [appointmentType, setAppointmentType] = useState<string | null>(null);
   const [date, setDate] = useState<Date>(new Date());
+  
+  const handleBookAppointment = () => {
+    if (selectedClient && selectedTime && appointmentType && date) {
+      const clientData = clientList.find(c => c.name === selectedClient);
+      if (clientData) {
+        const newAppointment = {
+          client: clientData.name,
+          phone: clientData.phone,
+          time: selectedTime,
+          type: appointmentType,
+          status: 'pending', 
+        };
+        // This is a temporary solution. In a real app, you'd call an API.
+        // For now, we'll just log it and show a toast.
+        console.log("New Appointment Booked:", newAppointment);
+        
+        // You might want to update a global state or refetch appointments here.
+        // For this example, let's just show a success message.
+        toast({
+          title: "Appointment Booked!",
+          description: `${clientData.name}'s ${appointmentType} is scheduled for ${selectedTime} on ${format(date, "PPP")}.`,
+        });
+
+        // Reset form and close dialog
+        setSelectedClient(null);
+        setSelectedTime(null);
+        setAppointmentType(null);
+        setDate(new Date());
+        setOpen(false);
+      }
+    } else {
+        toast({
+            title: "Incomplete Information",
+            description: "Please select a client, date, time, and appointment type.",
+            variant: "destructive",
+        });
+    }
+  };
+
 
   const navItems = [
     { href: '/dashboard', icon: Home, label: 'Dashboard' },
@@ -220,7 +266,7 @@ export default function DashboardLayout({
                 <p className="text-muted-foreground">{pageInfo.description}</p>
              </div>
           </div>
-          <Dialog>
+          <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button>
                   <PlusCircle className="mr-2 h-4 w-4" />
@@ -286,7 +332,7 @@ export default function DashboardLayout({
                               <Calendar
                                 mode="single"
                                 selected={date}
-                                onSelect={setDate}
+                                onSelect={(d) => d && setDate(d)}
                                 initialFocus
                               />
                             </PopoverContent>
@@ -294,11 +340,15 @@ export default function DashboardLayout({
                         </div>
                         <div className="space-y-2">
                           <Label>Appointment Type</Label>
-                          <Select>
+                          <Select onValueChange={setAppointmentType} value={appointmentType || ''}>
                             <SelectTrigger>
                               <SelectValue placeholder="Select appointment type" />
                             </SelectTrigger>
                             <SelectContent className="bg-white">
+                              <SelectItem value="Review">Review</SelectItem>
+                              <SelectItem value="Immunization">Immunization</SelectItem>
+                              <SelectItem value="Scan">Scan</SelectItem>
+                              <SelectItem value="Check-up">Check-up</SelectItem>
                               <SelectItem value="routine">Routine Check-up</SelectItem>
                               <SelectItem value="ultrasound">Ultrasound</SelectItem>
                               <SelectItem value="consultation">Consultation</SelectItem>
@@ -332,7 +382,7 @@ export default function DashboardLayout({
                           </ScrollArea>
                         </div>
                       </div>
-                      <Button type="submit" className="w-full">
+                      <Button onClick={handleBookAppointment} className="w-full">
                           <PlusCircle className="mr-2 h-4 w-4" />
                           Book Appointment
                       </Button>
