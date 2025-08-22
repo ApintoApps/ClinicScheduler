@@ -431,7 +431,7 @@ export default function AppointmentsPage() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                <DropdownMenuItem onSelect={() => handleEditOpen(appointment)}>Edit</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => handleEditOpen(appointment)}>Reschedule</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => handleClientDetailsOpen(appointment)}>Client Details</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => openDeleteDialog(appointment)} className="text-destructive">Cancel Appointment</DropdownMenuItem>
                             </DropdownMenuContent>
@@ -455,7 +455,7 @@ export default function AppointmentsPage() {
     <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
       <DialogContent className="max-w-4xl bg-white rounded-lg p-0">
           <DialogHeader className="p-6 pb-0">
-              <DialogTitle>Edit Appointment</DialogTitle>
+              <DialogTitle>Reschedule Appointment</DialogTitle>
           </DialogHeader>
           {editingAppointment && (
               <>
