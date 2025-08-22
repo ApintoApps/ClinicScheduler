@@ -116,6 +116,10 @@ export default function SettingsPage() {
   const [typeToDelete, setTypeToDelete] = useState<AppointmentType | null>(null);
   const [deleteTypeConfirmOpen, setDeleteTypeConfirmOpen] = useState(false);
 
+  const [editingStatus, setEditingStatus] = useState<ClientStatus | null>(null);
+  const [originalStatusName, setOriginalStatusName] = useState<string | null>(null);
+  const [editStatusDialogOpen, setEditStatusDialogOpen] = useState(false);
+
   // In a real application, you would get the current user from your auth context.
   const currentUser = { email: "jakjoejoe@gmail.com" };
 
@@ -262,6 +266,28 @@ export default function SettingsPage() {
       });
       setAddUserDialogOpen(false);
   }
+
+  const handleOpenEditStatusDialog = (status: ClientStatus) => {
+    setEditingStatus({ ...status });
+    setOriginalStatusName(status.name);
+    setEditStatusDialogOpen(true);
+  };
+
+  const handleUpdateStatus = () => {
+      if (editingStatus && originalStatusName) {
+          setClientStatuses(prev => 
+              prev.map(s => s.name === originalStatusName ? editingStatus : s)
+          );
+          setEditStatusDialogOpen(false);
+          setEditingStatus(null);
+          setOriginalStatusName(null);
+          toast({
+              title: "Client Status Updated",
+              description: `"${editingStatus.name}" has been updated.`,
+              variant: 'success'
+          });
+      }
+  };
 
   return (
     <>
@@ -525,7 +551,7 @@ export default function SettingsPage() {
                                   </DropdownMenuTrigger>
                                   <DropdownMenuContent align="end">
                                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                      <DropdownMenuItem>Edit Status</DropdownMenuItem>
+                                      <DropdownMenuItem onSelect={() => handleOpenEditStatusDialog(status)}>Edit Status</DropdownMenuItem>
                                       <DropdownMenuItem>View Clients</DropdownMenuItem>
                                       <DropdownMenuSeparator />
                                       <DropdownMenuItem className="text-destructive">Delete Status</DropdownMenuItem>
@@ -644,6 +670,50 @@ export default function SettingsPage() {
             </AlertDialogFooter>
         </AlertDialogContent>
     </AlertDialog>
+
+    {/* Edit Client Status Dialog */}
+    <Dialog open={editStatusDialogOpen} onOpenChange={setEditStatusDialogOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Edit Client Status</DialogTitle>
+            </DialogHeader>
+            {editingStatus && (
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="edit-status-name" className="text-right">Name</Label>
+                        <Input id="edit-status-name" value={editingStatus.name} onChange={(e) => setEditingStatus(prev => prev ? ({ ...prev, name: e.target.value }) : null)} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="edit-status-color" className="text-right">Color</Label>
+                        <div className="col-span-3 flex items-center gap-2">
+                            <Badge className={editingStatus.color}>Preview</Badge>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline" size="icon"><Palette /></Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    <DropdownMenuLabel>Select a color</DropdownMenuLabel>
+                                    <DropdownMenuSeparator />
+                                    {statusColorClasses.map(colorClass => (
+                                        <DropdownMenuItem key={colorClass} onSelect={() => setEditingStatus(prev => prev ? ({ ...prev, color: colorClass }) : null)}>
+                                            <div className="flex items-center gap-2">
+                                                <div className={cn("w-4 h-4 rounded-full", colorClass.split(' ')[0])} />
+                                                <span>{colorClass.split(' ')[0].replace('bg-', '').replace('-100','')}</span>
+                                            </div>
+                                        </DropdownMenuItem>
+                                    ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+                    </div>
+                </div>
+            )}
+            <DialogFooter>
+                <Button variant="outline" onClick={() => setEditStatusDialogOpen(false)}>Cancel</Button>
+                <Button onClick={handleUpdateStatus}>Save Changes</Button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
     </>
   )
 }
