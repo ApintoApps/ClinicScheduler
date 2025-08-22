@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -206,7 +205,7 @@ export default function Dashboard() {
         </Link>
       </div>
       <div className="grid gap-4 md:gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
+        <Card className="xl:col-span-2 h-[345px]">
           <CardHeader>
             <CardTitle>Weekly Overview</CardTitle>
             <CardDescription>
