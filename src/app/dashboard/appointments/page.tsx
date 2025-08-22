@@ -1,7 +1,7 @@
 
 'use client';
 
-import { PlusCircle, Search, Eye, ListFilter, FileDown, MoreHorizontal, X, MessageSquareWarning, Trash2 } from "lucide-react"
+import { PlusCircle, Search, Eye, ListFilter, FileDown, MoreHorizontal, X, MessageSquareWarning, Trash2, Calendar, CheckCircle2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -245,6 +245,30 @@ export default function AppointmentsPage() {
     setSelectedAppointments([]);
   };
 
+  const handleBulkReschedule = () => {
+      if (selectedAppointments.length === 1) {
+          const appointmentToEdit = appointments.find(a => a.id === selectedAppointments[0]);
+          if (appointmentToEdit) {
+              handleEditOpen(appointmentToEdit);
+          }
+      }
+  };
+
+  const handleBulkMarkAsComplete = () => {
+      selectedAppointments.forEach(id => {
+          const appointment = appointments.find(a => a.id === id);
+          if (appointment) {
+              updateAppointment(id, { ...appointment, status: 'completed' });
+          }
+      });
+      toast({
+          title: "Appointments Updated",
+          description: `${selectedAppointments.length} appointments have been marked as complete.`,
+          variant: 'success'
+      });
+      setSelectedAppointments([]);
+  };
+
   const isAllSelected = selectedAppointments.length > 0 && selectedAppointments.length === filteredAppointments.length;
   const isSomeSelected = selectedAppointments.length > 0 && selectedAppointments.length < filteredAppointments.length;
 
@@ -296,6 +320,14 @@ export default function AppointmentsPage() {
                     <span className="font-semibold text-sm">{selectedAppointments.length} selected</span>
                 </div>
                 <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={handleBulkReschedule} disabled={selectedAppointments.length !== 1}>
+                        <Calendar className="h-4 w-4 mr-2" />
+                        Reschedule
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={handleBulkMarkAsComplete}>
+                        <CheckCircle2 className="h-4 w-4 mr-2" />
+                        Mark as Complete
+                    </Button>
                     <Button variant="outline" size="sm" onClick={handleBulkSendReminders}>
                         <MessageSquareWarning className="h-4 w-4 mr-2" />
                         Send Reminders
@@ -359,5 +391,3 @@ export default function AppointmentsPage() {
     </>
   )
 }
-
-    
