@@ -73,10 +73,20 @@ export default function Dashboard() {
     ]);
   }, []);
 
-  const { completedAppointments, totalAppointments } = useMemo(() => {
+  const { completedAppointments, totalAppointments, dueAppointments, overdueAppointments, pendingAppointments } = useMemo(() => {
     const completed = appointmentsData.filter(a => a.status === 'completed').length;
     const total = appointmentsData.length;
-    return { completedAppointments: completed, totalAppointments: total };
+    const due = appointmentsData.filter(a => a.status === 'due').length;
+    const overdue = appointmentsData.filter(a => a.status === 'overdue').length;
+    const pending = appointmentsData.filter(a => a.status === 'pending').length;
+
+    return { 
+      completedAppointments: completed, 
+      totalAppointments: total,
+      dueAppointments: due,
+      overdueAppointments: overdue,
+      pendingAppointments: pending
+    };
   }, []);
 
   const recentAppointments = useMemo(() => {
@@ -153,60 +163,68 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-0 border-l-4 border-blue-500 shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Today's Appointments
-            </CardTitle>
-            <CalendarCheck className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-500">
-              {completedAppointments} of {totalAppointments}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {totalAppointments - completedAppointments} remaining
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="border-0 border-l-4 border-gray-800 shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Upcoming Appointments
-            </CardTitle>
-            <CalendarClock className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-gray-800">45</div>
-            <p className="text-xs text-muted-foreground">
-              in the next 7 days
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="border-0 border-l-4 border-green-500 shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Clients Due</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-500">8</div>
-            <p className="text-xs text-muted-foreground">
-              for check-up this week
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="border-0 border-l-4 border-red-500 shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Overdue Visits</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-destructive" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-red-500">3</div>
-            <p className="text-xs text-muted-foreground">
-              Missed scheduled appointments
-            </p>
-          </CardContent>
-        </Card>
+        <Link href={`/dashboard/appointments?date=${new Date().toISOString().split('T')[0]}`}>
+          <Card className="border-0 border-l-4 border-blue-500 shadow-md h-full">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">
+                Today's Appointments
+              </CardTitle>
+              <CalendarCheck className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-blue-500">
+                {completedAppointments} of {totalAppointments}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {totalAppointments - completedAppointments} remaining
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
+        <Link href="/dashboard/appointments?status=pending">
+          <Card className="border-0 border-l-4 border-gray-800 shadow-md h-full">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">
+                Upcoming Appointments
+              </CardTitle>
+              <CalendarClock className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-gray-800">{pendingAppointments}</div>
+              <p className="text-xs text-muted-foreground">
+                in the next 7 days
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
+        <Link href="/dashboard/appointments?status=due">
+          <Card className="border-0 border-l-4 border-green-500 shadow-md h-full">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Clients Due</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-green-500">{dueAppointments}</div>
+              <p className="text-xs text-muted-foreground">
+                for check-up this week
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
+        <Link href="/dashboard/appointments?status=overdue">
+          <Card className="border-0 border-l-4 border-red-500 shadow-md h-full">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Overdue Visits</CardTitle>
+              <AlertTriangle className="h-4 w-4 text-destructive" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-red-500">{overdueAppointments}</div>
+              <p className="text-xs text-muted-foreground">
+                Missed scheduled appointments
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
       </div>
       <div className="grid gap-4 md:gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <Card className="xl:col-span-2">
@@ -365,5 +383,3 @@ export default function Dashboard() {
     </div>
   )
 }
-
-    

@@ -51,9 +51,10 @@ import {
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
+import { useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { format } from "date-fns"
+import { format, isSameDay } from "date-fns"
 import { appointmentsData, initialClientsData, Client as ClientType, Appointment as AppointmentType } from "@/lib/data";
 import { Separator } from "@/components/ui/separator";
 import Image from 'next/image';
@@ -110,6 +111,8 @@ const groupAppointmentsByTime = (appointments: typeof appointmentsData) => {
 };
 
 export default function AppointmentsPage() {
+  const searchParams = useSearchParams();
+
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -134,6 +137,18 @@ export default function AppointmentsPage() {
   const [reminderDialogOpen, setReminderDialogOpen] = useState(false);
   const [appointmentForReminder, setAppointmentForReminder] = useState<AppointmentType | null>(null);
 
+  useEffect(() => {
+    const status = searchParams.get('status');
+    const dateParam = searchParams.get('date');
+
+    if (status) {
+      setStatusFilter(status);
+    }
+    if (dateParam) {
+        const today = new Date(dateParam);
+        setDateRange({ from: today, to: today });
+    }
+  }, [searchParams]);
 
   const handleEditOpen = (appointment: AppointmentType) => {
     setEditingAppointment(appointment);
@@ -211,14 +226,14 @@ export default function AppointmentsPage() {
       const statusMatch = statusFilter === 'All' || appointment.status === statusFilter;
 
       let dateMatch = true;
-      if (dateRange?.from) {
-        dateMatch = appointment.date >= dateRange.from;
-      }
-      if (dateRange?.to) {
-        // Add one day to the 'to' date to make the range inclusive
-        const toDate = new Date(dateRange.to);
-        toDate.setDate(toDate.getDate() + 1);
-        dateMatch = dateMatch && appointment.date < toDate;
+      if (dateRange?.from && !dateRange.to) { // Single day selected
+        dateMatch = isSameDay(appointment.date, dateRange.from);
+      } else if (dateRange?.from && dateRange?.to) { // Date range selected
+        const from = new Date(dateRange.from);
+        from.setHours(0, 0, 0, 0); // Start of the day
+        const to = new Date(dateRange.to);
+        to.setHours(23, 59, 59, 999); // End of the day
+        dateMatch = appointment.date >= from && appointment.date <= to;
       }
       
       return clientMatch && typeMatch && statusMatch && dateMatch;
@@ -235,6 +250,8 @@ export default function AppointmentsPage() {
         return 'default';
       case 'pending':
         return 'secondary';
+      case 'overdue':
+        return 'destructive';
       default:
         return 'outline';
     }
@@ -248,6 +265,8 @@ export default function AppointmentsPage() {
         return 'bg-blue-500 hover:bg-blue-600 text-primary-foreground';
       case 'pending':
         return 'bg-gray-200 text-gray-800';
+      case 'overdue':
+        return 'bg-red-500 hover:bg-red-600 text-primary-foreground';
       default:
         return '';
     }
@@ -339,6 +358,7 @@ export default function AppointmentsPage() {
                                         <SelectItem value="due">Due</SelectItem>
                                         <SelectItem value="completed">Completed</SelectItem>
                                         <SelectItem value="pending">Pending</SelectItem>
+                                        <SelectItem value="overdue">Overdue</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>

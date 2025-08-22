@@ -6,7 +6,7 @@ export type Appointment = {
     date: Date;
     time: string;
     type: string;
-    status: string;
+    status: 'due' | 'completed' | 'pending' | 'overdue';
 };
 
 const today = new Date();
@@ -14,6 +14,9 @@ const yesterday = new Date(today);
 yesterday.setDate(yesterday.getDate() - 1);
 const tomorrow = new Date(today);
 tomorrow.setDate(tomorrow.getDate() + 1);
+const twoDaysAgo = new Date(today);
+twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+
 
 export const appointmentsData: Appointment[] = [
   {
@@ -31,6 +34,14 @@ export const appointmentsData: Appointment[] = [
     time: "8:00 AM - 9:00 AM",
     type: "Immunization",
     status: "pending",
+  },
+  {
+    client: "Chidinma Okoro",
+    phone: "050 555 1212",
+    date: twoDaysAgo,
+    time: "10:00 AM - 11:00 AM",
+    type: "Check-up",
+    status: "overdue",
   },
   {
     client: "Akosua Mensah",
@@ -165,5 +176,3 @@ export type ImportLogEntry = {
     successfulImports: number;
     incompleteRecords: number;
 };
-
-    
