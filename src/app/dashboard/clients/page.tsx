@@ -1,7 +1,7 @@
 
 'use client';
 
-import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle } from "lucide-react"
+import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle, Upload } from "lucide-react"
 import { useState, useMemo } from "react";
 
 import { Badge } from "@/components/ui/badge"
@@ -61,6 +61,9 @@ import type { Client } from "@/lib/data";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
 import { AddClientDialog } from "./add-client-dialog";
+import { BulkAddClientsDialog } from "./bulk-add-clients-dialog";
+import { useToast } from "@/hooks/use-toast";
+
 
 type SortConfig = {
     key: keyof Client;
@@ -87,11 +90,27 @@ export default function ClientsPage() {
   const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [addClientDialogOpen, setAddClientDialogOpen] = useState(false);
+  const [bulkAddDialogOpen, setBulkAddDialogOpen] = useState(false);
+  const { toast } = useToast();
 
 
   const handleAddClient = (newClient: Client) => {
     setClients(prev => [...prev, newClient]);
     setAddClientDialogOpen(false);
+  }
+
+  const handleBulkAddClients = (newClients: Client[]) => {
+    const newClientsWithAvatars = newClients.map(client => {
+        if (!client.name) return { ...client, avatar: 'https://placehold.co/40x40.png' };
+        const avatarText = client.name.split(' ').map(n => n[0]).join('').toUpperCase();
+        return { ...client, avatar: `https://placehold.co/40x40.png?text=${avatarText}` };
+    });
+    setClients(prev => [...prev, ...newClientsWithAvatars]);
+    setBulkAddDialogOpen(false);
+    toast({
+        title: "Clients Imported",
+        description: `${newClients.length} new clients have been added to the list.`
+    })
   }
 
   const handleUpdateClient = (updatedClient: Client) => {
@@ -277,17 +296,30 @@ export default function ClientsPage() {
                     </PopoverContent>
                 </Popover>
             </div>
-            <Dialog open={addClientDialogOpen} onOpenChange={setAddClientDialogOpen}>
-                <DialogTrigger asChild>
-                    <Button size="sm" className="gap-1">
-                      <PlusCircle className="h-3.5 w-3.5" />
-                      <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                        Add Client
-                      </span>
-                    </Button>
-                </DialogTrigger>
-                <AddClientDialog onClientAdded={handleAddClient} onDialogClose={() => setAddClientDialogOpen(false)} />
-            </Dialog>
+            <div className="flex items-center gap-2">
+              <Dialog open={bulkAddDialogOpen} onOpenChange={setBulkAddDialogOpen}>
+                  <DialogTrigger asChild>
+                      <Button size="sm" variant="outline" className="gap-1">
+                        <Upload className="h-3.5 w-3.5" />
+                        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                          Import from CSV
+                        </span>
+                      </Button>
+                  </DialogTrigger>
+                  <BulkAddClientsDialog onClientsAdded={handleBulkAddClients} onDialogClose={() => setBulkAddDialogOpen(false)} />
+              </Dialog>
+              <Dialog open={addClientDialogOpen} onOpenChange={setAddClientDialogOpen}>
+                  <DialogTrigger asChild>
+                      <Button size="sm" className="gap-1">
+                        <PlusCircle className="h-3.5 w-3.5" />
+                        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                          Add Client
+                        </span>
+                      </Button>
+                  </DialogTrigger>
+                  <AddClientDialog onClientAdded={handleAddClient} onDialogClose={() => setAddClientDialogOpen(false)} />
+              </Dialog>
+            </div>
         </div>
       </CardHeader>
       <CardContent>
