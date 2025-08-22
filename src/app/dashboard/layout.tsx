@@ -268,6 +268,13 @@ export default function DashboardLayout({
         return { title: 'Dashboard', description: '' };
     }
   }, [pathname]);
+  
+  const getIsActive = (href: string) => {
+    if (href === '/dashboard') {
+      return pathname === href;
+    }
+    return pathname.startsWith(href);
+  };
 
   return (
     <>
@@ -287,7 +294,7 @@ export default function DashboardLayout({
                   href={item.href}
                   className={cn(
                     'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
-                    { 'bg-muted text-primary': pathname === item.href || pathname.startsWith(`${item.href}/`) }
+                    { 'bg-muted text-primary': getIsActive(item.href) }
                   )}
                 >
                   <item.icon className="h-4 w-4" />
@@ -401,7 +408,7 @@ export default function DashboardLayout({
                     href={item.href}
                     className={cn(
                       'mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground',
-                      { 'bg-muted text-foreground': pathname === item.href }
+                      { 'bg-muted text-foreground': getIsActive(item.href) }
                     )}
                   >
                     <item.icon className="h-5 w-5" />
