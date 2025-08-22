@@ -47,6 +47,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useState, useMemo } from 'react';
 import { format } from 'date-fns';
+import { Separator } from '@/components/ui/separator';
 
 const clientList = [
     {
@@ -242,15 +243,18 @@ export default function DashboardLayout({
                         <Input placeholder="Search client..." className="pl-8" />
                       </div>
                       <ScrollArea className="h-96 flex-grow rounded-md border">
-                        <div className="p-2 space-y-2">
-                            {clientList.map(client => (
-                                <div key={client.phone}
-                                    className={cn("p-3 rounded-md cursor-pointer hover:bg-muted", selectedClient === client.name && "bg-muted border border-primary")}
-                                    onClick={() => setSelectedClient(client.name)}
-                                >
-                                    <p className="font-semibold">{client.name}</p>
-                                    <p className="text-sm text-muted-foreground">{client.phone}</p>
-                                    <p className="text-sm text-muted-foreground">{client.region}</p>
+                        <div className="p-2">
+                            {clientList.map((client, index) => (
+                                <div key={client.phone}>
+                                    <div
+                                        className={cn("p-3 rounded-md cursor-pointer hover:bg-muted", selectedClient === client.name && "bg-muted border border-primary")}
+                                        onClick={() => setSelectedClient(client.name)}
+                                    >
+                                        <p className="font-semibold">{client.name}</p>
+                                        <p className="text-sm text-muted-foreground">{client.phone}</p>
+                                        <p className="text-sm text-muted-foreground">{client.region}</p>
+                                    </div>
+                                    {index < clientList.length - 1 && <Separator />}
                                 </div>
                             ))}
                         </div>
