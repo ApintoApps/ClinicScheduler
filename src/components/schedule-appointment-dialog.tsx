@@ -50,9 +50,17 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
         }
     }, [settings.appointmentTypes]);
 
-    const filteredClients = useMemo(() => 
-        clients.filter(client => client.name.toLowerCase().includes(searchTerm.toLowerCase())),
-    [clients, searchTerm]);
+    const filteredClients = useMemo(() => {
+        const clientsWithActiveAppointments = new Set(
+            appointments
+                .filter(appt => ['due', 'pending'].includes(appt.status))
+                .map(appt => appt.phone)
+        );
+
+        return clients
+            .filter(client => !clientsWithActiveAppointments.has(client.phone))
+            .filter(client => client.name.toLowerCase().includes(searchTerm.toLowerCase()));
+    }, [clients, appointments, searchTerm]);
 
     const allTimeSlots = useMemo(() => {
         return Object.entries(settings.availableTimeSlots)
