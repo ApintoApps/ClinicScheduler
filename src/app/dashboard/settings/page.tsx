@@ -5,7 +5,7 @@ import { useState } from "react";
 import {
   MoreHorizontal,
   PlusCircle,
-  Users
+  Palette
 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -64,6 +64,8 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs"
 import { usersData, type User } from "@/lib/data";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 type AppointmentType = {
     name: string;
@@ -77,20 +79,52 @@ const initialAppointmentTypes = [
     { name: 'Lab Tests', duration: '15 mins' },
 ]
 
-const clientStatuses = [
+type ClientStatus = {
+    name: string;
+    color: string;
+};
+
+const initialClientStatuses: ClientStatus[] = [
     { name: 'Active', color: 'bg-green-100 text-green-800' },
     { name: 'Due', color: 'bg-yellow-100 text-yellow-800' },
     { name: 'Overdue', color: 'bg-red-100 text-red-800' },
-]
+];
+
+const statusColorClasses = [
+    'bg-gray-100 text-gray-800',
+    'bg-blue-100 text-blue-800',
+    'bg-indigo-100 text-indigo-800',
+    'bg-purple-100 text-purple-800',
+    'bg-pink-100 text-pink-800',
+    'bg-teal-100 text-teal-800',
+];
+
 
 export default function SettingsPage() {
+  const { toast } = useToast();
   const [users, setUsers] = useState(usersData);
   const [appointmentTypes, setAppointmentTypes] = useState(initialAppointmentTypes);
   const [newAppointmentType, setNewAppointmentType] = useState({ name: '', duration: '' });
   const [addTypeDialogOpen, setAddTypeDialogOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [schedulingLimits, setSchedulingLimits] = useState({ daily: 40, hourly: 8 });
+  const [clientStatuses, setClientStatuses] = useState(initialClientStatuses);
+  const [addStatusDialogOpen, setAddStatusDialogOpen] = useState(false);
+  const [newStatus, setNewStatus] = useState({ name: '', color: statusColorClasses[0] });
 
+
+  const handleSchedulingLimitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setSchedulingLimits(prev => ({ ...prev, [id]: value }));
+  }
+
+  const handleSaveSchedulingLimits = () => {
+    toast({
+        title: "Settings Saved",
+        description: "Scheduling limits have been updated.",
+    });
+  }
 
   const handleUserStatusChange = (userName: string, status: 'Approved' | 'Pending') => {
     setUsers(currentUsers =>
@@ -105,6 +139,10 @@ export default function SettingsPage() {
         setAppointmentTypes(prev => [...prev, newAppointmentType]);
         setNewAppointmentType({ name: '', duration: '' });
         setAddTypeDialogOpen(false);
+        toast({
+            title: "Appointment Type Added",
+            description: `"${newAppointmentType.name}" has been added.`,
+        });
     }
   }
 
@@ -116,9 +154,26 @@ export default function SettingsPage() {
   const handleDeleteUser = () => {
     if (userToDelete) {
         setUsers(currentUsers => currentUsers.filter(user => user.name !== userToDelete.name));
+        toast({
+            title: "User Deleted",
+            description: `${userToDelete.name}'s account has been deleted.`,
+            variant: "destructive"
+        });
         setDeleteConfirmOpen(false);
         setUserToDelete(null);
     }
+  }
+
+  const handleAddNewStatus = () => {
+      if (newStatus.name && newStatus.color) {
+          setClientStatuses(prev => [...prev, newStatus]);
+          setNewStatus({ name: '', color: statusColorClasses[0] });
+          setAddStatusDialogOpen(false);
+          toast({
+              title: "Client Status Added",
+              description: `"${newStatus.name}" has been added.`,
+          });
+      }
   }
 
   return (
@@ -207,17 +262,17 @@ export default function SettingsPage() {
                     <CardContent>
                         <form className="grid gap-4">
                             <div className="grid gap-2">
-                                <Label htmlFor="daily-limit">Daily Limit</Label>
-                                <Input id="daily-limit" type="number" defaultValue="40" />
+                                <Label htmlFor="daily">Daily Limit</Label>
+                                <Input id="daily" type="number" value={schedulingLimits.daily} onChange={handleSchedulingLimitChange} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="hourly-limit">Hourly Limit</Label>
-                                <Input id="hourly-limit" type="number" defaultValue="8" />
+                                <Label htmlFor="hourly">Hourly Limit</Label>
+                                <Input id="hourly" type="number" value={schedulingLimits.hourly} onChange={handleSchedulingLimitChange} />
                             </div>
                         </form>
                     </CardContent>
                     <CardFooter>
-                        <Button>Save Changes</Button>
+                        <Button onClick={handleSaveSchedulingLimits}>Save Changes</Button>
                     </CardFooter>
                 </Card>
                 <Card>
@@ -268,7 +323,7 @@ export default function SettingsPage() {
                                     </div>
                                     <div className="grid grid-cols-4 items-center gap-4">
                                         <Label htmlFor="type-duration" className="text-right">Duration</Label>
-                                        <Input id="type-duration" value={newAppointmentType.duration} onChange={(e) => setNewAppointmentType(prev => ({ ...prev, duration: e.target.value }))} className="col-span-3" />
+                                        <Input id="type-duration" placeholder="e.g., 30 mins" value={newAppointmentType.duration} onChange={(e) => setNewAppointmentType(prev => ({ ...prev, duration: e.target.value }))} className="col-span-3" />
                                     </div>
                                 </div>
                                 <DialogFooter>
@@ -315,10 +370,52 @@ export default function SettingsPage() {
                           ))}
                       </TableBody>
                   </Table>
-                  <Button size="sm" variant="outline" className="mt-4 gap-1">
-                      <PlusCircle className="h-3.5 w-3.5" />
-                      Add New Status
-                  </Button>
+                  <Dialog open={addStatusDialogOpen} onOpenChange={setAddStatusDialogOpen}>
+                      <DialogTrigger asChild>
+                          <Button size="sm" variant="outline" className="mt-4 gap-1">
+                              <PlusCircle className="h-3.5 w-3.5" />
+                              Add New Status
+                          </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                          <DialogHeader>
+                              <DialogTitle>Add New Client Status</DialogTitle>
+                          </DialogHeader>
+                          <div className="grid gap-4 py-4">
+                              <div className="grid grid-cols-4 items-center gap-4">
+                                  <Label htmlFor="status-name" className="text-right">Name</Label>
+                                  <Input id="status-name" value={newStatus.name} onChange={(e) => setNewStatus(prev => ({ ...prev, name: e.target.value }))} className="col-span-3" />
+                              </div>
+                              <div className="grid grid-cols-4 items-center gap-4">
+                                  <Label htmlFor="status-color" className="text-right">Color</Label>
+                                  <div className="col-span-3 flex items-center gap-2">
+                                    <Badge className={newStatus.color}>Preview</Badge>
+                                    <DropdownMenu>
+                                      <DropdownMenuTrigger asChild>
+                                        <Button variant="outline" size="icon"><Palette /></Button>
+                                      </DropdownMenuTrigger>
+                                      <DropdownMenuContent>
+                                        <DropdownMenuLabel>Select a color</DropdownMenuLabel>
+                                        <DropdownMenuSeparator />
+                                        {statusColorClasses.map(colorClass => (
+                                            <DropdownMenuItem key={colorClass} onSelect={() => setNewStatus(prev => ({ ...prev, color: colorClass }))}>
+                                                <div className="flex items-center gap-2">
+                                                    <div className={cn("w-4 h-4 rounded-full", colorClass.split(' ')[0])} />
+                                                    <span>{colorClass.split(' ')[0].replace('bg-', '').replace('-100','')}</span>
+                                                </div>
+                                            </DropdownMenuItem>
+                                        ))}
+                                      </DropdownMenuContent>
+                                    </DropdownMenu>
+                                  </div>
+                              </div>
+                          </div>
+                          <DialogFooter>
+                              <Button variant="outline" onClick={() => setAddStatusDialogOpen(false)}>Cancel</Button>
+                              <Button onClick={handleAddNewStatus}>Add Status</Button>
+                          </DialogFooter>
+                      </DialogContent>
+                  </Dialog>
               </CardContent>
           </Card>
         </TabsContent>
