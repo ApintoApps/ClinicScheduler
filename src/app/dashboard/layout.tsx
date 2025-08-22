@@ -45,7 +45,7 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { format } from 'date-fns';
 
 const clientList = [
@@ -102,6 +102,23 @@ export default function DashboardLayout({
     { href: '/dashboard/settings', icon: Settings, label: 'Settings' },
   ];
 
+  const pageInfo = useMemo(() => {
+    switch (pathname) {
+      case '/dashboard':
+        return { title: 'Dashboard', description: 'Welcome to your analytics dashboard.' };
+      case '/dashboard/appointments':
+        return { title: "Today's Appointments", description: `Schedule overview for ${format(new Date(), 'EEEE, MMMM d, yyyy')}` };
+      case '/dashboard/clients':
+        return { title: 'Clients', description: 'Manage your clients and their information.' };
+      case '/dashboard/reminders':
+        return { title: 'SMS Reminders', description: 'Generate and send SMS reminders to clients.' };
+      case '/dashboard/settings':
+        return { title: 'Settings', description: 'Manage system settings and user roles.' };
+      default:
+        return { title: 'Dashboard', description: '' };
+    }
+  }, [pathname]);
+
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
@@ -146,7 +163,7 @@ export default function DashboardLayout({
         </div>
       </div>
       <div className="flex flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
+        <header className="flex h-20 items-center gap-4 border-b bg-card px-4 lg:h-24 lg:px-6">
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="shrink-0 md:hidden">
@@ -194,7 +211,10 @@ export default function DashboardLayout({
             </SheetContent>
           </Sheet>
           <div className="w-full flex-1">
-            {/* Can add a search bar here if needed globally */}
+             <div>
+                <h1 className="text-2xl font-bold tracking-tight">{pageInfo.title}</h1>
+                <p className="text-muted-foreground">{pageInfo.description}</p>
+             </div>
           </div>
           <Dialog>
             <DialogTrigger asChild>
@@ -209,7 +229,6 @@ export default function DashboardLayout({
                     <CardTitle>Schedule New Appointment</CardTitle>
                   </CardHeader>
                   <CardContent className="grid md:grid-cols-2 gap-6">
-                    {/* Left Column: Select Client */}
                     <div className="flex flex-col gap-4">
                       <div className="flex items-center gap-2">
                         <Users className="h-5 w-5 text-primary" />
@@ -235,7 +254,6 @@ export default function DashboardLayout({
                       </ScrollArea>
                     </div>
 
-                    {/* Right Column: Appointment Details */}
                     <div className="space-y-4 flex flex-col">
                       <div className="flex items-center gap-2">
                         <Clock className="h-5 w-5 text-primary" />

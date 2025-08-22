@@ -88,11 +88,6 @@ export default function ClientsPage() {
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between gap-4">
-          <div>
-            <CardTitle>Clients</CardTitle>
-            <CardDescription>Manage your clients and their information.</CardDescription>
-          </div>
-          <div className="flex items-center gap-2">
             <div className="relative">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input type="search" placeholder="Search clients..." className="pl-8 w-48" />
@@ -137,7 +132,6 @@ export default function ClientsPage() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-          </div>
         </div>
       </CardHeader>
       <CardContent>
