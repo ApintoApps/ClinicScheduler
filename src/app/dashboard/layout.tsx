@@ -55,13 +55,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useState, useMemo } from 'react';
 import { format } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
-import { appointmentsData } from '@/lib/data';
+import { appointmentsData, usersData } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { AddClientDialog } from '@/app/dashboard/clients/add-client-dialog';
 import type { Client } from '@/lib/data';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { polishSupportRequest } from '@/ai/flows/support-request-flow';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 const initialClientList = [
     {
@@ -137,6 +138,12 @@ export default function DashboardLayout({
   const [contactMethod, setContactMethod] = useState('email');
   const [isPolishing, setIsPolishing] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  
+  // Hardcoded current user for demonstration purposes
+  const currentUser = useMemo(() => usersData.find(u => u.email.toLowerCase() === 'jakjoejoe@gmail.com'), []);
+  const userFirstName = currentUser?.name.split(' ')[0];
+  const userAvatarText = currentUser?.name.split(' ').map(n => n[0]).join('').toUpperCase();
+
 
   const handleClientAdded = (newClient: Client) => {
     setClientList(prev => [...prev, newClient]);
@@ -557,12 +564,30 @@ export default function DashboardLayout({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
-                <Smile className="h-5 w-5" />
+                <Avatar>
+                    <AvatarFallback>{userAvatarText || 'U'}</AvatarFallback>
+                </Avatar>
                 <span className="sr-only">Toggle user menu</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              {currentUser && (
+                <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="flex flex-col items-start gap-2 focus:bg-transparent">
+                  <div className="flex items-center gap-2">
+                     <Avatar>
+                        <AvatarFallback>{userAvatarText}</AvatarFallback>
+                     </Avatar>
+                     <div className="flex flex-col">
+                      <span className="font-semibold">{currentUser.name}</span>
+                      <span className="text-xs text-muted-foreground">{currentUser.email}</span>
+                     </div>
+                  </div>
+                </DropdownMenuItem>
+                </>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link href="/dashboard/settings">Settings</Link>
@@ -586,5 +611,3 @@ export default function DashboardLayout({
     </>
   );
 }
-
-    
