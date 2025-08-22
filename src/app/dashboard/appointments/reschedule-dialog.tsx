@@ -23,6 +23,7 @@ import { format, isSameDay } from 'date-fns';
 import type { Appointment, Client } from '@/lib/data';
 import { CardContent } from '@/components/ui/card';
 import { useAppointmentManager } from '@/hooks/use-appointment-manager';
+import { useSettingsManager } from '@/hooks/use-settings-manager';
 
 interface RescheduleDialogProps {
     appointment: Appointment | null;
@@ -32,26 +33,20 @@ interface RescheduleDialogProps {
     onUpdateAppointment: (appointment: Appointment) => void;
 }
 
-const allTimeSlots = [
-  "8:00 AM - 9:00 AM",
-  "9:00 AM - 10:00 AM",
-  "10:00 AM - 11:00 AM",
-  "11:00 AM - 12:00 PM",
-  "12:00 PM - 1:00 PM",
-  "1:00 PM - 2:00 PM",
-  "2:00 PM - 3:00 PM",
-  "3:00 PM - 4:00 PM",
-  "4:00 PM - 5:00 PM",
-];
-
-const HOURLY_CAPACITY = 8; // From settings
 
 export function RescheduleDialog({ appointment, clients, open, onOpenChange, onUpdateAppointment }: RescheduleDialogProps) {
     const { appointments } = useAppointmentManager();
+    const { settings } = useSettingsManager();
     const [selectedClientName, setSelectedClientName] = useState<string | null>(null);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
     const [date, setDate] = useState<Date | undefined>(undefined);
     const [appointmentType, setAppointmentType] = useState<string | null>(null);
+
+    const allTimeSlots = useMemo(() => {
+        return Object.entries(settings.availableTimeSlots)
+            .filter(([, available]) => available)
+            .map(([slot]) => slot);
+    }, [settings.availableTimeSlots]);
 
     useEffect(() => {
         if (appointment) {
@@ -61,6 +56,14 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
             setDate(new Date(appointment.date));
         }
     }, [appointment]);
+    
+    useEffect(() => {
+      // Reset selected time if the available slots change and the current selection is no longer valid
+      if (appointment && selectedTime && !allTimeSlots.includes(selectedTime) && selectedTime !== appointment.time) {
+        setSelectedTime(null);
+      }
+    }, [allTimeSlots, selectedTime, appointment]);
+
 
     const availableTimeSlots = useMemo(() => {
         if (!date) return [];
@@ -78,12 +81,12 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
             const booked = appointmentsByTime[slot] || 0;
             return {
                 time: slot,
-                available: HOURLY_CAPACITY - booked,
-                capacity: HOURLY_CAPACITY
+                available: settings.schedulingLimits.hourly - booked,
+                capacity: settings.schedulingLimits.hourly
             };
         });
 
-    }, [date, appointments, appointment]);
+    }, [date, appointments, appointment, allTimeSlots, settings.schedulingLimits.hourly]);
     
     if (!appointment) return null;
 
@@ -187,12 +190,12 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
                                                 className={cn(
                                                     "rounded-md border p-3 cursor-pointer flex justify-between items-center",
                                                     selectedTime === slot.time && "border-primary ring-2 ring-primary",
-                                                    slot.available === 0 && slot.time !== appointment.time ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
+                                                    slot.available <= 0 && slot.time !== appointment.time ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
                                                 )}
                                                 onClick={() => (slot.available > 0 || slot.time === appointment.time) && setSelectedTime(slot.time)}
                                             >
                                                 <span className="font-semibold">{slot.time}</span>
-                                                {slot.available > 0 ? (
+                                                {slot.available > 0 || slot.time === appointment.time ? (
                                                     <span className="text-sm text-green-600 font-semibold">{slot.available} slots available</span>
                                                 ) : (
                                                     <span className="text-sm text-red-500 font-semibold">Full</span>

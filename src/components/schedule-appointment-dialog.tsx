@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
     Dialog,
     DialogContent,
@@ -27,24 +27,13 @@ import { useAppointmentManager } from '@/hooks/use-appointment-manager';
 import type { Client } from '@/lib/data';
 import { CardContent } from '@/components/ui/card';
 import { AddClientDialog } from '@/app/dashboard/clients/add-client-dialog';
-
-const allTimeSlots = [
-    "8:00 AM - 9:00 AM",
-    "9:00 AM - 10:00 AM",
-    "10:00 AM - 11:00 AM",
-    "11:00 AM - 12:00 PM",
-    "12:00 PM - 1:00 PM",
-    "1:00 PM - 2:00 PM",
-    "2:00 PM - 3:00 PM",
-    "3:00 PM - 4:00 PM",
-    "4:00 PM - 5:00 PM",
-];
-const HOURLY_CAPACITY = 8; // Should come from settings in a real app
+import { useSettingsManager } from '@/hooks/use-settings-manager';
 
 export function ScheduleAppointmentDialog({ children }: { children: React.ReactNode }) {
     const { toast } = useToast();
     const { clients, addClient } = useClientManager();
     const { appointments, addAppointment } = useAppointmentManager();
+    const { settings } = useSettingsManager();
     
     const [open, setOpen] = useState(false);
     const [addClientDialogOpen, setAddClientDialogOpen] = useState(false);
@@ -59,6 +48,12 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
         clients.filter(client => client.name.toLowerCase().includes(searchTerm.toLowerCase())),
     [clients, searchTerm]);
 
+    const allTimeSlots = useMemo(() => {
+        return Object.entries(settings.availableTimeSlots)
+            .filter(([, available]) => available)
+            .map(([slot]) => slot);
+    }, [settings.availableTimeSlots]);
+
     const availableTimeSlots = useMemo(() => {
         const appointmentsOnDate = appointments.filter(appt => isSameDay(new Date(appt.date), date));
         const appointmentsByTime = appointmentsOnDate.reduce((acc, appt) => {
@@ -70,12 +65,12 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
             const booked = appointmentsByTime[slot] || 0;
             return {
                 time: slot,
-                available: HOURLY_CAPACITY - booked,
-                capacity: HOURLY_CAPACITY
+                available: settings.schedulingLimits.hourly - booked,
+                capacity: settings.schedulingLimits.hourly
             };
         });
 
-    }, [date, appointments]);
+    }, [date, appointments, allTimeSlots, settings.schedulingLimits.hourly]);
 
     const handleClientAdded = (newClient: Client) => {
         addClient(newClient);
@@ -118,6 +113,13 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
             });
         }
     };
+
+    useEffect(() => {
+      // Reset selected time if the available slots change and the current selection is no longer valid
+      if (selectedTime && !allTimeSlots.includes(selectedTime)) {
+        setSelectedTime(null);
+      }
+    }, [allTimeSlots, selectedTime]);
     
     return (
         <>
@@ -217,7 +219,7 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
                                 className={cn(
                                   "rounded-md border p-3 cursor-pointer flex justify-between items-center",
                                   selectedTime === slot.time && "border-primary ring-2 ring-primary",
-                                  slot.available === 0 ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
+                                  slot.available <= 0 ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
                                 )}
                                 onClick={() => slot.available > 0 && setSelectedTime(slot.time)}
                               >

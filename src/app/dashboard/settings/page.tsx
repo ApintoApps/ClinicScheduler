@@ -68,6 +68,7 @@ import { usersData, type User } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
+import { useSettingsManager, allTimeSlots } from "@/hooks/use-settings-manager";
 
 type AppointmentType = {
     name: string;
@@ -101,27 +102,17 @@ const statusColorClasses = [
     'bg-teal-100 text-teal-800',
 ];
 
-const allTimeSlots = [
-    "8:00 AM - 9:00 AM",
-    "9:00 AM - 10:00 AM",
-    "10:00 AM - 11:00 AM",
-    "11:00 AM - 12:00 PM",
-    "12:00 PM - 1:00 PM",
-    "1:00 PM - 2:00 PM",
-    "2:00 PM - 3:00 PM",
-    "3:00 PM - 4:00 PM",
-    "4:00 PM - 5:00 PM",
-];
 
 export default function SettingsPage() {
   const { toast } = useToast();
+  const { settings, setSettings } = useSettingsManager();
   const [users, setUsers] = useState(usersData);
   const [appointmentTypes, setAppointmentTypes] = useState(initialAppointmentTypes);
   const [newAppointmentType, setNewAppointmentType] = useState({ name: '', duration: '' });
   const [addTypeDialogOpen, setAddTypeDialogOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [schedulingLimits, setSchedulingLimits] = useState({ daily: 40, hourly: 8 });
+
   const [clientStatuses, setClientStatuses] = useState(initialClientStatuses);
   const [addStatusDialogOpen, setAddStatusDialogOpen] = useState(false);
   const [newStatus, setNewStatus] = useState({ name: '', color: statusColorClasses[0] });
@@ -131,19 +122,19 @@ export default function SettingsPage() {
   const [typeToDelete, setTypeToDelete] = useState<AppointmentType | null>(null);
   const [deleteTypeConfirmOpen, setDeleteTypeConfirmOpen] = useState(false);
 
-  const [availableTimeSlots, setAvailableTimeSlots] = useState<Record<string, boolean>>(
-    allTimeSlots.reduce((acc, slot) => ({ ...acc, [slot]: true }), {})
-  );
-
   // In a real application, you would get the current user from your auth context.
   const currentUser = { email: "jakjoejoe@gmail.com" };
 
   const handleSchedulingLimitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
-    setSchedulingLimits(prev => ({ ...prev, [id]: value }));
+    setSettings(prev => ({ 
+        ...prev, 
+        schedulingLimits: { ...prev.schedulingLimits, [id]: parseInt(value) || 0 }
+    }));
   }
 
   const handleSaveSchedulingLimits = () => {
+    // The hook already saves to localStorage on change, so this is just for user feedback.
     toast({
         title: "Settings Saved",
         description: "Scheduling limits have been updated.",
@@ -240,15 +231,17 @@ export default function SettingsPage() {
   }
 
   const handleTimeSlotToggle = (slot: string) => {
-    setAvailableTimeSlots(prev => ({
+    setSettings(prev => ({
         ...prev,
-        [slot]: !prev[slot]
+        availableTimeSlots: {
+            ...prev.availableTimeSlots,
+            [slot]: !prev.availableTimeSlots[slot]
+        }
     }));
   };
 
   const handleSaveAvailableHours = () => {
-    // In a real app, you would save this to a database
-    console.log("Saving available hours:", availableTimeSlots);
+    // The hook already saves to localStorage on change, so this is just for user feedback.
     toast({
         title: "Settings Saved",
         description: "Available hours have been updated.",
@@ -350,11 +343,11 @@ export default function SettingsPage() {
                         <form className="grid gap-4">
                             <div className="grid gap-2">
                                 <Label htmlFor="daily">Daily Limit</Label>
-                                <Input id="daily" type="number" value={schedulingLimits.daily} onChange={handleSchedulingLimitChange} />
+                                <Input id="daily" type="number" value={settings.schedulingLimits.daily} onChange={handleSchedulingLimitChange} />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="hourly">Hourly Limit</Label>
-                                <Input id="hourly" type="number" value={schedulingLimits.hourly} onChange={handleSchedulingLimitChange} />
+                                <Input id="hourly" type="number" value={settings.schedulingLimits.hourly} onChange={handleSchedulingLimitChange} />
                             </div>
                         </form>
                     </CardContent>
@@ -448,7 +441,7 @@ export default function SettingsPage() {
                             </div>
                             <Switch
                                 id={slot}
-                                checked={availableTimeSlots[slot]}
+                                checked={settings.availableTimeSlots[slot]}
                                 onCheckedChange={() => handleTimeSlotToggle(slot)}
                             />
                         </div>
