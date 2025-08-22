@@ -262,37 +262,37 @@ export default function ClientsPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>
-                <Button variant="ghost" onClick={() => requestSort('name')}>
+              <TableHead className="w-[30%]">
+                <Button variant="ghost" onClick={() => requestSort('name')} className="px-0 hover:bg-transparent">
                   Name
                   {getSortIndicator('name')}
                 </Button>
               </TableHead>
-              <TableHead>
-                <Button variant="ghost" onClick={() => requestSort('status')}>
+              <TableHead className="w-[15%]">
+                <Button variant="ghost" onClick={() => requestSort('status')} className="px-0 hover:bg-transparent">
                   Status
                   {getSortIndicator('status')}
                 </Button>
               </TableHead>
-              <TableHead className="hidden md:table-cell">
-                <Button variant="ghost" onClick={() => requestSort('phone')}>
+              <TableHead className="hidden md:table-cell w-[15%]">
+                <Button variant="ghost" onClick={() => requestSort('phone')} className="px-0 hover:bg-transparent">
                   Phone
                   {getSortIndicator('phone')}
                 </Button>
               </TableHead>
-              <TableHead className="hidden md:table-cell">
-                <Button variant="ghost" onClick={() => requestSort('address')}>
+              <TableHead className="hidden md:table-cell w-[20%]">
+                <Button variant="ghost" onClick={() => requestSort('address')} className="px-0 hover:bg-transparent">
                   Address
                   {getSortIndicator('address')}
                 </Button>
               </TableHead>
-              <TableHead className="hidden md:table-cell">
-                <Button variant="ghost" onClick={() => requestSort('gestationalAge')}>
+              <TableHead className="hidden md:table-cell w-[15%]">
+                <Button variant="ghost" onClick={() => requestSort('gestationalAge')} className="px-0 hover:bg-transparent">
                   Gestational Age
                   {getSortIndicator('gestationalAge')}
                 </Button>
               </TableHead>
-              <TableHead>
+              <TableHead className="w-[5%]">
                 <span className="sr-only">Actions</span>
               </TableHead>
             </TableRow>
