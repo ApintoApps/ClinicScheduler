@@ -113,7 +113,7 @@ export default function DashboardLayout({
               <AppLogo />
             </Link>
           </div>
-          <div className="flex-1">
+          <div className="flex-1 overflow-auto py-2">
             <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
               {navItems.map((item) => (
                 <Link
@@ -147,8 +147,8 @@ export default function DashboardLayout({
           </div>
         </div>
       </div>
-      <div className="flex flex-col">
-        <header className="flex h-auto min-h-20 items-center gap-4 border-b bg-card px-4 py-2 lg:h-24 lg:px-6">
+      <div className="flex flex-col max-h-screen">
+        <header className="flex h-auto shrink-0 items-center gap-4 border-b bg-card px-4 py-2 lg:h-auto lg:px-6">
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="shrink-0 md:hidden">
@@ -195,7 +195,7 @@ export default function DashboardLayout({
               </div>
             </SheetContent>
           </Sheet>
-          <div className="w-full flex-1">
+          <div className="w-full flex-1 py-2">
              <div>
                 <h1 className="text-2xl font-bold tracking-tight">{pageInfo.title}</h1>
                 <p className="text-muted-foreground">{pageInfo.description}</p>
@@ -251,8 +251,10 @@ export default function DashboardLayout({
             </DropdownMenu>
           </div>
         </header>
-        <main className="flex flex-1 flex-col gap-2 p-4 lg:gap-4 lg:p-6 bg-background">
-          {children}
+        <main className="flex-1 overflow-y-auto p-4 lg:p-6 bg-background">
+          <div className="space-y-4">
+            {children}
+          </div>
         </main>
       </div>
     </div>

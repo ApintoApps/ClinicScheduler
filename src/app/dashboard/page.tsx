@@ -140,7 +140,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Link href={`/dashboard/appointments?date=${new Date().toISOString().split('T')[0]}`}>
           <Card className="border-0 border-l-4 border-blue-500 shadow-md h-full">
@@ -317,8 +317,6 @@ export default function Dashboard() {
         </Card>
 
       </div>
-    </div>
+    </>
   )
 }
-
-    
