@@ -204,7 +204,7 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
                             <SelectValue placeholder="Select appointment type" />
                           </SelectTrigger>
                           <SelectContent className="bg-white">
-                            {settings.appointmentTypes.map(type => (
+                            {(settings.appointmentTypes || []).map(type => (
                                 <SelectItem key={type.name} value={type.name}>{type.name}</SelectItem>
                             ))}
                           </SelectContent>
