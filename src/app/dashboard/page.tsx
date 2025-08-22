@@ -153,7 +153,7 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-l-4 border-blue-500 shadow-md">
+        <Card className="border-0 border-l-4 border-blue-500 shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               Today's Appointments
@@ -169,7 +169,7 @@ export default function Dashboard() {
             </p>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-gray-800 shadow-md">
+        <Card className="border-0 border-l-4 border-gray-800 shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               Upcoming Appointments
@@ -183,7 +183,7 @@ export default function Dashboard() {
             </p>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-green-500 shadow-md">
+        <Card className="border-0 border-l-4 border-green-500 shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Clients Due</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -195,7 +195,7 @@ export default function Dashboard() {
             </p>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-red-500 shadow-md">
+        <Card className="border-0 border-l-4 border-red-500 shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Overdue Visits</CardTitle>
             <AlertTriangle className="h-4 w-4 text-destructive" />
