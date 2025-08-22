@@ -39,7 +39,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ListFilter, FileDown } from 'lucide-react';
+import { ListFilter, FileDown, Search } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { initialClientsData, appointmentsData, usersData } from '@/lib/data';
 import type { Client, Appointment, User } from '@/lib/data';
@@ -229,6 +229,10 @@ export default function ReportingPage() {
     <Tabs defaultValue="clients">
         <Card>
         <CardHeader>
+            <CardTitle>Reports</CardTitle>
+            <CardDescription>
+                Generate detailed reports for clients, appointments, and users.
+            </CardDescription>
             <TabsList className="grid w-full grid-cols-1 sm:w-auto sm:grid-cols-3 h-auto">
                 <TabsTrigger value="clients">Client List</TabsTrigger>
                 <TabsTrigger value="appointments">Appointment Schedules</TabsTrigger>
@@ -240,20 +244,19 @@ export default function ReportingPage() {
             <TabsContent value="clients" className="mt-4">
                 <Card>
                 <CardHeader>
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div>
-                        <CardTitle>Client List</CardTitle>
-                        <CardDescription>A detailed list of every client in the system.</CardDescription>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="relative">
+                       <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                       <Input
+                          placeholder="Search clients..."
+                          value={clientFilters.searchTerm}
+                          onChange={e =>
+                              setClientFilters(prev => ({ ...prev, searchTerm: e.target.value }))
+                          }
+                          className="pl-8 w-full sm:max-w-xs"
+                          />
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Input
-                        placeholder="Search..."
-                        value={clientFilters.searchTerm}
-                        onChange={e =>
-                            setClientFilters(prev => ({ ...prev, searchTerm: e.target.value }))
-                        }
-                        className="w-full sm:max-w-xs"
-                        />
+                    <div className="flex items-center gap-2">
                         <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant="outline" size="sm" className="gap-1 w-full sm:w-auto">
@@ -329,24 +332,24 @@ export default function ReportingPage() {
             <TabsContent value="appointments" className="mt-4">
                 <Card>
                     <CardHeader>
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                            <div>
-                                <CardTitle>Appointment Schedules</CardTitle>
-                                <CardDescription>A filterable log of all appointments.</CardDescription>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex items-center justify-between gap-2">
+                           <div className="relative">
+                               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
                                     placeholder="Search client..."
                                     value={appointmentFilters.searchTerm}
                                     onChange={e => setAppointmentFilters(prev => ({ ...prev, searchTerm: e.target.value }))}
-                                    className="w-full sm:w-48"
+                                    className="pl-8 w-full sm:w-48"
                                 />
+                           </div>
+                            <div className="flex flex-wrap items-center gap-2">
                                 <Popover>
                                     <PopoverTrigger asChild>
                                         <Button
                                             variant={"outline"}
+                                            size="sm"
                                             className={cn(
-                                            "w-full sm:w-[280px] justify-start text-left font-normal",
+                                            "w-full sm:w-auto justify-start text-left font-normal",
                                             !appointmentFilters.dateRange.from && "text-muted-foreground"
                                             )}
                                         >
@@ -365,7 +368,7 @@ export default function ReportingPage() {
                                             )}
                                         </Button>
                                     </PopoverTrigger>
-                                    <PopoverContent className="w-auto p-0" align="start">
+                                    <PopoverContent className="w-auto p-0" align="end">
                                     <Calendar
                                         initialFocus
                                         mode="range"
@@ -464,18 +467,17 @@ export default function ReportingPage() {
             <TabsContent value="users" className="mt-4">
                 <Card>
                     <CardHeader>
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                        <div>
-                        <CardTitle>User List</CardTitle>
-                        <CardDescription>A list of all users with access to the system.</CardDescription>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="relative">
+                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input
-                                placeholder="Search..."
+                                placeholder="Search users..."
                                 value={userFilters.searchTerm}
                                 onChange={e => setUserFilters(prev => ({ ...prev, searchTerm: e.target.value }))}
-                                className="w-full sm:max-w-xs"
+                                className="pl-8 w-full sm:max-w-xs"
                             />
+                        </div>
+                        <div className="flex items-center gap-2">
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button variant="outline" size="sm" className="gap-1 w-full sm:w-auto">
