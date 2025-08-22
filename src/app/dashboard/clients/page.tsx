@@ -1,7 +1,7 @@
 
 'use client';
 
-import { MoreHorizontal, PlusCircle, Search, Eye, ArrowUpDown } from "lucide-react"
+import { MoreVertical, PlusCircle, Search, Eye, ArrowUpDown } from "lucide-react"
 import { useState, useMemo } from "react";
 
 import { Badge } from "@/components/ui/badge"
@@ -246,7 +246,7 @@ export default function ClientsPage() {
                     <Input id="address" placeholder="e.g. 123 Palm St, Accra" className="col-span-3" value={newClient.address} onChange={handleInputChange} />
                   </div>
                    <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="gestationalAge" className="text-right">Gestational Age</Label>
+                    <Label htmlFor="gestationalAge" className="text-right">Gest. Age</Label>
                     <Input id="gestationalAge" placeholder="e.g. 32 weeks" className="col-span-3" value={newClient.gestationalAge} onChange={handleInputChange} />
                   </div>
                 </div>
@@ -268,28 +268,28 @@ export default function ClientsPage() {
                   {getSortIndicator('name')}
                 </Button>
               </TableHead>
-              <TableHead className="w-[15%]">
-                <Button variant="ghost" onClick={() => requestSort('status')} className="px-0 hover:bg-transparent">
-                  Status
-                  {getSortIndicator('status')}
-                </Button>
-              </TableHead>
-              <TableHead className="hidden md:table-cell w-[15%]">
+              <TableHead className="hidden md:table-cell w-[20%]">
                 <Button variant="ghost" onClick={() => requestSort('phone')} className="px-0 hover:bg-transparent">
                   Phone
                   {getSortIndicator('phone')}
                 </Button>
               </TableHead>
-              <TableHead className="hidden md:table-cell w-[20%]">
+              <TableHead className="hidden md:table-cell w-[25%]">
                 <Button variant="ghost" onClick={() => requestSort('address')} className="px-0 hover:bg-transparent">
                   Address
                   {getSortIndicator('address')}
                 </Button>
               </TableHead>
-              <TableHead className="hidden md:table-cell w-[15%]">
+              <TableHead className="hidden md:table-cell w-[10%]">
                 <Button variant="ghost" onClick={() => requestSort('gestationalAge')} className="px-0 hover:bg-transparent">
-                  Gestational Age
+                  Gest. Age
                   {getSortIndicator('gestationalAge')}
+                </Button>
+              </TableHead>
+               <TableHead className="w-[10%]">
+                <Button variant="ghost" onClick={() => requestSort('status')} className="px-0 hover:bg-transparent">
+                  Status
+                  {getSortIndicator('status')}
                 </Button>
               </TableHead>
               <TableHead className="w-[5%]">
@@ -306,6 +306,9 @@ export default function ClientsPage() {
                     {client.name}
                   </div>
                 </TableCell>
+                <TableCell className="hidden md:table-cell">{client.phone}</TableCell>
+                <TableCell className="hidden md:table-cell">{client.address}</TableCell>
+                <TableCell className="hidden md:table-cell">{client.gestationalAge}</TableCell>
                 <TableCell>
                   <Badge variant={
                     client.status === "Active" ? "secondary" :
@@ -319,11 +322,8 @@ export default function ClientsPage() {
                     {client.status}
                   </Badge>
                 </TableCell>
-                <TableCell className="hidden md:table-cell">{client.phone}</TableCell>
-                <TableCell className="hidden md:table-cell">{client.address}</TableCell>
-                <TableCell className="hidden md:table-cell">{client.gestationalAge}</TableCell>
                 <TableCell>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-0">
                     <Button aria-haspopup="true" size="icon" variant="ghost" onClick={() => handleViewClient(client)}>
                       <Eye className="h-4 w-4" />
                       <span className="sr-only">View client</span>
@@ -331,7 +331,7 @@ export default function ClientsPage() {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button aria-haspopup="true" size="icon" variant="ghost">
-                          <MoreHorizontal className="h-4 w-4" />
+                          <MoreVertical className="h-4 w-4" />
                           <span className="sr-only">Toggle menu</span>
                         </Button>
                       </DropdownMenuTrigger>
@@ -385,7 +385,7 @@ export default function ClientsPage() {
                             }>{selectedClient.status}</Badge>
                         </p>
                         <p><strong>Address:</strong> {selectedClient.address}</p>
-                        <p><strong>Gestational Age:</strong> {selectedClient.gestationalAge}</p>
+                        <p><strong>Gest. Age:</strong> {selectedClient.gestationalAge}</p>
                     </div>
                 </div>
             )}
