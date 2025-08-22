@@ -254,7 +254,7 @@ export default function ClientsPage() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
                 <Input type="search" placeholder="Search clients..." className="pl-8 w-full sm:w-48" onChange={(e) => setSearchTerm(e.target.value)} />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -334,18 +334,18 @@ export default function ClientsPage() {
                 </Popover>
             </div>
             <div className="flex items-center gap-2 self-end">
-                <Button size="sm" variant="outline" className="gap-1" onClick={() => downloadAsCSV(sortedClients, 'clients_export')}>
-                  <FileDown className="h-3.5 w-3.5" />
+                <Button size="sm" variant="outline" className="gap-1 h-9" onClick={() => downloadAsCSV(sortedClients, 'clients_export')}>
+                  <FileDown className="h-4 w-4" />
                   <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Export</span>
                 </Button>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button size="sm" variant="outline" className="gap-1">
-                          <UploadCloud className="h-3.5 w-3.5" />
+                        <Button size="sm" variant="outline" className="gap-1 h-9">
+                          <UploadCloud className="h-4 w-4" />
                           <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                             Import
                           </span>
-                          <ChevronDown className="h-3.5 w-3.5" />
+                          <ChevronDown className="h-4 w-4" />
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
@@ -368,8 +368,8 @@ export default function ClientsPage() {
 
                 <Dialog open={addClientDialogOpen} onOpenChange={setAddClientDialogOpen}>
                     <DialogTrigger asChild>
-                        <Button size="sm" className="gap-1">
-                          <PlusCircle className="h-3.5 w-3.5" />
+                        <Button size="sm" className="gap-1 h-9">
+                          <PlusCircle className="h-4 w-4" />
                           <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                             Add Client
                           </span>
@@ -504,5 +504,3 @@ export default function ClientsPage() {
     </>
   );
 }
-
-    

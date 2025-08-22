@@ -295,10 +295,10 @@ export default function SettingsPage() {
     <Card>
       <Tabs defaultValue="users" className="w-full">
         <CardHeader>
-            <TabsList className="grid w-full grid-cols-1 sm:w-auto sm:grid-cols-3 h-auto sm:h-12">
-                <TabsTrigger value="users" className="text-base">User Management</TabsTrigger>
-                <TabsTrigger value="scheduling" className="text-base">Scheduling</TabsTrigger>
-                <TabsTrigger value="client-status" className="text-base">Client Status</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-1 sm:w-auto sm:grid-cols-3 h-auto">
+                <TabsTrigger value="users" className="py-2.5 text-base">User Management</TabsTrigger>
+                <TabsTrigger value="scheduling" className="py-2.5 text-base">Scheduling</TabsTrigger>
+                <TabsTrigger value="client-status" className="py-2.5 text-base">Client Status</TabsTrigger>
             </TabsList>
         </CardHeader>
         <TabsContent value="users">
@@ -313,7 +313,7 @@ export default function SettingsPage() {
                 <Dialog open={addUserDialogOpen} onOpenChange={setAddUserDialogOpen}>
                     <DialogTrigger asChild>
                         <Button size="sm" variant="outline" className="gap-1">
-                            <PlusCircle className="h-3.5 w-3.5" />
+                            <PlusCircle className="h-4 w-4" />
                             Add New User
                         </Button>
                     </DialogTrigger>
@@ -720,5 +720,3 @@ export default function SettingsPage() {
     </>
   )
 }
-
-    

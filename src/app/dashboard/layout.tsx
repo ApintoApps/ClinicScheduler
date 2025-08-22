@@ -108,7 +108,7 @@ export default function DashboardLayout({
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
         <div className="flex h-full max-h-screen flex-col gap-2">
-          <div className="flex h-14 items-center px-4 lg:h-[60px] lg:px-6">
+          <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
             <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
               <AppLogo />
             </Link>
@@ -148,7 +148,7 @@ export default function DashboardLayout({
         </div>
       </div>
       <div className="flex flex-col h-screen">
-        <header className="flex h-auto shrink-0 items-center gap-4 border-b bg-card px-4 py-2 lg:h-auto lg:px-6">
+        <header className="flex h-14 shrink-0 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="shrink-0 md:hidden">
@@ -195,16 +195,16 @@ export default function DashboardLayout({
               </div>
             </SheetContent>
           </Sheet>
-          <div className="w-full flex-1 py-2">
+          <div className="w-full flex-1">
              <div>
                 <h1 className="text-2xl font-bold tracking-tight">{pageInfo.title}</h1>
                 <p className="text-muted-foreground">{pageInfo.description}</p>
              </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
             <ScheduleAppointmentDialog>
               <Button size="sm" className="gap-1">
-                <PlusCircle className="h-3.5 w-3.5" />
+                <PlusCircle className="h-4 w-4" />
                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                   Schedule
                 </span>
@@ -213,11 +213,11 @@ export default function DashboardLayout({
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="flex items-center gap-2 rounded-full p-1 pr-3">
+                <Button variant="secondary" size="icon" className="rounded-full">
                   <Avatar>
                       <AvatarFallback>{userAvatarText || 'U'}</AvatarFallback>
                   </Avatar>
-                  <span className="sr-only sm:not-sr-only">Welcome, {userFirstName}</span>
+                  <span className="sr-only">Toggle user menu</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -261,5 +261,3 @@ export default function DashboardLayout({
     </>
   );
 }
-
-    

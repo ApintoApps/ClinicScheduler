@@ -289,10 +289,10 @@ export default function AppointmentsPage() {
     <>
     <Card className="flex flex-col h-full">
       <CardHeader>
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Search className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
                     <Input placeholder="Search appointments..." className="pl-8 w-full sm:w-64" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 </div>
                  <AppointmentFilters 
@@ -306,13 +306,13 @@ export default function AppointmentsPage() {
                  <Button variant="outline" onClick={resetFilters}>Clear Filter</Button>
             </div>
             <div className="flex items-center gap-2 self-end sm:self-center">
-              <Button size="sm" variant="outline" className="gap-1" onClick={() => downloadAsCSV(filteredAppointments, 'appointments_export')}>
-                  <FileDown className="h-3.5 w-3.5" />
+              <Button size="sm" variant="outline" className="h-9 gap-1" onClick={() => downloadAsCSV(filteredAppointments, 'appointments_export')}>
+                  <FileDown className="h-4 w-4" />
                   <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Export</span>
               </Button>
               <ScheduleAppointmentDialog>
-                <Button size="sm" className="gap-1">
-                  <PlusCircle className="h-3.5 w-3.5" />
+                <Button size="sm" className="h-9 gap-1">
+                  <PlusCircle className="h-4 w-4" />
                   <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                     Add Appointment
                   </span>
@@ -432,5 +432,3 @@ export default function AppointmentsPage() {
     </>
   )
 }
-
-    
