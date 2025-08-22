@@ -157,11 +157,11 @@ export default function SettingsPage() {
                         <form className="grid gap-4">
                             <div className="grid gap-2">
                                 <Label htmlFor="daily-limit">Daily Limit</Label>
-                                <Input id="daily-limit" type="number" defaultValue="20" />
+                                <Input id="daily-limit" type="number" defaultValue="40" />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="hourly-limit">Hourly Limit</Label>
-                                <Input id="hourly-limit" type="number" defaultValue="2" />
+                                <Input id="hourly-limit" type="number" defaultValue="8" />
                             </div>
                         </form>
                     </CardContent>
