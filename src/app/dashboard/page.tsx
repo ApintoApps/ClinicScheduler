@@ -74,8 +74,12 @@ export default function Dashboard() {
   }, []);
 
   const { completedAppointments, totalAppointments, dueAppointments, overdueAppointments, pendingAppointments } = useMemo(() => {
-    const completed = appointmentsData.filter(a => a.status === 'completed').length;
-    const total = appointmentsData.length;
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const todaysAppointments = appointmentsData.filter(a => new Date(a.date).setHours(0,0,0,0) === today.getTime());
+
+    const completed = todaysAppointments.filter(a => a.status === 'completed').length;
+    const total = todaysAppointments.length;
     const due = appointmentsData.filter(a => a.status === 'due').length;
     const overdue = appointmentsData.filter(a => a.status === 'overdue').length;
     const pending = appointmentsData.filter(a => a.status === 'pending').length;
@@ -96,22 +100,6 @@ export default function Dashboard() {
       .slice(0, 5);
   }, []);
 
-  const appointmentTypeData = useMemo(() => {
-    const counts = appointmentsData.reduce((acc, appt) => {
-        acc[appt.type] = (acc[appt.type] || 0) + 1;
-        return acc;
-    }, {} as Record<string, number>);
-    return Object.entries(counts).map(([name, value]) => ({ name, value }));
-  }, []);
-
-  const clientStatusData = useMemo(() => {
-    const counts = initialClientsData.reduce((acc, client) => {
-        acc[client.status] = (acc[client.status] || 0) + 1;
-        return acc;
-    }, {} as Record<string, number>);
-    return Object.entries(counts).map(([name, value]) => ({ name, value }));
-  }, []);
-  
   const timeSlotData = useMemo(() => {
       const counts = appointmentsData.reduce((acc, appt) => {
           acc[appt.time] = (acc[appt.time] || 0) + 1;
@@ -284,51 +272,7 @@ export default function Dashboard() {
       </div>
 
        {/* New Charts Section */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-            <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                    <PieChartIcon className="h-5 w-5 text-primary" />
-                    Appointment Types
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
-                <ResponsiveContainer width="100%" height={200}>
-                    <PieChart>
-                        <Pie data={appointmentTypeData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
-                             {appointmentTypeData.map((entry, index) => (
-                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                             ))}
-                        </Pie>
-                        <Tooltip />
-                        <Legend iconSize={10} />
-                    </PieChart>
-                </ResponsiveContainer>
-            </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                    <Users className="h-5 w-5 text-primary" />
-                    Client Status Overview
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
-                 <ResponsiveContainer width="100%" height={200}>
-                    <PieChart>
-                        <Pie data={clientStatusData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} label>
-                            {clientStatusData.map((entry, index) => (
-                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                            ))}
-                        </Pie>
-                        <Tooltip />
-                        <Legend iconSize={10} />
-                    </PieChart>
-                </ResponsiveContainer>
-            </CardContent>
-        </Card>
-        
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
         <Card>
             <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
@@ -373,5 +317,3 @@ export default function Dashboard() {
     </div>
   )
 }
-
-    
