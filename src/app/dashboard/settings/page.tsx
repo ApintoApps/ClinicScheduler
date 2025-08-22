@@ -64,11 +64,13 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs"
-import { usersData, type User } from "@/lib/data";
+import { type User } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 import { useSettingsManager, allTimeSlots, type AppointmentType } from "@/hooks/use-settings-manager";
+import { useUserManager } from "@/hooks/use-user-manager";
+import { AddUserDialog } from "./add-user-dialog";
 
 
 type ClientStatus = {
@@ -95,10 +97,12 @@ const statusColorClasses = [
 export default function SettingsPage() {
   const { toast } = useToast();
   const { settings, setSettings } = useSettingsManager();
-  const [users, setUsers] = useState(usersData);
+  const { users, addUser, updateUser, deleteUser } = useUserManager();
+
+  const [addTypeDialogOpen, setAddTypeDialogOpen] = useState(false);
+  const [addUserDialogOpen, setAddUserDialogOpen] = useState(false);
   
   const [newAppointmentType, setNewAppointmentType] = useState({ name: '', duration: '' });
-  const [addTypeDialogOpen, setAddTypeDialogOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
@@ -132,11 +136,10 @@ export default function SettingsPage() {
   }
 
   const handleUserStatusChange = (userEmail: string, status: 'Approved' | 'Pending') => {
-    setUsers(currentUsers =>
-      currentUsers.map(user =>
-        user.email === userEmail ? { ...user, status } : user
-      )
-    );
+    const userToUpdate = users.find(u => u.email === userEmail);
+    if(userToUpdate) {
+        updateUser({ ...userToUpdate, status });
+    }
   };
   
   const handleAddNewType = () => {
@@ -163,12 +166,7 @@ export default function SettingsPage() {
 
   const handleDeleteUser = () => {
     if (userToDelete) {
-        setUsers(currentUsers => currentUsers.filter(user => user.email !== userToDelete.email));
-        toast({
-            title: "User Deleted",
-            description: `${userToDelete.name}'s account has been deleted.`,
-            variant: "destructive"
-        });
+        deleteUser(userToDelete.email);
         setDeleteConfirmOpen(false);
         setUserToDelete(null);
     }
@@ -249,6 +247,15 @@ export default function SettingsPage() {
     });
 };
 
+  const handleUserAdded = (newUser: Omit<User, 'joined' | 'status'>) => {
+      addUser({ 
+        ...newUser,
+        status: 'Pending',
+        joined: new Date().toISOString().split('T')[0]
+      });
+      setAddUserDialogOpen(false);
+  }
+
   return (
     <>
     <Card>
@@ -262,11 +269,22 @@ export default function SettingsPage() {
         </CardHeader>
         <TabsContent value="users">
           <Card>
-            <CardHeader>
-              <CardTitle>Users</CardTitle>
-              <CardDescription>
-                Manage system users and their roles.
-              </CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle>Users</CardTitle>
+                  <CardDescription>
+                    Manage system users and their roles.
+                  </CardDescription>
+                </div>
+                <Dialog open={addUserDialogOpen} onOpenChange={setAddUserDialogOpen}>
+                    <DialogTrigger asChild>
+                        <Button size="sm" variant="outline" className="gap-1">
+                            <PlusCircle className="h-3.5 w-3.5" />
+                            Add New User
+                        </Button>
+                    </DialogTrigger>
+                    <AddUserDialog onUserAdded={handleUserAdded} onDialogClose={() => setAddUserDialogOpen(false)} />
+                </Dialog>
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
