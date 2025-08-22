@@ -1,42 +1,50 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 // This is a generic hook to manage any kind of data in localStorage.
 export function useLocalStorageManager<T>(key: string, initialData: T[]) {
+    const initialDataRef = useRef(initialData);
+
     const [data, setData] = useState<T[]>(() => {
         // This function now only runs on the client, preventing SSR issues.
         if (typeof window === 'undefined') {
-            return initialData;
+            return initialDataRef.current;
         }
         try {
             const item = window.localStorage.getItem(key);
-            return item ? JSON.parse(item) : initialData;
+            return item ? JSON.parse(item) : initialDataRef.current;
         } catch (error) {
             console.error(error);
-            return initialData;
+            return initialDataRef.current;
         }
     });
 
     // Effect to initialize data from localStorage on mount (client-side only)
     useEffect(() => {
+        if (typeof window === 'undefined') {
+            return;
+        }
         try {
             const item = window.localStorage.getItem(key);
             if (item) {
                 setData(JSON.parse(item));
             } else {
                 // If no data in localStorage, initialize it with the default data
-                window.localStorage.setItem(key, JSON.stringify(initialData));
-                setData(initialData);
+                window.localStorage.setItem(key, JSON.stringify(initialDataRef.current));
+                setData(initialDataRef.current);
             }
         } catch (error) {
             console.error(`Error reading localStorage key “${key}”:`, error);
         }
-    }, [key, initialData]);
+    }, [key]);
 
     // Effect to update localStorage whenever data changes
     useEffect(() => {
+        if (typeof window === 'undefined') {
+            return;
+        }
         try {
             window.localStorage.setItem(key, JSON.stringify(data));
         } catch (error) {
