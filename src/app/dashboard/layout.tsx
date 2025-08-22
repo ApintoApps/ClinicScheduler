@@ -50,32 +50,49 @@ import { format } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
 import { appointmentsData } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
+import { AddClientDialog } from '@/app/dashboard/clients/add-client-dialog';
+import type { Client } from '@/lib/data';
 
-const clientList = [
+const initialClientList = [
     {
         name: "Mary Asante",
         phone: "233241234567",
-        region: "Kumasi, Ashanti Region",
+        address: "Kumasi, Ashanti Region",
+        gestationalAge: "34 weeks",
+        status: "Active",
+        avatar: "https://placehold.co/40x40.png?text=MA"
     },
     {
         name: "Grace Osei",
         phone: "233244567890",
-        region: "Accra, Greater Accra",
+        address: "Accra, Greater Accra",
+        gestationalAge: "28 weeks",
+        status: "Active",
+        avatar: "https://placehold.co/40x40.png?text=GO"
     },
     {
         name: "Efua Asare",
         phone: "233209876543",
-        region: "Ho, Volta Region",
+        address: "Ho, Volta Region",
+        gestationalAge: "30 weeks",
+        status: "Active",
+        avatar: "https://placehold.co/40x40.png?text=EA"
     },
     {
         name: "Akosua Mensah",
         phone: "233201112233",
-        region: "Takoradi, Western Region",
+        address: "Takoradi, Western Region",
+        gestationalAge: "36 weeks",
+        status: "Active",
+        avatar: "https://placehold.co/40x40.png?text=AM"
     },
     {
         name: "Yaa Boateng",
         phone: "233554443322",
-        region: "Cape Coast, Central Region",
+        address: "Cape Coast, Central Region",
+        gestationalAge: "32 weeks",
+        status: "Active",
+        avatar: "https://placehold.co/40x40.png?text=YB"
     },
 ];
 
@@ -96,12 +113,21 @@ export default function DashboardLayout({
   const { toast } = useToast();
   const [appointments, setAppointments] = useState(appointmentsData);
   const [open, setOpen] = useState(false);
+  const [clientList, setClientList] = useState(initialClientList);
+  const [addClientDialogOpen, setAddClientDialogOpen] = useState(false);
 
   const [selectedClient, setSelectedClient] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [appointmentType, setAppointmentType] = useState<string | null>(null);
   const [date, setDate] = useState<Date>(new Date());
   
+  const handleClientAdded = (newClient: Client) => {
+    setClientList(prev => [...prev, newClient]);
+    setSelectedClient(newClient.name);
+    setAddClientDialogOpen(false); // Close the add client dialog
+    setOpen(true); // Re-open the schedule appointment dialog
+  };
+
   const handleBookAppointment = () => {
     if (selectedClient && selectedTime && appointmentType && date) {
       const clientData = clientList.find(c => c.name === selectedClient);
@@ -170,6 +196,7 @@ export default function DashboardLayout({
   }, [pathname]);
 
   return (
+    <>
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
         <div className="flex h-full max-h-screen flex-col gap-2">
@@ -280,10 +307,16 @@ export default function DashboardLayout({
                   </CardHeader>
                   <CardContent className="grid md:grid-cols-2 gap-6">
                     <div className="flex flex-col gap-4">
-                      <div className="flex items-center gap-2">
-                        <Users className="h-5 w-5 text-primary" />
-                        <h3 className="text-lg font-semibold">Select Client</h3>
-                      </div>
+                       <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <Users className="h-5 w-5 text-primary" />
+                            <h3 className="text-lg font-semibold">Select Client</h3>
+                        </div>
+                        <Button variant="outline" size="sm" onClick={() => { setOpen(false); setAddClientDialogOpen(true); }}>
+                            <PlusCircle className="h-4 w-4 mr-2" />
+                            New Client
+                        </Button>
+                       </div>
                       <div className="relative">
                         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input placeholder="Search client..." className="pl-8" />
@@ -298,7 +331,7 @@ export default function DashboardLayout({
                                     >
                                         <p className="font-semibold">{client.name}</p>
                                         <p className="text-sm text-muted-foreground">{client.phone}</p>
-                                        <p className="text-sm text-muted-foreground">{client.region}</p>
+                                        <p className="text-sm text-muted-foreground">{client.address}</p>
                                     </div>
                                     {index < clientList.length - 1 && <Separator />}
                                 </div>
@@ -340,7 +373,7 @@ export default function DashboardLayout({
                         </div>
                         <div className="space-y-2">
                           <Label>Appointment Type</Label>
-                          <Select onValueChange={setAppointmentType} value={appointmentType || ''}>
+                          <Select onValueChange={setAppointmentType} value={appointmentType || 'Review'}>
                             <SelectTrigger>
                               <SelectValue placeholder="Select appointment type" />
                             </SelectTrigger>
@@ -415,5 +448,9 @@ export default function DashboardLayout({
         </main>
       </div>
     </div>
+     <Dialog open={addClientDialogOpen} onOpenChange={(isOpen) => { setAddClientDialogOpen(isOpen); if (!isOpen) setOpen(true); }}>
+        <AddClientDialog onClientAdded={handleClientAdded} onDialogClose={() => { setAddClientDialogOpen(false); setOpen(true); }} />
+     </Dialog>
+    </>
   );
 }

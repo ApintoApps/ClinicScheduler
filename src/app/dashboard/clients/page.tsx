@@ -1,7 +1,7 @@
 
 'use client';
 
-import { MoreVertical, Search, Eye, ArrowUpDown, Filter } from "lucide-react"
+import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle } from "lucide-react"
 import { useState, useMemo } from "react";
 
 import { Badge } from "@/components/ui/badge"
@@ -41,6 +41,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog"
 import {
   AlertDialog,
@@ -55,11 +56,11 @@ import {
 import { Input } from "@/components/ui/input"
 import Image from "next/image"
 import { initialClientsData } from "@/lib/data";
-import { AddClientDialog } from "./add-client-dialog";
 import { EditClientDialog } from "./edit-client-dialog";
 import type { Client } from "@/lib/data";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
+import { AddClientDialog } from "./add-client-dialog";
 
 type SortConfig = {
     key: keyof Client;
@@ -85,9 +86,12 @@ export default function ClientsPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [addClientDialogOpen, setAddClientDialogOpen] = useState(false);
+
 
   const handleAddClient = (newClient: Client) => {
     setClients(prev => [...prev, newClient]);
+    setAddClientDialogOpen(false);
   }
 
   const handleUpdateClient = (updatedClient: Client) => {
@@ -273,7 +277,17 @@ export default function ClientsPage() {
                     </PopoverContent>
                 </Popover>
             </div>
-            <AddClientDialog onClientAdded={handleAddClient} />
+            <Dialog open={addClientDialogOpen} onOpenChange={setAddClientDialogOpen}>
+                <DialogTrigger asChild>
+                    <Button size="sm" className="gap-1">
+                      <PlusCircle className="h-3.5 w-3.5" />
+                      <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                        Add Client
+                      </span>
+                    </Button>
+                </DialogTrigger>
+                <AddClientDialog onClientAdded={handleAddClient} onDialogClose={() => setAddClientDialogOpen(false)} />
+            </Dialog>
         </div>
       </CardHeader>
       <CardContent>

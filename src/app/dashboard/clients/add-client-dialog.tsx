@@ -4,25 +4,22 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PlusCircle } from "lucide-react";
 import type { Client } from "@/lib/data";
 
 interface AddClientDialogProps {
   onClientAdded: (client: Client) => void;
+  onDialogClose: () => void;
 }
 
-export function AddClientDialog({ onClientAdded }: AddClientDialogProps) {
-  const [open, setOpen] = useState(false);
+export function AddClientDialog({ onClientAdded, onDialogClose }: AddClientDialogProps) {
   const [newClient, setNewClient] = useState({
     name: '',
     phone: '',
@@ -50,20 +47,10 @@ export function AddClientDialog({ onClientAdded }: AddClientDialogProps) {
         status: 'Active',
         avatar: 'https://placehold.co/40x40.png'
       });
-      setOpen(false);
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" className="gap-1">
-          <PlusCircle className="h-3.5 w-3.5" />
-          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-            Add Client
-          </span>
-        </Button>
-      </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Add New Client</DialogTitle>
@@ -90,10 +77,9 @@ export function AddClientDialog({ onClientAdded }: AddClientDialogProps) {
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button variant="outline" onClick={onDialogClose}>Cancel</Button>
           <Button type="submit" onClick={handleAddClient}>Add Client</Button>
         </DialogFooter>
       </DialogContent>
-    </Dialog>
   );
 }
