@@ -10,8 +10,8 @@ export type Appointment = {
 
 export const appointmentsData: Appointment[] = [
   {
-    client: "Mary Asante",
-    phone: "233241234567",
+    client: "Afi Mawuli",
+    phone: "024 123 4567",
     time: "8:00 AM - 9:00 AM",
     type: "Review",
     status: "due",
@@ -97,6 +97,38 @@ export const initialClientsData: Client[] = [
     status: "Active",
     avatar: "https://placehold.co/40x40.png?text=EA"
   },
+  {
+    name: "Grace Osei",
+    phone: "233244567890",
+    address: "Accra, Greater Accra",
+    gestationalAge: "28 weeks",
+    status: "Active",
+    avatar: "https://placehold.co/40x40.png?text=GO"
+  },
+  {
+    name: "Akosua Mensah",
+    phone: "233201112233",
+    address: "Takoradi, Western Region",
+    gestationalAge: "36 weeks",
+    status: "Active",
+    avatar: "https://placehold.co/40x40.png?text=AM"
+  },
+  {
+    name: "Ama Boateng",
+    phone: "233207654321",
+    address: "Tema, Greater Accra",
+    gestationalAge: "31 weeks",
+    status: "Due",
+    avatar: "https://placehold.co/40x40.png?text=AB"
+  },
+  {
+    name: "Efua Asare",
+    phone: "233209876543",
+    address: "Ho, Volta Region",
+    gestationalAge: "30 weeks",
+    status: "Active",
+    avatar: "https://placehold.co/40x40.png?text=EA"
+  }
 ];
 
 export type User = {

@@ -28,6 +28,7 @@ import {
   DialogFooter,
   DialogTitle,
   DialogPortal,
+  DialogDescription,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
@@ -44,8 +45,9 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { useState, useMemo } from "react"
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
-import { appointmentsData } from "@/lib/data";
+import { appointmentsData, initialClientsData, Client as ClientType } from "@/lib/data";
 import { Separator } from "@/components/ui/separator";
+import Image from 'next/image';
 
 type Appointment = {
     client: string;
@@ -110,6 +112,9 @@ export default function AppointmentsPage() {
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   
+  const [selectedClientForDetails, setSelectedClientForDetails] = useState<ClientType | null>(null);
+  const [clientDetailsOpen, setClientDetailsOpen] = useState(false);
+  
   const [selectedClient, setSelectedClient] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [date, setDate] = useState<Date>(new Date());
@@ -123,6 +128,15 @@ export default function AppointmentsPage() {
     // You might need to parse date from appointment if available
     setEditDialogOpen(true);
   };
+  
+  const handleClientDetailsOpen = (appointment: Appointment) => {
+    const clientData = initialClientsData.find(c => c.phone === appointment.phone);
+    if (clientData) {
+        setSelectedClientForDetails(clientData);
+        setClientDetailsOpen(true);
+    }
+  };
+
 
   const handleUpdateAppointment = () => {
     if (editingAppointment && selectedClient && selectedTime && appointmentType) {
@@ -275,7 +289,7 @@ export default function AppointmentsPage() {
                             <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                 <DropdownMenuItem onSelect={() => handleEditOpen(appointment)}>Edit</DropdownMenuItem>
-                                <DropdownMenuItem>Client Details</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => handleClientDetailsOpen(appointment)}>Client Details</DropdownMenuItem>
                                 <DropdownMenuItem className="text-destructive">Cancel Appointment</DropdownMenuItem>
                             </DropdownMenuContent>
                            </DropdownMenu>
@@ -414,6 +428,45 @@ export default function AppointmentsPage() {
               </>
           )}
       </DialogContent>
+    </Dialog>
+
+    <Dialog open={clientDetailsOpen} onOpenChange={setClientDetailsOpen}>
+        <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+                <DialogTitle>Client Details</DialogTitle>
+                <DialogDescription>
+                    Full information for {selectedClientForDetails?.name}.
+                </DialogDescription>
+            </DialogHeader>
+            {selectedClientForDetails && (
+                <div className="grid gap-4 py-4">
+                    <div className="flex items-center gap-4">
+                         <Image src={selectedClientForDetails.avatar} alt={selectedClientForDetails.name} width={80} height={80} className="rounded-full" data-ai-hint="woman portrait" />
+                         <div>
+                            <h3 className="text-lg font-bold">{selectedClientForDetails.name}</h3>
+                            <p className="text-sm text-muted-foreground">{selectedClientForDetails.phone}</p>
+                         </div>
+                    </div>
+                    <div className="space-y-2">
+                        <p><strong>Status:</strong> <Badge variant={
+                            selectedClientForDetails.status === "Active" ? "secondary" :
+                            selectedClientForDetails.status === "Due" ? "default" :
+                            "destructive"
+                            } className={
+                            selectedClientForDetails.status === "Active" ? 'bg-green-100 text-green-800' :
+                            selectedClientForDetails.status === "Due" ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-red-100 text-red-800'
+                            }>{selectedClientForDetails.status}</Badge>
+                        </p>
+                        <p><strong>Address:</strong> {selectedClientForDetails.address}</p>
+                        <p><strong>Gest. Age:</strong> {selectedClientForDetails.gestationalAge}</p>
+                    </div>
+                </div>
+            )}
+            <DialogFooter>
+                <Button variant="outline" onClick={() => setClientDetailsOpen(false)}>Close</Button>
+            </DialogFooter>
+        </DialogContent>
     </Dialog>
     </>
   )
