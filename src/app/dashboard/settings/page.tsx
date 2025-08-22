@@ -113,6 +113,10 @@ export default function SettingsPage() {
   const [addStatusDialogOpen, setAddStatusDialogOpen] = useState(false);
   const [newStatus, setNewStatus] = useState({ name: '', color: statusColorClasses[0] });
 
+  const [editingType, setEditingType] = useState<AppointmentType | null>(null);
+  const [editTypeDialogOpen, setEditTypeDialogOpen] = useState(false);
+  const [typeToDelete, setTypeToDelete] = useState<AppointmentType | null>(null);
+  const [deleteTypeConfirmOpen, setDeleteTypeConfirmOpen] = useState(false);
 
   const handleSchedulingLimitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -172,6 +176,41 @@ export default function SettingsPage() {
           toast({
               title: "Client Status Added",
               description: `"${newStatus.name}" has been added.`,
+          });
+      }
+  }
+
+  const handleOpenEditTypeDialog = (type: AppointmentType) => {
+      setEditingType(type);
+      setEditTypeDialogOpen(true);
+  }
+
+  const handleUpdateType = () => {
+      if (editingType) {
+          setAppointmentTypes(prev => prev.map(t => t.name === editingType.name ? editingType : t));
+          setEditTypeDialogOpen(false);
+          setEditingType(null);
+          toast({
+              title: "Appointment Type Updated",
+              description: `"${editingType.name}" has been updated.`
+          });
+      }
+  }
+  
+  const handleOpenDeleteTypeDialog = (type: AppointmentType) => {
+      setTypeToDelete(type);
+      setDeleteTypeConfirmOpen(true);
+  }
+
+  const handleDeleteType = () => {
+      if (typeToDelete) {
+          setAppointmentTypes(prev => prev.filter(t => t.name !== typeToDelete.name));
+          setDeleteTypeConfirmOpen(false);
+          setTypeToDelete(null);
+          toast({
+              title: "Appointment Type Deleted",
+              description: `"${typeToDelete.name}" has been deleted.`,
+              variant: "destructive"
           });
       }
   }
@@ -297,9 +336,18 @@ export default function SettingsPage() {
                                     <TableCell className="font-medium">{type.name}</TableCell>
                                     <TableCell>{type.duration}</TableCell>
                                     <TableCell className="text-right">
-                                        <Button variant="ghost" size="icon">
-                                            <MoreHorizontal className="h-4 w-4" />
-                                        </Button>
+                                        <DropdownMenu>
+                                          <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" size="icon">
+                                                <MoreHorizontal className="h-4 w-4" />
+                                            </Button>
+                                          </DropdownMenuTrigger>
+                                          <DropdownMenuContent align="end">
+                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                            <DropdownMenuItem onSelect={() => handleOpenEditTypeDialog(type)}>Edit</DropdownMenuItem>
+                                            <DropdownMenuItem onSelect={() => handleOpenDeleteTypeDialog(type)} className="text-destructive">Delete</DropdownMenuItem>
+                                          </DropdownMenuContent>
+                                        </DropdownMenu>
                                     </TableCell>
                                 </TableRow>
                                 ))}
@@ -444,6 +492,47 @@ export default function SettingsPage() {
             <AlertDialogFooter>
                 <AlertDialogCancel onClick={() => setUserToDelete(null)}>Cancel</AlertDialogCancel>
                 <AlertDialogAction onClick={handleDeleteUser}>Delete</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+
+    {/* Edit Appointment Type Dialog */}
+    <Dialog open={editTypeDialogOpen} onOpenChange={setEditTypeDialogOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Edit Appointment Type</DialogTitle>
+            </DialogHeader>
+            {editingType && (
+            <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="edit-type-name" className="text-right">Name</Label>
+                    <Input id="edit-type-name" value={editingType.name} onChange={(e) => setEditingType(prev => prev ? ({ ...prev, name: e.target.value }) : null)} className="col-span-3" />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="edit-type-duration" className="text-right">Duration</Label>
+                    <Input id="edit-type-duration" value={editingType.duration} onChange={(e) => setEditingType(prev => prev ? ({ ...prev, duration: e.target.value }) : null)} className="col-span-3" />
+                </div>
+            </div>
+            )}
+            <DialogFooter>
+                <Button variant="outline" onClick={() => setEditTypeDialogOpen(false)}>Cancel</Button>
+                <Button onClick={handleUpdateType}>Save Changes</Button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
+
+    {/* Delete Appointment Type Confirmation */}
+    <AlertDialog open={deleteTypeConfirmOpen} onOpenChange={setDeleteTypeConfirmOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This will permanently delete the appointment type.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setTypeToDelete(null)}>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteType}>Delete</AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>
     </AlertDialog>
