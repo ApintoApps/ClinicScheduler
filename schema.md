@@ -1,96 +1,95 @@
+# Database Schema for ANC Scheduler (SQL Server)
 
-# Database Schema for ANC Scheduler
-
-This document outlines the logical database schema designed to support the functionalities of the AintoGH ANC Scheduler application.
+This document outlines the logical database schema designed to support the functionalities of the AintoGH ANC Scheduler application, tailored for a local SQL Server instance.
 
 ---
 
-## Table: `User`
+## Table: `Users`
 
 Stores user accounts, roles, and status within the system.
 
 | Column      | Type               | Constraints                  | Description                               |
 |-------------|--------------------|------------------------------|-------------------------------------------|
-| `id`        | `UUID`             | `PRIMARY KEY`, `DEFAULT gen_random_uuid()` | Unique identifier for the user.           |
-| `name`      | `VARCHAR(255)`     | `NOT NULL`                   | The full name of the user.                |
-| `email`     | `VARCHAR(255)`     | `UNIQUE`, `NOT NULL`           | The user's unique email address.          |
-| `password`  | `VARCHAR(255)`     | `NOT NULL`                   | Hashed password for the user.             |
-| `role`      | `ENUM('Admin', 'Staff')` | `NOT NULL`, `DEFAULT 'Staff'` | The user's role in the system.            |
-| `status`    | `ENUM('Approved', 'Pending')` | `NOT NULL`, `DEFAULT 'Pending'` | Approval status of the user account.    |
-| `created_at`| `TIMESTAMP`        | `NOT NULL`, `DEFAULT NOW()`    | Timestamp of when the user was created.   |
+| `id`        | `UNIQUEIDENTIFIER` | `PRIMARY KEY`, `DEFAULT NEWID()` | Unique identifier for the user.           |
+| `name`      | `NVARCHAR(255)`    | `NOT NULL`                   | The full name of the user.                |
+| `email`     | `NVARCHAR(255)`    | `UNIQUE`, `NOT NULL`           | The user's unique email address.          |
+| `passwordHash`| `NVARCHAR(255)`    | `NOT NULL`                   | Hashed password for the user.             |
+| `role`      | `NVARCHAR(50)`     | `NOT NULL`, `DEFAULT 'Staff'`, `CHECK (role IN ('Admin', 'Staff'))` | The user's role in the system.            |
+| `status`    | `NVARCHAR(50)`     | `NOT NULL`, `DEFAULT 'Pending'`, `CHECK (status IN ('Approved', 'Pending'))` | Approval status of the user account.    |
+| `createdAt` | `DATETIME2`        | `NOT NULL`, `DEFAULT GETDATE()`  | Timestamp of when the user was created.   |
 
 ---
 
-## Table: `Client`
+## Table: `Clients`
 
 Stores all information related to the patients.
 
 | Column           | Type               | Constraints                  | Description                                      |
 |------------------|--------------------|------------------------------|--------------------------------------------------|
-| `id`             | `UUID`             | `PRIMARY KEY`, `DEFAULT gen_random_uuid()` | Unique identifier for the client.                |
-| `name`           | `VARCHAR(255)`     | `NOT NULL`                   | The full name of the client.                     |
-| `phone`          | `VARCHAR(50)`      | `UNIQUE`, `NOT NULL`           | The client's unique phone number.                |
-| `address`        | `TEXT`             |                              | The client's physical address.                   |
-| `gestational_age`| `VARCHAR(50)`      |                              | The client's current gestational age in weeks.   |
-| `avatar_url`     | `VARCHAR(255)`     |                              | URL for the client's profile picture.            |
-| `client_status_id`| `UUID`            | `FOREIGN KEY (ClientStatus.id)`| Links to the `ClientStatus` table.             |
-| `created_at`     | `TIMESTAMP`        | `NOT NULL`, `DEFAULT NOW()`    | Timestamp of when the client record was created. |
-| `updated_at`     | `TIMESTAMP`        | `NOT NULL`, `DEFAULT NOW()`    | Timestamp of the last update.                    |
+| `id`             | `UNIQUEIDENTIFIER` | `PRIMARY KEY`, `DEFAULT NEWID()` | Unique identifier for the client.                |
+| `name`           | `NVARCHAR(255)`    | `NOT NULL`                   | The full name of the client.                     |
+| `phone`          | `NVARCHAR(50)`     | `UNIQUE`, `NOT NULL`           | The client's unique phone number.                |
+| `address`        | `NVARCHAR(MAX)`    |                              | The client's physical address.                   |
+| `gestationalAge` | `NVARCHAR(50)`     |                              | The client's current gestational age in weeks.   |
+| `avatarUrl`      | `NVARCHAR(255)`    |                              | URL for the client's profile picture.            |
+| `clientStatusId` | `UNIQUEIDENTIFIER` | `FOREIGN KEY REFERENCES ClientStatuses(id)`| Links to the `ClientStatuses` table.             |
+| `createdAt`      | `DATETIME2`        | `NOT NULL`, `DEFAULT GETDATE()`  | Timestamp of when the client record was created. |
+| `updatedAt`      | `DATETIME2`        | `NOT NULL`, `DEFAULT GETDATE()`  | Timestamp of the last update.                    |
 
 ---
 
-## Table: `Appointment`
+## Table: `Appointments`
 
 Stores all scheduled appointments.
 
-| Column              | Type          | Constraints                      | Description                                        |
-|---------------------|-----------------|----------------------------------|----------------------------------------------------|
-| `id`                | `UUID`          | `PRIMARY KEY`, `DEFAULT gen_random_uuid()` | Unique identifier for the appointment.             |
-| `client_id`         | `UUID`          | `FOREIGN KEY (Client.id)`        | The client the appointment is for.                 |
-| `user_id`           | `UUID`          | `FOREIGN KEY (User.id)`          | The staff member assigned to the appointment.    |
-| `appointment_type_id`|`UUID`          | `FOREIGN KEY (AppointmentType.id)`| The type of appointment.                           |
-| `date`              | `DATE`          | `NOT NULL`                       | The date of the appointment.                       |
-| `time_slot`         | `VARCHAR(50)`   | `NOT NULL`                       | The time slot for the appointment (e.g., "9:00 AM").|
-| `status`            | `ENUM('due', 'completed', 'pending', 'cancelled')` | `NOT NULL`, `DEFAULT 'pending'` | The current status of the appointment.             |
-| `created_at`        | `TIMESTAMP`     | `NOT NULL`, `DEFAULT NOW()`        | Timestamp of when the appointment was created.     |
+| Column            | Type               | Constraints                      | Description                                        |
+|-------------------|--------------------|----------------------------------|----------------------------------------------------|
+| `id`              | `UNIQUEIDENTIFIER` | `PRIMARY KEY`, `DEFAULT NEWID()` | Unique identifier for the appointment.             |
+| `clientId`        | `UNIQUEIDENTIFIER` | `FOREIGN KEY REFERENCES Clients(id)` | The client the appointment is for.                 |
+| `userId`          | `UNIQUEIDENTIFIER` | `FOREIGN KEY REFERENCES Users(id)`   | The staff member assigned to the appointment.    |
+| `appointmentTypeId`|`UNIQUEIDENTIFIER`| `FOREIGN KEY REFERENCES AppointmentTypes(id)`| The type of appointment.                           |
+| `appointmentDate` | `DATE`             | `NOT NULL`                       | The date of the appointment.                       |
+| `timeSlot`        | `NVARCHAR(50)`     | `NOT NULL`                       | The time slot for the appointment (e.g., "9:00 AM").|
+| `status`          | `NVARCHAR(50)`     | `NOT NULL`, `DEFAULT 'pending'`, `CHECK (status IN ('due', 'completed', 'pending', 'cancelled'))` | The current status of the appointment.             |
+| `createdAt`       | `DATETIME2`        | `NOT NULL`, `DEFAULT GETDATE()`    | Timestamp of when the appointment was created.     |
+| `updatedAt`       | `DATETIME2`        | `NOT NULL`, `DEFAULT GETDATE()`    | Timestamp of the last update.                      |
 
 ---
 
-## Table: `AppointmentType` (Lookup Table)
+## Table: `AppointmentTypes` (Lookup Table)
 
 Stores the different types of appointments available.
 
-| Column      | Type           | Constraints     | Description                             |
-|-------------|----------------|-----------------|-----------------------------------------|
-| `id`        | `UUID`         | `PRIMARY KEY`   | Unique identifier for the type.         |
-| `name`      | `VARCHAR(255)` | `UNIQUE`, `NOT NULL` | The name of the appointment type (e.g., "Scan"). |
-| `duration_mins` | `INTEGER`  | `NOT NULL`      | The default duration in minutes.        |
+| Column      | Type               | Constraints     | Description                             |
+|-------------|--------------------|-----------------|-----------------------------------------|
+| `id`        | `UNIQUEIDENTIFIER` | `PRIMARY KEY`, `DEFAULT NEWID()`   | Unique identifier for the type.         |
+| `name`      | `NVARCHAR(255)`    | `UNIQUE`, `NOT NULL` | The name of the appointment type (e.g., "Scan"). |
+| `durationMins`| `INT`              | `NOT NULL`      | The default duration in minutes.        |
 
 ---
 
-## Table: `ClientStatus` (Lookup Table)
+## Table: `ClientStatuses` (Lookup Table)
 
 Stores the different statuses that a client can have.
 
-| Column      | Type           | Constraints      | Description                               |
-|-------------|----------------|------------------|-------------------------------------------|
-| `id`        | `UUID`         | `PRIMARY KEY`    | Unique identifier for the status.         |
-| `name`      | `VARCHAR(255)` | `UNIQUE`, `NOT NULL`  | The name of the status (e.g., "Active"). |
-| `color_class`| `VARCHAR(255)`| `NOT NULL`       | The Tailwind CSS class for display color. |
+| Column    | Type               | Constraints      | Description                               |
+|-----------|--------------------|------------------|-------------------------------------------|
+| `id`      | `UNIQUEIDENTIFIER` | `PRIMARY KEY`, `DEFAULT NEWID()`    | Unique identifier for the status.         |
+| `name`    | `NVARCHAR(255)`    | `UNIQUE`, `NOT NULL`  | The name of the status (e.g., "Active"). |
+| `colorClass`| `NVARCHAR(255)`  | `NOT NULL`       | The Tailwind CSS class for display color. |
 
 ---
 
-## Table: `ImportLog`
+## Table: `ImportLogs`
 
 Keeps a history of all bulk client CSV imports.
 
-| Column               | Type        | Constraints     | Description                                        |
-|----------------------|-------------|-----------------|----------------------------------------------------|
-| `id`                 | `UUID`      | `PRIMARY KEY`   | Unique identifier for the log entry.               |
-| `file_name`          | `VARCHAR(255)`| `NOT NULL`      | The name of the imported CSV file.                 |
-| `successful_imports` | `INTEGER`   | `NOT NULL`      | The number of clients successfully imported.       |
-| `incomplete_records` | `INTEGER`   | `NOT NULL`      | The number of rows that had missing data.          |
-| `status`             | `ENUM('Completed', 'Needs Review')` | `NOT NULL` | The final status of the import.                 |
-| `created_at`         | `TIMESTAMP` | `NOT NULL`, `DEFAULT NOW()` | Timestamp of when the import was performed.      |
-| `incomplete_data_json`| `JSONB`    |                 | A JSON object storing the rows that failed validation for later review.|
-
+| Column              | Type               | Constraints     | Description                                        |
+|---------------------|--------------------|-----------------|----------------------------------------------------|
+| `id`                | `UNIQUEIDENTIFIER` | `PRIMARY KEY`, `DEFAULT NEWID()`   | Unique identifier for the log entry.               |
+| `fileName`          | `NVARCHAR(255)`    | `NOT NULL`      | The name of the imported CSV file.                 |
+| `successfulImports` | `INT`              | `NOT NULL`      | The number of clients successfully imported.       |
+| `incompleteRecords` | `INT`              | `NOT NULL`      | The number of rows that had missing data.          |
+| `status`            | `NVARCHAR(50)`     | `NOT NULL`, `CHECK (status IN ('Completed', 'Needs Review'))` | The final status of the import.                 |
+| `createdAt`         | `DATETIME2`        | `NOT NULL`, `DEFAULT GETDATE()` | Timestamp of when the import was performed.      |
+| `incompleteData`    | `NVARCHAR(MAX)`    |                 | A JSON string storing the rows that failed validation for later review.|
