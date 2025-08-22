@@ -229,10 +229,10 @@ export default function ReportingPage() {
     <Tabs defaultValue="clients">
         <Card>
         <CardHeader>
-            <TabsList className="grid w-full grid-cols-1 sm:w-auto sm:grid-cols-3 h-auto sm:h-10">
-                <TabsTrigger value="clients">Client Reports</TabsTrigger>
-                <TabsTrigger value="appointments">Appointment Reports</TabsTrigger>
-                <TabsTrigger value="users">User Reports</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-1 sm:w-auto sm:grid-cols-3 h-auto">
+                <TabsTrigger value="clients">Client List</TabsTrigger>
+                <TabsTrigger value="appointments">Appointment Schedules</TabsTrigger>
+                <TabsTrigger value="users">User List</TabsTrigger>
             </TabsList>
         </CardHeader>
         <CardContent>
@@ -331,7 +331,7 @@ export default function ReportingPage() {
                     <CardHeader>
                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div>
-                                <CardTitle>Appointment Schedule</CardTitle>
+                                <CardTitle>Appointment Schedules</CardTitle>
                                 <CardDescription>A filterable log of all appointments.</CardDescription>
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
