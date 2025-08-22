@@ -1,15 +1,16 @@
 
+'use client';
+
 import { MoreHorizontal, PlusCircle, Search } from "lucide-react"
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card"
 import {
   DropdownMenu,
@@ -39,7 +40,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Image from "next/image"
 
-const clients = [
+const initialClients = [
   {
     name: "Afi Mawuli",
     phone: "024 123 4567",
@@ -84,6 +85,40 @@ const clients = [
 
 
 export default function ClientsPage() {
+  const [clients, setClients] = useState(initialClients);
+  const [open, setOpen] = useState(false);
+  const [newClient, setNewClient] = useState({
+    name: '',
+    phone: '',
+    address: '',
+    gestationalAge: '',
+    status: 'Active',
+    avatar: 'https://placehold.co/40x40.png'
+  });
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setNewClient(prev => ({ ...prev, [id]: value }));
+  }
+
+  const handleAddClient = () => {
+    if (newClient.name && newClient.phone && newClient.address && newClient.gestationalAge) {
+      const avatarText = newClient.name.split(' ').map(n => n[0]).join('').toUpperCase();
+      const newClientWithAvatar = { ...newClient, avatar: `https://placehold.co/40x40.png?text=${avatarText}` };
+      setClients(prev => [...prev, newClientWithAvatar]);
+      setNewClient({
+        name: '',
+        phone: '',
+        address: '',
+        gestationalAge: '',
+        status: 'Active',
+        avatar: 'https://placehold.co/40x40.png'
+      });
+      setOpen(false);
+    }
+  }
+
+
   return (
     <Card>
       <CardHeader>
@@ -92,7 +127,7 @@ export default function ClientsPage() {
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input type="search" placeholder="Search clients..." className="pl-8 w-48" />
             </div>
-            <Dialog>
+            <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
                 <Button size="sm" className="gap-1">
                   <PlusCircle className="h-3.5 w-3.5" />
@@ -111,24 +146,24 @@ export default function ClientsPage() {
                 <div className="grid gap-4 py-4">
                   <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="name" className="text-right">Name</Label>
-                    <Input id="name" placeholder="e.g. Afi Mawuli" className="col-span-3" />
+                    <Input id="name" placeholder="e.g. Afi Mawuli" className="col-span-3" value={newClient.name} onChange={handleInputChange} />
                   </div>
                   <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="phone" className="text-right">Phone</Label>
-                    <Input id="phone" placeholder="e.g. 024 123 4567" className="col-span-3" />
+                    <Input id="phone" placeholder="e.g. 024 123 4567" className="col-span-3" value={newClient.phone} onChange={handleInputChange} />
                   </div>
                    <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="address" className="text-right">Address</Label>
-                    <Input id="address" placeholder="e.g. 123 Palm St, Accra" className="col-span-3" />
+                    <Input id="address" placeholder="e.g. 123 Palm St, Accra" className="col-span-3" value={newClient.address} onChange={handleInputChange} />
                   </div>
                    <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="gestational-age" className="text-right">Gestational Age</Label>
-                    <Input id="gestational-age" placeholder="e.g. 32 weeks" className="col-span-3" />
+                    <Label htmlFor="gestationalAge" className="text-right">Gestational Age</Label>
+                    <Input id="gestationalAge" placeholder="e.g. 32 weeks" className="col-span-3" value={newClient.gestationalAge} onChange={handleInputChange} />
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button variant="outline">Cancel</Button>
-                  <Button type="submit">Add Client</Button>
+                  <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+                  <Button type="submit" onClick={handleAddClient}>Add Client</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -150,7 +185,7 @@ export default function ClientsPage() {
           </TableHeader>
           <TableBody>
             {clients.map((client) => (
-              <TableRow key={client.name}>
+              <TableRow key={client.phone}>
                 <TableCell className="font-medium">
                   <div className="flex items-center gap-3">
                     <Image src={client.avatar} alt={client.name} width={40} height={40} className="rounded-full" data-ai-hint="woman portrait" />
@@ -196,7 +231,7 @@ export default function ClientsPage() {
       </CardContent>
       <CardFooter>
         <div className="text-xs text-muted-foreground">
-          Showing <strong>1-5</strong> of <strong>{clients.length}</strong> clients
+          Showing <strong>1-{clients.length}</strong> of <strong>{clients.length}</strong> clients
         </div>
       </CardFooter>
     </Card>
