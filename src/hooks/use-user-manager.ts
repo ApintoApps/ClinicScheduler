@@ -54,11 +54,27 @@ export function useUserManager() {
         }
     }, [users, deleteUserDirectly, toast]);
 
+    const changePassword = useCallback((userEmail: string, newPassword: string): boolean => {
+        // In a real app, this would involve an API call.
+        // For now, we'll just log it and show a success toast.
+        const user = users.find(u => u.email === userEmail);
+        if (!user) return false;
+
+        console.log(`Password for ${user.name} (${user.email}) changed to: ${newPassword}`);
+        toast({
+            title: "Password Changed",
+            description: `The password for ${user.name} has been successfully updated.`,
+            variant: "success",
+        });
+        return true;
+    }, [users, toast]);
+
     return {
         users,
         addUser,
         updateUser,
         deleteUser,
+        changePassword,
     };
 }
 

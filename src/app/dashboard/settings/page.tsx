@@ -72,6 +72,7 @@ import { Switch } from "@/components/ui/switch";
 import { useSettingsManager, allTimeSlots, type AppointmentType } from "@/hooks/use-settings-manager";
 import { useUserManager } from "@/hooks/use-user-manager";
 import { AddUserDialog } from "./add-user-dialog";
+import { ChangePasswordDialog } from "./change-password-dialog";
 
 
 type ClientStatus = {
@@ -98,7 +99,7 @@ const statusColorClasses = [
 export default function SettingsPage() {
   const { toast } = useToast();
   const { settings, setSettings } = useSettingsManager();
-  const { users, addUser, updateUser, deleteUser } = useUserManager();
+  const { users, addUser, updateUser, deleteUser, changePassword } = useUserManager();
 
   const [addTypeDialogOpen, setAddTypeDialogOpen] = useState(false);
   const [addUserDialogOpen, setAddUserDialogOpen] = useState(false);
@@ -121,8 +122,11 @@ export default function SettingsPage() {
   const [originalStatusName, setOriginalStatusName] = useState<string | null>(null);
   const [editStatusDialogOpen, setEditStatusDialogOpen] = useState(false);
 
+  const [passwordChangeUser, setPasswordChangeUser] = useState<User | null>(null);
+  const [passwordChangeDialogOpen, setPasswordChangeDialogOpen] = useState(false);
+
   // In a real application, you would get the current user from your auth context.
-  const currentUser = { email: "jakjoejoe@gmail.com" };
+  const currentUser = { email: "jakjoejoe@gmail.com", role: "Admin" };
 
   const handleSchedulingLimitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -304,6 +308,11 @@ export default function SettingsPage() {
       }
   };
 
+  const openPasswordChangeDialog = (user: User) => {
+    setPasswordChangeUser(user);
+    setPasswordChangeDialogOpen(true);
+  };
+
   return (
     <>
     <Card>
@@ -367,25 +376,29 @@ export default function SettingsPage() {
                       <TableCell>
                          <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button aria-haspopup="true" size="icon" variant="ghost" disabled={user.email === currentUser.email}>
+                              <Button aria-haspopup="true" size="icon" variant="ghost">
                                 <MoreHorizontal className="h-4 w-4" />
                                 <span className="sr-only">Toggle menu</span>
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                               <DropdownMenuItem onSelect={() => openPasswordChangeDialog(user)}>
+                                Change Password
+                               </DropdownMenuItem>
+                               <DropdownMenuSeparator />
                                <DropdownMenuSub>
                                   <DropdownMenuSubTrigger>Change Status</DropdownMenuSubTrigger>
                                   <DropdownMenuSubContent>
-                                      <DropdownMenuItem onSelect={() => handleUserStatusChange(user.email, 'Approved')}>Approved</DropdownMenuItem>
-                                      <DropdownMenuItem onSelect={() => handleUserStatusChange(user.email, 'Pending')}>Pending</DropdownMenuItem>
+                                      <DropdownMenuItem onSelect={() => handleUserStatusChange(user.email, 'Approved')} disabled={user.email === currentUser.email}>Approved</DropdownMenuItem>
+                                      <DropdownMenuItem onSelect={() => handleUserStatusChange(user.email, 'Pending')} disabled={user.email === currentUser.email}>Pending</DropdownMenuItem>
                                   </DropdownMenuSubContent>
                                </DropdownMenuSub>
                                <DropdownMenuSub>
                                     <DropdownMenuSubTrigger>Change Role</DropdownMenuSubTrigger>
                                     <DropdownMenuSubContent>
-                                        <DropdownMenuItem onSelect={() => handleUserRoleChange(user.email, 'Admin')}>Admin</DropdownMenuItem>
-                                        <DropdownMenuItem onSelect={() => handleUserRoleChange(user.email, 'Staff')}>Staff</DropdownMenuItem>
+                                        <DropdownMenuItem onSelect={() => handleUserRoleChange(user.email, 'Admin')} disabled={user.email === currentUser.email}>Admin</DropdownMenuItem>
+                                        <DropdownMenuItem onSelect={() => handleUserRoleChange(user.email, 'Staff')} disabled={user.email === currentUser.email}>Staff</DropdownMenuItem>
                                     </DropdownMenuSubContent>
                                </DropdownMenuSub>
                               <DropdownMenuSeparator />
@@ -731,6 +744,16 @@ export default function SettingsPage() {
             </DialogFooter>
         </DialogContent>
     </Dialog>
+
+    <ChangePasswordDialog
+        user={passwordChangeUser}
+        currentUser={currentUser}
+        open={passwordChangeDialogOpen}
+        onOpenChange={setPasswordChangeDialogOpen}
+        onChangePassword={changePassword}
+    />
     </>
   )
 }
+
+    
