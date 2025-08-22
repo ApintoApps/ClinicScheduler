@@ -169,14 +169,9 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
                                         <SelectValue placeholder="Select appointment type" />
                                     </SelectTrigger>
                                     <SelectContent className="bg-white">
-                                        <SelectItem value="Review">Review</SelectItem>
-                                        <SelectItem value="Immunization">Immunization</SelectItem>
-                                        <SelectItem value="Scan">Scan</SelectItem>
-                                        <SelectItem value="Check-up">Check-up</SelectItem>
-                                        <SelectItem value="routine">Routine Check-up</SelectItem>
-                                        <SelectItem value="ultrasound">Ultrasound</SelectItem>
-                                        <SelectItem value="consultation">Consultation</SelectItem>
-                                        <SelectItem value="lab-tests">Lab Tests</SelectItem>
+                                        {settings.appointmentTypes.map(type => (
+                                            <SelectItem key={type.name} value={type.name}>{type.name}</SelectItem>
+                                        ))}
                                     </SelectContent>
                                 </Select>
                             </div>

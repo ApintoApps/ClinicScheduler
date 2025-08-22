@@ -40,9 +40,15 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
 
     const [selectedClientName, setSelectedClientName] = useState<string | null>(null);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
-    const [appointmentType, setAppointmentType] = useState<string | null>('Review');
+    const [appointmentType, setAppointmentType] = useState<string | null>(null);
     const [date, setDate] = useState<Date>(new Date());
     const [searchTerm, setSearchTerm] = useState('');
+
+    useEffect(() => {
+        if (settings.appointmentTypes.length > 0) {
+            setAppointmentType(settings.appointmentTypes[0].name);
+        }
+    }, [settings.appointmentTypes]);
 
     const filteredClients = useMemo(() => 
         clients.filter(client => client.name.toLowerCase().includes(searchTerm.toLowerCase())),
@@ -101,7 +107,7 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
 
                 setSelectedClientName(null);
                 setSelectedTime(null);
-                setAppointmentType('Review');
+                setAppointmentType(settings.appointmentTypes[0]?.name || null);
                 setDate(new Date());
                 setOpen(false);
             }
@@ -198,14 +204,9 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
                             <SelectValue placeholder="Select appointment type" />
                           </SelectTrigger>
                           <SelectContent className="bg-white">
-                            <SelectItem value="Review">Review</SelectItem>
-                            <SelectItem value="Immunization">Immunization</SelectItem>
-                            <SelectItem value="Scan">Scan</SelectItem>
-                            <SelectItem value="Check-up">Check-up</SelectItem>
-                            <SelectItem value="routine">Routine Check-up</SelectItem>
-                            <SelectItem value="ultrasound">Ultrasound</SelectItem>
-                            <SelectItem value="consultation">Consultation</SelectItem>
-                            <SelectItem value="lab-tests">Lab Tests</SelectItem>
+                            {settings.appointmentTypes.map(type => (
+                                <SelectItem key={type.name} value={type.name}>{type.name}</SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                       </div>

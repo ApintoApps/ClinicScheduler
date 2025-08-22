@@ -15,12 +15,18 @@ export const allTimeSlots = [
     "4:00 PM - 5:00 PM",
 ];
 
+export type AppointmentType = {
+    name: string;
+    duration: string;
+};
+
 type Settings = {
     schedulingLimits: {
         daily: number;
         hourly: number;
     };
     availableTimeSlots: Record<string, boolean>;
+    appointmentTypes: AppointmentType[];
 };
 
 const initialSettings: Settings = {
@@ -28,7 +34,17 @@ const initialSettings: Settings = {
         daily: 40,
         hourly: 8,
     },
-    availableTimeSlots: allTimeSlots.reduce((acc, slot) => ({ ...acc, [slot]: true }), {})
+    availableTimeSlots: allTimeSlots.reduce((acc, slot) => ({ ...acc, [slot]: true }), {}),
+    appointmentTypes: [
+        { name: 'Routine Check-up', duration: '30 mins' },
+        { name: 'Ultrasound', duration: '45 mins' },
+        { name: 'Consultation', duration: '60 mins' },
+        { name: 'Lab Tests', duration: '15 mins' },
+        { name: 'Review', duration: '20 mins' },
+        { name: 'Immunization', duration: '15 mins' },
+        { name: 'Scan', duration: '40 mins' },
+        { name: 'Check-up', duration: '30 mins' },
+    ]
 };
 
 export function useSettingsManager() {

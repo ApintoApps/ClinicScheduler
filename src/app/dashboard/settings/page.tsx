@@ -68,19 +68,8 @@ import { usersData, type User } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
-import { useSettingsManager, allTimeSlots } from "@/hooks/use-settings-manager";
+import { useSettingsManager, allTimeSlots, type AppointmentType } from "@/hooks/use-settings-manager";
 
-type AppointmentType = {
-    name: string;
-    duration: string;
-};
-
-const initialAppointmentTypes = [
-    { name: 'Routine Check-up', duration: '30 mins' },
-    { name: 'Ultrasound', duration: '45 mins' },
-    { name: 'Consultation', duration: '60 mins' },
-    { name: 'Lab Tests', duration: '15 mins' },
-]
 
 type ClientStatus = {
     name: string;
@@ -107,7 +96,7 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const { settings, setSettings } = useSettingsManager();
   const [users, setUsers] = useState(usersData);
-  const [appointmentTypes, setAppointmentTypes] = useState(initialAppointmentTypes);
+  
   const [newAppointmentType, setNewAppointmentType] = useState({ name: '', duration: '' });
   const [addTypeDialogOpen, setAddTypeDialogOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
@@ -118,6 +107,7 @@ export default function SettingsPage() {
   const [newStatus, setNewStatus] = useState({ name: '', color: statusColorClasses[0] });
 
   const [editingType, setEditingType] = useState<AppointmentType | null>(null);
+  const [originalTypeName, setOriginalTypeName] = useState<string | null>(null);
   const [editTypeDialogOpen, setEditTypeDialogOpen] = useState(false);
   const [typeToDelete, setTypeToDelete] = useState<AppointmentType | null>(null);
   const [deleteTypeConfirmOpen, setDeleteTypeConfirmOpen] = useState(false);
@@ -134,7 +124,6 @@ export default function SettingsPage() {
   }
 
   const handleSaveSchedulingLimits = () => {
-    // The hook already saves to localStorage on change, so this is just for user feedback.
     toast({
         title: "Settings Saved",
         description: "Scheduling limits have been updated.",
@@ -152,7 +141,7 @@ export default function SettingsPage() {
   
   const handleAddNewType = () => {
     if (newAppointmentType.name && newAppointmentType.duration) {
-        setAppointmentTypes(prev => [...prev, newAppointmentType]);
+        setSettings(prev => ({ ...prev, appointmentTypes: [...prev.appointmentTypes, newAppointmentType] }));
         setNewAppointmentType({ name: '', duration: '' });
         setAddTypeDialogOpen(false);
         toast({
@@ -195,15 +184,20 @@ export default function SettingsPage() {
   }
 
   const handleOpenEditTypeDialog = (type: AppointmentType) => {
-      setEditingType(type);
+      setEditingType({ ...type });
+      setOriginalTypeName(type.name);
       setEditTypeDialogOpen(true);
   }
 
   const handleUpdateType = () => {
-      if (editingType) {
-          setAppointmentTypes(prev => prev.map(t => t.name === editingType.name ? editingType : t));
+      if (editingType && originalTypeName) {
+          setSettings(prev => ({
+              ...prev,
+              appointmentTypes: prev.appointmentTypes.map(t => t.name === originalTypeName ? editingType : t)
+          }));
           setEditTypeDialogOpen(false);
           setEditingType(null);
+          setOriginalTypeName(null);
           toast({
               title: "Appointment Type Updated",
               description: `"${editingType.name}" has been updated.`,
@@ -219,7 +213,10 @@ export default function SettingsPage() {
 
   const handleDeleteType = () => {
       if (typeToDelete) {
-          setAppointmentTypes(prev => prev.filter(t => t.name !== typeToDelete.name));
+          setSettings(prev => ({
+              ...prev,
+              appointmentTypes: prev.appointmentTypes.filter(t => t.name !== typeToDelete.name)
+          }));
           setDeleteTypeConfirmOpen(false);
           setTypeToDelete(null);
           toast({
@@ -241,7 +238,6 @@ export default function SettingsPage() {
   };
 
   const handleSaveAvailableHours = () => {
-    // The hook already saves to localStorage on change, so this is just for user feedback.
     toast({
         title: "Settings Saved",
         description: "Available hours have been updated.",
@@ -372,7 +368,7 @@ export default function SettingsPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {appointmentTypes.map(type => (
+                                {settings.appointmentTypes.map(type => (
                                 <TableRow key={type.name}>
                                     <TableCell className="font-medium">{type.name}</TableCell>
                                     <TableCell>{type.duration}</TableCell>
@@ -441,7 +437,7 @@ export default function SettingsPage() {
                             </div>
                             <Switch
                                 id={slot}
-                                checked={settings.availableTimeSlots[slot]}
+                                checked={settings.availableTimeSlots[slot] ?? false}
                                 onCheckedChange={() => handleTimeSlotToggle(slot)}
                             />
                         </div>
