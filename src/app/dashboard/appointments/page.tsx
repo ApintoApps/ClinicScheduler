@@ -2,7 +2,7 @@
 
 'use client';
 
-import { PlusCircle, Search, Users, Clock, Calendar as CalendarIcon, MoreHorizontal, Eye, FileDown, ListFilter } from "lucide-react"
+import { PlusCircle, Search, Users, Clock, Calendar as CalendarIcon, MoreHorizontal, Eye, FileDown, ListFilter, MessageSquareHeart } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -59,6 +59,7 @@ import { Separator } from "@/components/ui/separator";
 import Image from 'next/image';
 import type { DateRange } from "react-day-picker";
 import { useToast } from "@/hooks/use-toast"
+import { ReminderForm } from "../reminders/reminder-form";
 
 
 const clientList = [
@@ -130,6 +131,10 @@ export default function AppointmentsPage() {
   const [appointmentToDelete, setAppointmentToDelete] = useState<AppointmentType | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
+  const [reminderDialogOpen, setReminderDialogOpen] = useState(false);
+  const [appointmentForReminder, setAppointmentForReminder] = useState<AppointmentType | null>(null);
+
+
   const handleEditOpen = (appointment: AppointmentType) => {
     setEditingAppointment(appointment);
     setSelectedClient(appointment.client);
@@ -137,6 +142,11 @@ export default function AppointmentsPage() {
     setAppointmentType(appointment.type);
     setDate(appointment.date);
     setEditDialogOpen(true);
+  };
+
+  const handleReminderOpen = (appointment: AppointmentType) => {
+    setAppointmentForReminder(appointment);
+    setReminderDialogOpen(true);
   };
   
   const handleClientDetailsOpen = (appointment: AppointmentType) => {
@@ -454,6 +464,7 @@ export default function AppointmentsPage() {
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                 <DropdownMenuItem onSelect={() => handleEditOpen(appointment)}>Reschedule</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => handleClientDetailsOpen(appointment)}>Client Details</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => handleReminderOpen(appointment)}>Send Reminder</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => openDeleteDialog(appointment)} className="text-destructive">Cancel Appointment</DropdownMenuItem>
                             </DropdownMenuContent>
                            </DropdownMenu>
@@ -647,6 +658,25 @@ export default function AppointmentsPage() {
             </AlertDialogFooter>
         </AlertDialogContent>
     </AlertDialog>
+
+    {/* Reminder Dialog */}
+    <Dialog open={reminderDialogOpen} onOpenChange={setReminderDialogOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Send SMS Reminder</DialogTitle>
+                <DialogDescription>
+                    Generate and send an SMS reminder for this appointment.
+                </DialogDescription>
+            </DialogHeader>
+            {appointmentForReminder && (
+                <ReminderForm
+                    selectedClient={{ name: appointmentForReminder.client, phone: appointmentForReminder.phone, address: '', gestationalAge: '', status: '', avatar: '' }}
+                    appointmentDetails={`Your ${appointmentForReminder.type} appointment is on ${format(appointmentForReminder.date, 'PPPP')} at ${appointmentForReminder.time}.`}
+                    onReminderSent={() => setReminderDialogOpen(false)}
+                />
+            )}
+        </DialogContent>
+    </Dialog>
     </>
   )
 }

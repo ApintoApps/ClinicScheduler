@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, Wand2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const FormSchema = z.object({
   clientName: z.string().min(2, 'Client name must be at least 2 characters.'),
@@ -30,12 +31,15 @@ type Client = {
 
 interface ReminderFormProps {
     selectedClient: Client | null;
+    appointmentDetails?: string;
+    onReminderSent?: () => void;
 }
 
-export function ReminderForm({ selectedClient }: ReminderFormProps) {
+export function ReminderForm({ selectedClient, appointmentDetails, onReminderSent }: ReminderFormProps) {
   const [generatedSms, setGeneratedSms] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const {
     register,
@@ -50,7 +54,10 @@ export function ReminderForm({ selectedClient }: ReminderFormProps) {
     if (selectedClient) {
         setValue('clientName', selectedClient.name);
     }
-  }, [selectedClient, setValue]);
+    if (appointmentDetails) {
+        setValue('appointmentDetails', appointmentDetails);
+    }
+  }, [selectedClient, appointmentDetails, setValue]);
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setIsLoading(true);
@@ -67,6 +74,18 @@ export function ReminderForm({ selectedClient }: ReminderFormProps) {
     }
   };
 
+  const handleSendSms = () => {
+    // In a real app, you would integrate with an SMS service here.
+    toast({
+        title: "Reminder Sent!",
+        description: `SMS reminder sent to ${selectedClient?.name}.`,
+        variant: "success",
+    });
+    if (onReminderSent) {
+        onReminderSent();
+    }
+  }
+
   return (
     <div className="space-y-6">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -81,6 +100,8 @@ export function ReminderForm({ selectedClient }: ReminderFormProps) {
             id="appointmentDetails"
             {...register('appointmentDetails')}
             placeholder="e.g., Routine check-up on Friday, August 1st at 10:30 AM"
+            rows={appointmentDetails ? 3 : 1}
+            readOnly={!!appointmentDetails}
           />
           {errors.appointmentDetails && (
             <p className="text-sm text-destructive">{errors.appointmentDetails.message}</p>
@@ -112,8 +133,8 @@ export function ReminderForm({ selectedClient }: ReminderFormProps) {
           <CardContent>
             <p className="text-sm text-secondary-foreground">{generatedSms}</p>
             <div className="mt-4 flex gap-2">
-              <Button size="sm">Send SMS</Button>
-              <Button size="sm" variant="outline">Copy Text</Button>
+              <Button size="sm" onClick={handleSendSms}>Send SMS</Button>
+              <Button size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(generatedSms)}>Copy Text</Button>
             </div>
           </CardContent>
         </Card>
