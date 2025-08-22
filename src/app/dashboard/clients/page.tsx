@@ -43,6 +43,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Image from "next/image"
@@ -114,6 +124,11 @@ export default function ClientsPage() {
   const [sortConfig, setSortConfig] = useState<SortConfig>(null);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [viewClientOpen, setViewClientOpen] = useState(false);
+  const [editingClient, setEditingClient] = useState<Client | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+
   const [newClient, setNewClient] = useState({
     name: '',
     phone: '',
@@ -143,6 +158,39 @@ export default function ClientsPage() {
       });
       setOpen(false);
     }
+  }
+
+  const handleEditInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (editingClient) {
+      const { id, value } = e.target;
+      setEditingClient(prev => prev ? ({ ...prev, [id]: value }) : null);
+    }
+  }
+
+  const handleUpdateClient = () => {
+    if (editingClient) {
+      setClients(prev => prev.map(client => client.phone === editingClient.phone ? editingClient : client));
+      setEditOpen(false);
+      setEditingClient(null);
+    }
+  }
+
+  const handleDeleteClient = () => {
+    if (clientToDelete) {
+        setClients(prev => prev.filter(client => client.phone !== clientToDelete.phone));
+        setDeleteConfirmOpen(false);
+        setClientToDelete(null);
+    }
+  }
+
+  const openDeleteDialog = (client: Client) => {
+    setClientToDelete(client);
+    setDeleteConfirmOpen(true);
+  }
+  
+  const openEditDialog = (client: Client) => {
+    setEditingClient({ ...client });
+    setEditOpen(true);
   }
 
   const sortedClients = useMemo(() => {
@@ -337,9 +385,9 @@ export default function ClientsPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => openEditDialog(client)}>Edit</DropdownMenuItem>
                         <DropdownMenuItem>View Appointments</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => openDeleteDialog(client)} className="text-destructive">Delete</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -356,6 +404,7 @@ export default function ClientsPage() {
       </CardFooter>
     </Card>
 
+    {/* View Client Dialog */}
     <Dialog open={viewClientOpen} onOpenChange={setViewClientOpen}>
         <DialogContent className="sm:max-w-md">
             <DialogHeader>
@@ -394,6 +443,74 @@ export default function ClientsPage() {
             </DialogFooter>
         </DialogContent>
     </Dialog>
+
+    {/* Edit Client Dialog */}
+    <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+                <DialogTitle>Edit Client</DialogTitle>
+                <DialogDescription>
+                    Update the client's information below.
+                </DialogDescription>
+            </DialogHeader>
+            {editingClient && (
+                 <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="name" className="text-right">Name</Label>
+                        <Input id="name" className="col-span-3" value={editingClient.name} onChange={handleEditInputChange} />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="phone" className="text-right">Phone</Label>
+                        <Input id="phone" className="col-span-3" value={editingClient.phone} onChange={handleEditInputChange} disabled />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="address" className="text-right">Address</Label>
+                        <Input id="address" className="col-span-3" value={editingClient.address} onChange={handleEditInputChange} />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="gestationalAge" className="text-right">Gest. Age</Label>
+                        <Input id="gestationalAge" className="col-span-3" value={editingClient.gestationalAge} onChange={handleEditInputChange} />
+                    </div>
+                     <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="status" className="text-right">Status</Label>
+                        <Select value={editingClient.status} onValueChange={(value) => setEditingClient(prev => prev ? ({ ...prev, status: value }) : null)}>
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="Select status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Active">Active</SelectItem>
+                                <SelectItem value="Due">Due</SelectItem>
+                                <SelectItem value="Overdue">Overdue</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+            )}
+            <DialogFooter>
+                <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
+                <Button type="submit" onClick={handleUpdateClient}>Save Changes</Button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
+
+    {/* Delete Confirmation Dialog */}
+    <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete the client
+                    and remove their data from our servers.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setClientToDelete(null)}>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteClient}>Delete</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
     </>
   );
 }
+
+    
