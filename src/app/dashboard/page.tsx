@@ -14,8 +14,8 @@ import {
   Search,
   Users,
   AlertTriangle,
-  PieChart,
-  AreaChart,
+  PieChart as PieChartIcon,
+  AreaChart as AreaChartIcon,
   BarChart as BarChartIcon
 } from "lucide-react"
 
@@ -42,7 +42,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import Link from "next/link"
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Pie, Tooltip, Legend, CartesianGrid, Area, Cell, Sector } from "recharts"
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Pie, Tooltip, Legend, CartesianGrid, Area, Cell, Sector, PieChart, AreaChart } from "recharts"
 import { useEffect, useState, useMemo } from "react";
 import { appointmentsData, initialClientsData } from "@/lib/data";
 import { cn } from "@/lib/utils"
@@ -153,7 +153,7 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-l-4 border-blue-500">
+        <Card className="border-l-4 border-blue-500 shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               Today's Appointments
@@ -169,7 +169,7 @@ export default function Dashboard() {
             </p>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-gray-800">
+        <Card className="border-l-4 border-gray-800 shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               Upcoming Appointments
@@ -183,7 +183,7 @@ export default function Dashboard() {
             </p>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-green-500">
+        <Card className="border-l-4 border-green-500 shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Clients Due</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -195,7 +195,7 @@ export default function Dashboard() {
             </p>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-red-500">
+        <Card className="border-l-4 border-red-500 shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Overdue Visits</CardTitle>
             <AlertTriangle className="h-4 w-4 text-destructive" />
@@ -280,7 +280,7 @@ export default function Dashboard() {
         <Card>
             <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                    <PieChart className="h-5 w-5 text-primary" />
+                    <PieChartIcon className="h-5 w-5 text-primary" />
                     Appointment Types
                 </CardTitle>
             </CardHeader>
@@ -344,7 +344,7 @@ export default function Dashboard() {
         <Card>
             <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                    <AreaChart className="h-5 w-5 text-primary" />
+                    <AreaChartIcon className="h-5 w-5 text-primary" />
                     New Client Growth
                 </CardTitle>
             </CardHeader>
@@ -365,3 +365,5 @@ export default function Dashboard() {
     </div>
   )
 }
+
+    
