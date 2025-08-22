@@ -27,7 +27,6 @@ import {
   DialogHeader,
   DialogFooter,
   DialogTitle,
-  DialogPortal,
   DialogDescription,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
@@ -107,6 +106,7 @@ export default function AppointmentsPage() {
   const [appointments, setAppointments] = useState(appointmentsData);
   const [editingAppointment, setEditingAppointment] = useState<AppointmentType | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
   const { toast } = useToast();
   
   const [selectedClientForDetails, setSelectedClientForDetails] = useState<ClientType | null>(null);
@@ -318,10 +318,23 @@ export default function AppointmentsPage() {
                     </PopoverContent>
                 </Popover>
             </div>
-            <Button size="sm" variant="outline" className="gap-1" onClick={() => downloadAsCSV(filteredAppointments, 'appointments_export')}>
-                <FileDown className="h-3.5 w-3.5" />
-                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Export</span>
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="outline" className="gap-1" onClick={() => downloadAsCSV(filteredAppointments, 'appointments_export')}>
+                  <FileDown className="h-3.5 w-3.5" />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Export</span>
+              </Button>
+              <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button size="icon">
+                    <PlusCircle className="h-4 w-4" />
+                    <span className="sr-only">Schedule Appointment</span>
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-4xl bg-white rounded-lg p-0">
+                  {/* Add New Appointment Dialog Content Here, same as in layout previously */}
+                </DialogContent>
+              </Dialog>
+            </div>
         </div>
       </CardHeader>
       <CardContent className="pt-6">
@@ -565,5 +578,3 @@ export default function AppointmentsPage() {
     </>
   )
 }
-
-    
