@@ -29,6 +29,24 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent
 } from "@/components/ui/dropdown-menu"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -47,7 +65,12 @@ import {
 } from "@/components/ui/tabs"
 import { usersData, type User } from "@/lib/data";
 
-const appointmentTypes = [
+type AppointmentType = {
+    name: string;
+    duration: string;
+};
+
+const initialAppointmentTypes = [
     { name: 'Routine Check-up', duration: '30 mins' },
     { name: 'Ultrasound', duration: '45 mins' },
     { name: 'Consultation', duration: '60 mins' },
@@ -62,6 +85,12 @@ const clientStatuses = [
 
 export default function SettingsPage() {
   const [users, setUsers] = useState(usersData);
+  const [appointmentTypes, setAppointmentTypes] = useState(initialAppointmentTypes);
+  const [newAppointmentType, setNewAppointmentType] = useState({ name: '', duration: '' });
+  const [addTypeDialogOpen, setAddTypeDialogOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<User | null>(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+
 
   const handleUserStatusChange = (userName: string, status: 'Approved' | 'Pending') => {
     setUsers(currentUsers =>
@@ -70,8 +99,30 @@ export default function SettingsPage() {
       )
     );
   };
+  
+  const handleAddNewType = () => {
+    if (newAppointmentType.name && newAppointmentType.duration) {
+        setAppointmentTypes(prev => [...prev, newAppointmentType]);
+        setNewAppointmentType({ name: '', duration: '' });
+        setAddTypeDialogOpen(false);
+    }
+  }
+
+  const openDeleteDialog = (user: User) => {
+    setUserToDelete(user);
+    setDeleteConfirmOpen(true);
+  }
+
+  const handleDeleteUser = () => {
+    if (userToDelete) {
+        setUsers(currentUsers => currentUsers.filter(user => user.name !== userToDelete.name));
+        setDeleteConfirmOpen(false);
+        setUserToDelete(null);
+    }
+  }
 
   return (
+    <>
     <Card>
       <Tabs defaultValue="users" className="w-full">
         <CardHeader>
@@ -132,7 +183,7 @@ export default function SettingsPage() {
                              </DropdownMenuSub>
                             <DropdownMenuItem>Change Role</DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-destructive">Delete User</DropdownMenuItem>
+                            <DropdownMenuItem className="text-destructive" onSelect={() => openDeleteDialog(user)}>Delete User</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                     </TableCell>
@@ -199,10 +250,33 @@ export default function SettingsPage() {
                                 ))}
                             </TableBody>
                         </Table>
-                        <Button size="sm" variant="outline" className="mt-4 gap-1">
-                            <PlusCircle className="h-3.5 w-3.5" />
-                            Add New Type
-                        </Button>
+                        <Dialog open={addTypeDialogOpen} onOpenChange={setAddTypeDialogOpen}>
+                            <DialogTrigger asChild>
+                                <Button size="sm" variant="outline" className="mt-4 gap-1">
+                                    <PlusCircle className="h-3.5 w-3.5" />
+                                    Add New Type
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Add New Appointment Type</DialogTitle>
+                                </DialogHeader>
+                                <div className="grid gap-4 py-4">
+                                    <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="type-name" className="text-right">Name</Label>
+                                        <Input id="type-name" value={newAppointmentType.name} onChange={(e) => setNewAppointmentType(prev => ({ ...prev, name: e.target.value }))} className="col-span-3" />
+                                    </div>
+                                    <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="type-duration" className="text-right">Duration</Label>
+                                        <Input id="type-duration" value={newAppointmentType.duration} onChange={(e) => setNewAppointmentType(prev => ({ ...prev, duration: e.target.value }))} className="col-span-3" />
+                                    </div>
+                                </div>
+                                <DialogFooter>
+                                    <Button variant="outline" onClick={() => setAddTypeDialogOpen(false)}>Cancel</Button>
+                                    <Button onClick={handleAddNewType}>Add Type</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
                     </CardContent>
                 </Card>
               </CardContent>
@@ -250,5 +324,21 @@ export default function SettingsPage() {
         </TabsContent>
       </Tabs>
     </Card>
+
+    <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete the user's account.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setUserToDelete(null)}>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteUser}>Delete</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+    </>
   )
 }
