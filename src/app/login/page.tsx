@@ -9,13 +9,35 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AppLogo } from '@/components/app-logo';
+import { useToast } from '@/hooks/use-toast';
+import { usersData } from '@/lib/data';
+import { useState } from 'react';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { toast } = useToast();
+  const [email, setEmail] = useState('');
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push('/dashboard');
+    // This is a simplified login check. In a real app, you'd use a proper auth system.
+    const user = usersData.find(u => u.name.toLowerCase().replace(' ', '') + '@example.com' === email.toLowerCase());
+
+    if (user && user.status === 'Pending') {
+        toast({
+            title: "Login Failed",
+            description: "Your account is pending approval from an administrator.",
+            variant: "destructive",
+        });
+    } else if (user && user.status === 'Approved') {
+        router.push('/dashboard');
+    } else {
+         toast({
+            title: "Login Failed",
+            description: "Invalid email or password.",
+            variant: "destructive",
+        });
+    }
   };
 
   return (
@@ -33,7 +55,7 @@ export default function LoginPage() {
             <div className="grid gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="m@example.com" required />
+                <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={(e) => setEmail(e.target.value)}/>
               </div>
               <div className="grid gap-2">
                 <div className="flex items-center">

@@ -1,4 +1,7 @@
 
+'use client';
+
+import { useState } from "react";
 import {
   MoreHorizontal,
   PlusCircle,
@@ -39,13 +42,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs"
-
-const users = [
-    { name: 'Admin User', role: 'Admin', status: 'Approved', joined: '2023-01-15' },
-    { name: 'Staff User 1', role: 'Staff', status: 'Approved', joined: '2023-02-20' },
-    { name: 'Staff User 2', role: 'Staff', status: 'Pending', joined: '2024-07-20' },
-    { name: 'Staff User 3', role: 'Staff', status: 'Approved', joined: '2023-05-10' },
-];
+import { usersData, type User } from "@/lib/data";
 
 const appointmentTypes = [
     { name: 'Routine Check-up', duration: '30 mins' },
@@ -61,6 +58,16 @@ const clientStatuses = [
 ]
 
 export default function SettingsPage() {
+  const [users, setUsers] = useState(usersData);
+
+  const handleApproveUser = (userName: string) => {
+    setUsers(currentUsers =>
+      currentUsers.map(user =>
+        user.name === userName ? { ...user, status: 'Approved' } : user
+      )
+    );
+  };
+
   return (
     <Card>
       <Tabs defaultValue="users" className="w-full">
@@ -113,7 +120,7 @@ export default function SettingsPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            {user.status === 'Pending' && <DropdownMenuItem>Approve User</DropdownMenuItem>}
+                            {user.status === 'Pending' && <DropdownMenuItem onSelect={() => handleApproveUser(user.name)}>Approve User</DropdownMenuItem>}
                             <DropdownMenuItem>Change Role</DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem className="text-destructive">Delete User</DropdownMenuItem>

@@ -98,3 +98,17 @@ export const initialClientsData: Client[] = [
     avatar: "https://placehold.co/40x40.png?text=EA"
   },
 ];
+
+export type User = {
+    name: string;
+    role: 'Admin' | 'Staff';
+    status: 'Approved' | 'Pending';
+    joined: string;
+};
+
+export const usersData: User[] = [
+    { name: 'Admin User', role: 'Admin', status: 'Approved', joined: '2023-01-15' },
+    { name: 'Staff User 1', role: 'Staff', status: 'Approved', joined: '2023-02-20' },
+    { name: 'Staff User 2', role: 'Staff', status: 'Pending', joined: '2024-07-20' },
+    { name: 'Staff User 3', role: 'Staff', status: 'Approved', joined: '2023-05-10' },
+];
