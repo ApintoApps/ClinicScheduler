@@ -51,6 +51,7 @@ import { useClientManager } from "@/hooks/use-client-manager";
 import type { DateRange } from "react-day-picker";
 import { ScheduleAppointmentDialog } from "@/components/schedule-appointment-dialog"
 import { Checkbox } from "@/components/ui/checkbox"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 export default function AppointmentsPage() {
   const searchParams = useSearchParams();
@@ -274,7 +275,7 @@ export default function AppointmentsPage() {
 
   return (
     <>
-    <Card>
+    <Card className="flex flex-col h-[calc(100vh-8rem)]">
       <CardHeader>
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -308,7 +309,7 @@ export default function AppointmentsPage() {
             </div>
         </div>
       </CardHeader>
-      <CardContent className="pt-6">
+      <CardContent className="pt-6 flex-grow flex flex-col">
         {selectedAppointments.length > 0 && (
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between p-3 mb-4 bg-muted rounded-lg border gap-4">
                 <div className="flex items-center gap-2">
@@ -342,15 +343,17 @@ export default function AppointmentsPage() {
                 </div>
             </div>
         )}
-        <AppointmentsList
-            appointments={filteredAppointments}
-            selectedAppointments={selectedAppointments}
-            onSelectAppointment={handleSelectAppointment}
-            onEdit={handleEditOpen}
-            onDelete={openDeleteDialog}
-            onSendReminder={handleReminderOpen}
-            onViewClient={handleClientDetailsOpen}
-        />
+        <ScrollArea className="flex-grow">
+          <AppointmentsList
+              appointments={filteredAppointments}
+              selectedAppointments={selectedAppointments}
+              onSelectAppointment={handleSelectAppointment}
+              onEdit={handleEditOpen}
+              onDelete={openDeleteDialog}
+              onSendReminder={handleReminderOpen}
+              onViewClient={handleClientDetailsOpen}
+          />
+        </ScrollArea>
       </CardContent>
     </Card>
 
@@ -391,3 +394,5 @@ export default function AppointmentsPage() {
     </>
   )
 }
+
+    
