@@ -93,3 +93,18 @@ Keeps a history of all bulk client CSV imports.
 | `status`            | `NVARCHAR(50)`     | `NOT NULL`, `CHECK (status IN ('Completed', 'Needs Review'))` | The final status of the import.                 |
 | `createdAt`         | `DATETIME2`        | `NOT NULL`, `DEFAULT GETDATE()` | Timestamp of when the import was performed.      |
 | `incompleteData`    | `NVARCHAR(MAX)`    |                 | A JSON string storing the rows that failed validation for later review.|
+
+---
+
+## Table: `Notifications`
+
+Stores notifications for users, such as reminders and alerts.
+
+| Column    | Type               | Constraints                                             | Description                                          |
+|-----------|--------------------|---------------------------------------------------------|------------------------------------------------------|
+| `id`      | `UNIQUEIDENTIFIER` | `PRIMARY KEY`, `DEFAULT NEWID()`                          | Unique identifier for the notification.              |
+| `userId`  | `UNIQUEIDENTIFIER` | `FOREIGN KEY REFERENCES Users(id)`                      | The user who will receive the notification.          |
+| `message` | `NVARCHAR(MAX)`    | `NOT NULL`                                              | The content of the notification message.             |
+| `type`    | `NVARCHAR(50)`     | `NOT NULL`, `CHECK (type IN ('Reminder', 'Alert', 'Update'))` | The type of notification (e.g., Reminder, Alert).    |
+| `isRead`  | `BIT`              | `NOT NULL`, `DEFAULT 0`                                 | Flag to indicate if the notification has been read.  |
+| `createdAt`| `DATETIME2`       | `NOT NULL`, `DEFAULT GETDATE()`                           | Timestamp of when the notification was created.      |
