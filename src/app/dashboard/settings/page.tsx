@@ -141,7 +141,11 @@ export default function SettingsPage() {
   
   const handleAddNewType = () => {
     if (newAppointmentType.name && newAppointmentType.duration) {
-        setSettings(prev => ({ ...prev, appointmentTypes: [...prev.appointmentTypes, newAppointmentType] }));
+        const newType: AppointmentType = {
+            name: newAppointmentType.name,
+            duration: `${newAppointmentType.duration} mins`
+        };
+        setSettings(prev => ({ ...prev, appointmentTypes: [...(prev.appointmentTypes || []), newType] }));
         setNewAppointmentType({ name: '', duration: '' });
         setAddTypeDialogOpen(false);
         toast({
@@ -193,7 +197,7 @@ export default function SettingsPage() {
       if (editingType && originalTypeName) {
           setSettings(prev => ({
               ...prev,
-              appointmentTypes: prev.appointmentTypes.map(t => t.name === originalTypeName ? editingType : t)
+              appointmentTypes: (prev.appointmentTypes || []).map(t => t.name === originalTypeName ? editingType : t)
           }));
           setEditTypeDialogOpen(false);
           setEditingType(null);
@@ -215,7 +219,7 @@ export default function SettingsPage() {
       if (typeToDelete) {
           setSettings(prev => ({
               ...prev,
-              appointmentTypes: prev.appointmentTypes.filter(t => t.name !== typeToDelete.name)
+              appointmentTypes: (prev.appointmentTypes || []).filter(t => t.name !== typeToDelete.name)
           }));
           setDeleteTypeConfirmOpen(false);
           setTypeToDelete(null);
@@ -407,8 +411,8 @@ export default function SettingsPage() {
                                         <Input id="type-name" value={newAppointmentType.name} onChange={(e) => setNewAppointmentType(prev => ({ ...prev, name: e.target.value }))} className="col-span-3" />
                                     </div>
                                     <div className="grid grid-cols-4 items-center gap-4">
-                                        <Label htmlFor="type-duration" className="text-right">Duration</Label>
-                                        <Input id="type-duration" placeholder="e.g., 30 mins" value={newAppointmentType.duration} onChange={(e) => setNewAppointmentType(prev => ({ ...prev, duration: e.target.value }))} className="col-span-3" />
+                                        <Label htmlFor="type-duration" className="text-right">Duration (mins)</Label>
+                                        <Input id="type-duration" type="number" placeholder="e.g., 30" value={newAppointmentType.duration} onChange={(e) => setNewAppointmentType(prev => ({ ...prev, duration: e.target.value }))} className="col-span-3" />
                                     </div>
                                 </div>
                                 <DialogFooter>
@@ -603,5 +607,3 @@ export default function SettingsPage() {
     </>
   )
 }
-
-    
