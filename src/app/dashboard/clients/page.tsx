@@ -1,7 +1,7 @@
 
 'use client';
 
-import { MoreHorizontal, PlusCircle, Search, Eye } from "lucide-react"
+import { MoreHorizontal, PlusCircle, Search, Eye, ArrowUpDown } from "lucide-react"
 import { useState, useMemo } from "react";
 
 import { Badge } from "@/components/ui/badge"
@@ -56,6 +56,11 @@ type Client = {
     avatar: string;
 };
 
+type SortConfig = {
+    key: keyof Client;
+    direction: 'ascending' | 'descending';
+} | null;
+
 
 const initialClients: Client[] = [
   {
@@ -106,6 +111,7 @@ export default function ClientsPage() {
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [sortConfig, setSortConfig] = useState<SortConfig>(null);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [viewClientOpen, setViewClientOpen] = useState(false);
   const [newClient, setNewClient] = useState({
@@ -139,8 +145,11 @@ export default function ClientsPage() {
     }
   }
 
-  const filteredClients = useMemo(() => {
-    return clients.filter(client => {
+  const sortedClients = useMemo(() => {
+    let sortableClients = [...clients];
+
+    // Filtering
+    sortableClients = sortableClients.filter(client => {
       const lowercasedSearchTerm = searchTerm.toLowerCase();
       const nameMatch = client.name.toLowerCase().includes(lowercasedSearchTerm);
       const phoneMatch = client.phone.toLowerCase().includes(lowercasedSearchTerm);
@@ -148,7 +157,36 @@ export default function ClientsPage() {
       const statusMatch = statusFilter === 'All' || client.status === statusFilter;
       return (nameMatch || phoneMatch || addressMatch) && statusMatch;
     });
-  }, [clients, searchTerm, statusFilter]);
+
+    // Sorting
+    if (sortConfig !== null) {
+      sortableClients.sort((a, b) => {
+        if (a[sortConfig.key] < b[sortConfig.key]) {
+          return sortConfig.direction === 'ascending' ? -1 : 1;
+        }
+        if (a[sortConfig.key] > b[sortConfig.key]) {
+          return sortConfig.direction === 'ascending' ? 1 : -1;
+        }
+        return 0;
+      });
+    }
+    return sortableClients;
+  }, [clients, searchTerm, statusFilter, sortConfig]);
+
+  const requestSort = (key: keyof Client) => {
+    let direction: 'ascending' | 'descending' = 'ascending';
+    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
+      direction = 'descending';
+    }
+    setSortConfig({ key, direction });
+  };
+
+  const getSortIndicator = (key: keyof Client) => {
+    if (!sortConfig || sortConfig.key !== key) {
+      return <ArrowUpDown className="h-4 w-4 ml-2 opacity-50" />;
+    }
+    return sortConfig.direction === 'ascending' ? '▲' : '▼';
+  };
 
   const handleViewClient = (client: Client) => {
     setSelectedClient(client);
@@ -224,18 +262,43 @@ export default function ClientsPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="hidden md:table-cell">Phone</TableHead>
-              <TableHead className="hidden md:table-cell">Address</TableHead>
-              <TableHead className="hidden md:table-cell">Gestational Age</TableHead>
+              <TableHead>
+                <Button variant="ghost" onClick={() => requestSort('name')}>
+                  Name
+                  {getSortIndicator('name')}
+                </Button>
+              </TableHead>
+              <TableHead>
+                <Button variant="ghost" onClick={() => requestSort('status')}>
+                  Status
+                  {getSortIndicator('status')}
+                </Button>
+              </TableHead>
+              <TableHead className="hidden md:table-cell">
+                <Button variant="ghost" onClick={() => requestSort('phone')}>
+                  Phone
+                  {getSortIndicator('phone')}
+                </Button>
+              </TableHead>
+              <TableHead className="hidden md:table-cell">
+                <Button variant="ghost" onClick={() => requestSort('address')}>
+                  Address
+                  {getSortIndicator('address')}
+                </Button>
+              </TableHead>
+              <TableHead className="hidden md:table-cell">
+                <Button variant="ghost" onClick={() => requestSort('gestationalAge')}>
+                  Gestational Age
+                  {getSortIndicator('gestationalAge')}
+                </Button>
+              </TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredClients.map((client) => (
+            {sortedClients.map((client) => (
               <TableRow key={client.phone}>
                 <TableCell className="font-medium">
                   <div className="flex items-center gap-3">
@@ -288,7 +351,7 @@ export default function ClientsPage() {
       </CardContent>
       <CardFooter>
         <div className="text-xs text-muted-foreground">
-          Showing <strong>1-{filteredClients.length}</strong> of <strong>{clients.length}</strong> clients
+          Showing <strong>1-{sortedClients.length}</strong> of <strong>{clients.length}</strong> clients
         </div>
       </CardFooter>
     </Card>
