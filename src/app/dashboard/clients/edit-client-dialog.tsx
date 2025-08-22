@@ -1,0 +1,102 @@
+
+'use client';
+
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { Client } from "@/lib/data";
+
+interface EditClientDialogProps {
+  client: Client | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onClientUpdated: (client: Client) => void;
+}
+
+export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }: EditClientDialogProps) {
+  const [editingClient, setEditingClient] = useState<Client | null>(client);
+
+  useEffect(() => {
+    setEditingClient(client);
+  }, [client]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (editingClient) {
+      const { id, value } = e.target;
+      setEditingClient(prev => prev ? ({ ...prev, [id]: value }) : null);
+    }
+  }
+
+  const handleUpdateClient = () => {
+    if (editingClient) {
+      onClientUpdated(editingClient);
+      onOpenChange(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Edit Client</DialogTitle>
+          <DialogDescription>
+            Update the client's information below.
+          </DialogDescription>
+        </DialogHeader>
+        {editingClient && (
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="name" className="text-right">Name</Label>
+              <Input id="name" className="col-span-3" value={editingClient.name} onChange={handleInputChange} />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="phone" className="text-right">Phone</Label>
+              <Input id="phone" className="col-span-3" value={editingClient.phone} onChange={handleInputChange} disabled />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="address" className="text-right">Address</Label>
+              <Input id="address" className="col-span-3" value={editingClient.address} onChange={handleInputChange} />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="gestationalAge" className="text-right">Gest. Age</Label>
+              <Input id="gestationalAge" className="col-span-3" value={editingClient.gestationalAge} onChange={handleInputChange} />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="status" className="text-right">Status</Label>
+              <Select value={editingClient.status} onValueChange={(value) => setEditingClient(prev => prev ? ({ ...prev, status: value }) : null)}>
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Active">Active</SelectItem>
+                  <SelectItem value="Due">Due</SelectItem>
+                  <SelectItem value="Overdue">Overdue</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )}
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button type="submit" onClick={handleUpdateClient}>Save Changes</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
