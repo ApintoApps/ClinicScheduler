@@ -89,10 +89,10 @@ export default function Dashboard() {
     };
   }, []);
 
-  const recentAppointments = useMemo(() => {
+  const upcomingAppointments = useMemo(() => {
     return appointmentsData
-      .filter(appointment => appointment.status === 'completed')
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .filter(appointment => ['pending', 'due'].includes(appointment.status))
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .slice(0, 5);
   }, []);
 
@@ -249,20 +249,20 @@ export default function Dashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center">
             <div className="grid gap-2">
-              <CardTitle>Recent Appointments</CardTitle>
+              <CardTitle>Upcoming Appointments</CardTitle>
               <CardDescription>
-                Most recently completed appointments.
+                Your next scheduled appointments.
               </CardDescription>
             </div>
             <Button asChild size="sm" className="ml-auto gap-1">
-              <Link href="/dashboard/appointments?status=completed">
+              <Link href="/dashboard/appointments?status=pending">
                 View All
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </Button>
           </CardHeader>
           <CardContent className="grid gap-3">
-            {recentAppointments.map((appointment) => (
+            {upcomingAppointments.map((appointment) => (
               <div key={appointment.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                 <div className="flex items-center gap-3">
                   <Avatar className="hidden h-9 w-9 sm:flex">
