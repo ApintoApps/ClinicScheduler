@@ -1,7 +1,7 @@
 
 'use client';
 
-import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle, Upload, UploadCloud, ChevronDown, History } from "lucide-react"
+import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle, Upload, UploadCloud, ChevronDown, History, FileDown } from "lucide-react"
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -61,6 +61,7 @@ import { BulkAddClientsDialog } from "./bulk-add-clients-dialog";
 import { useClientManager } from "@/hooks/use-client-manager";
 import { ClientDetailsDialog } from "@/components/client-details-dialog";
 import { getStatusBadgeClass } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 
 type SortConfig = {
@@ -84,6 +85,7 @@ export default function ClientsPage() {
     deleteClient 
   } = useClientManager();
   const searchParams = useSearchParams();
+  const { toast } = useToast();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -207,6 +209,42 @@ export default function ClientsPage() {
   const resetGestationalAgeFilter = () => {
     setGestationalAgeFilter({ condition: 'equals', value1: '', value2: ''});
   }
+  
+  const downloadAsCSV = (data: Client[], filename: string) => {
+    if (data.length === 0) {
+      toast({
+        title: "No data to download",
+        description: "The current filter has no results.",
+        variant: "destructive"
+      });
+      return;
+    }
+    const headers = ['name', 'phone', 'address', 'gestationalAge', 'status'];
+    const csvContent = [
+        headers.join(','),
+        ...data.map(row => headers.map(header => {
+            let cell = row[header as keyof Client];
+            
+            if (typeof cell === 'string' && cell.includes(',')) {
+                cell = `"${cell}"`;
+            }
+            return cell;
+        }).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    if (link.href) {
+        URL.revokeObjectURL(link.href);
+    }
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${filename}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
 
   return (
@@ -296,6 +334,10 @@ export default function ClientsPage() {
                 </Popover>
             </div>
             <div className="flex items-center gap-2 self-end">
+                <Button size="sm" variant="outline" className="gap-1" onClick={() => downloadAsCSV(sortedClients, 'clients_export')}>
+                  <FileDown className="h-3.5 w-3.5" />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Export</span>
+                </Button>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button size="sm" variant="outline" className="gap-1">
