@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { PlusCircle, Search, Users, Clock, Calendar as CalendarIcon, MoreHorizontal, Eye } from "lucide-react"
@@ -296,12 +295,12 @@ export default function AppointmentsPage() {
     </Card>
 
     <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-      <DialogPortal>
         <DialogContent className="max-w-4xl bg-white rounded-lg p-0">
             <DialogHeader className="p-6 pb-0">
                 <DialogTitle>Edit Appointment</DialogTitle>
             </DialogHeader>
             {editingAppointment && (
+                <>
                 <CardContent className="grid md:grid-cols-2 gap-6 p-6">
                     <div className="flex flex-col gap-4">
                       <div className="flex items-center gap-2">
@@ -407,13 +406,14 @@ export default function AppointmentsPage() {
                         </div>
                       </div>
                     </div>
-                )}
-             <DialogFooter className="p-6 pt-0">
-                <Button variant="outline" onClick={() => setEditDialogOpen(false)}>Cancel</Button>
-                <Button onClick={handleUpdateAppointment}>Save Changes</Button>
-            </DialogFooter>
+                </CardContent>
+                <DialogFooter className="p-6 pt-0">
+                    <Button variant="outline" onClick={() => setEditDialogOpen(false)}>Cancel</Button>
+                    <Button onClick={handleUpdateAppointment}>Save Changes</Button>
+                </DialogFooter>
+                </>
+            )}
         </DialogContent>
-      </DialogPortal>
     </Dialog>
     </>
   )
