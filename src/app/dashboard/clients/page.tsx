@@ -1,7 +1,7 @@
 
 'use client';
 
-import { MoreVertical, Search, Eye, ArrowUpDown } from "lucide-react"
+import { MoreVertical, Search, Eye, ArrowUpDown, Filter } from "lucide-react"
 import { useState, useMemo } from "react";
 
 import { Badge } from "@/components/ui/badge"
@@ -58,17 +58,26 @@ import { initialClientsData } from "@/lib/data";
 import { AddClientDialog } from "./add-client-dialog";
 import { EditClientDialog } from "./edit-client-dialog";
 import type { Client } from "@/lib/data";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Label } from "@/components/ui/label";
 
 type SortConfig = {
     key: keyof Client;
     direction: 'ascending' | 'descending';
 } | null;
 
+type GestationalAgeFilter = {
+    condition: 'equals' | 'greater' | 'less' | 'range';
+    value1: number | '';
+    value2: number | '';
+};
+
 
 export default function ClientsPage() {
   const [clients, setClients] = useState(initialClientsData);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [gestationalAgeFilter, setGestationalAgeFilter] = useState<GestationalAgeFilter>({ condition: 'equals', value1: '', value2: ''});
   const [sortConfig, setSortConfig] = useState<SortConfig>(null);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [viewClientOpen, setViewClientOpen] = useState(false);
@@ -115,7 +124,27 @@ export default function ClientsPage() {
       const phoneMatch = client.phone.toLowerCase().includes(lowercasedSearchTerm);
       const addressMatch = client.address.toLowerCase().includes(lowercasedSearchTerm);
       const statusMatch = statusFilter === 'All' || client.status === statusFilter;
-      return (nameMatch || phoneMatch || addressMatch) && statusMatch;
+
+      const clientGestationalAge = parseInt(client.gestationalAge.split(' ')[0]);
+      let gestAgeMatch = true;
+      if (gestationalAgeFilter.value1 !== '') {
+          switch (gestationalAgeFilter.condition) {
+              case 'equals':
+                  gestAgeMatch = clientGestationalAge === gestationalAgeFilter.value1;
+                  break;
+              case 'greater':
+                  gestAgeMatch = clientGestationalAge > gestationalAgeFilter.value1;
+                  break;
+              case 'less':
+                  gestAgeMatch = clientGestationalAge < gestationalAgeFilter.value1;
+                  break;
+              case 'range':
+                  gestAgeMatch = gestationalAgeFilter.value2 !== '' && clientGestationalAge >= gestationalAgeFilter.value1 && clientGestationalAge <= gestationalAgeFilter.value2;
+                  break;
+          }
+      }
+
+      return (nameMatch || phoneMatch || addressMatch) && statusMatch && gestAgeMatch;
     });
 
     // Sorting
@@ -131,7 +160,7 @@ export default function ClientsPage() {
       });
     }
     return sortableClients;
-  }, [clients, searchTerm, statusFilter, sortConfig]);
+  }, [clients, searchTerm, statusFilter, sortConfig, gestationalAgeFilter]);
 
   const requestSort = (key: keyof Client) => {
     let direction: 'ascending' | 'descending' = 'ascending';
@@ -152,6 +181,10 @@ export default function ClientsPage() {
     setSelectedClient(client);
     setViewClientOpen(true);
   };
+
+  const resetGestationalAgeFilter = () => {
+    setGestationalAgeFilter({ condition: 'equals', value1: '', value2: ''});
+  }
 
 
   return (
@@ -175,6 +208,70 @@ export default function ClientsPage() {
                     <SelectItem value="Overdue">Overdue</SelectItem>
                 </SelectContent>
               </Select>
+               <Popover>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className="gap-2">
+                        <Filter className="h-4 w-4" />
+                        Gest. Age
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-96">
+                        <div className="grid gap-4">
+                            <div className="space-y-2">
+                                <h4 className="font-medium leading-none">Filter by Gestational Age</h4>
+                                <p className="text-sm text-muted-foreground">
+                                    Select a condition and enter values in weeks.
+                                </p>
+                            </div>
+                            <div className="grid gap-2">
+                                <Label>Condition</Label>
+                                <Select 
+                                  value={gestationalAgeFilter.condition} 
+                                  onValueChange={(value) => setGestationalAgeFilter(prev => ({ ...prev, condition: value as any }))}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select condition" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="equals">is equal to</SelectItem>
+                                        <SelectItem value="greater">is greater than</SelectItem>
+                                        <SelectItem value="less">is less than</SelectItem>
+                                        <SelectItem value="range">is between</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="gest-age-1">
+                                        {gestationalAgeFilter.condition === 'range' ? 'From (weeks)' : 'Weeks'}
+                                    </Label>
+                                    <Input 
+                                        id="gest-age-1" 
+                                        type="number" 
+                                        placeholder="e.g. 30" 
+                                        value={gestationalAgeFilter.value1}
+                                        onChange={(e) => setGestationalAgeFilter(prev => ({...prev, value1: e.target.value === '' ? '' : parseInt(e.target.value)}))}
+                                    />
+                                </div>
+                                {gestationalAgeFilter.condition === 'range' && (
+                                     <div className="grid gap-2">
+                                        <Label htmlFor="gest-age-2">To (weeks)</Label>
+                                        <Input 
+                                            id="gest-age-2" 
+                                            type="number" 
+                                            placeholder="e.g. 34" 
+                                            value={gestationalAgeFilter.value2}
+                                            onChange={(e) => setGestationalAgeFilter(prev => ({...prev, value2: e.target.value === '' ? '' : parseInt(e.target.value)}))}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                             <Button variant="outline" onClick={resetGestationalAgeFilter}>
+                                Clear Filter
+                             </Button>
+                        </div>
+                    </PopoverContent>
+                </Popover>
             </div>
             <AddClientDialog onClientAdded={handleAddClient} />
         </div>
