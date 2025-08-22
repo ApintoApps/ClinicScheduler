@@ -1,7 +1,7 @@
 
 'use client';
 
-import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle, Upload } from "lucide-react"
+import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle, Upload, UploadCloud } from "lucide-react"
 import { useState, useMemo } from "react";
 
 import { Badge } from "@/components/ui/badge"
@@ -298,7 +298,7 @@ export default function ClientsPage() {
               <Dialog open={bulkAddDialogOpen} onOpenChange={setBulkAddDialogOpen}>
                   <DialogTrigger asChild>
                       <Button size="sm" variant="outline" className="gap-1">
-                        <Upload className="h-3.5 w-3.5" />
+                        <UploadCloud className="h-3.5 w-3.5" />
                         <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                           Import from CSV
                         </span>

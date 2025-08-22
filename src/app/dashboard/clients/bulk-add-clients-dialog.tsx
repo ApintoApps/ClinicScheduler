@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Papa from "papaparse";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,8 +16,9 @@ import { Label } from "@/components/ui/label";
 import type { Client } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp } from "lucide-react";
+import { FileUp, UploadCloud } from "lucide-react";
 import { CsvReviewDialog } from "./csv-review-dialog";
+import { cn } from "@/lib/utils";
 
 interface BulkAddClientsDialogProps {
   onClientsAdded: (clients: Client[]) => void;
@@ -34,12 +35,38 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
   const [incompleteClients, setIncompleteClients] = useState<IncompleteClient[]>([]);
   const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
   const { toast } = useToast();
+  const [dragActive, setDragActive] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.preventDefault();
     if (e.target.files && e.target.files.length > 0) {
       setFile(e.target.files[0]);
     }
   };
+
+  const handleDrag = (e: React.DragEvent<HTMLDivElement | HTMLFormElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.type === "dragenter" || e.type === "dragover") {
+          setDragActive(true);
+      } else if (e.type === "dragleave") {
+          setDragActive(false);
+      }
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDragActive(false);
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          setFile(e.dataTransfer.files[0]);
+      }
+  };
+
+  const onUploadClick = () => {
+    inputRef.current?.click();
+  }
 
   const handleImport = () => {
     if (!file) {
@@ -131,7 +158,7 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
 
   return (
     <>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" onDragEnter={handleDrag}>
         <DialogHeader>
           <DialogTitle>Import Clients from CSV</DialogTitle>
           <DialogDescription>
@@ -146,10 +173,19 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
                   Ensure your CSV has the headers: <strong>name, phone, address, gestationalAge</strong>.
               </AlertDescription>
           </Alert>
-          <div className="grid gap-2">
-              <Label htmlFor="csv-file">CSV File</Label>
-              <Input id="csv-file" type="file" accept=".csv" onChange={handleFileChange} />
-          </div>
+          <form id="form-file-upload" onDragEnter={handleDrag} onSubmit={(e) => e.preventDefault()}>
+            <Label htmlFor="input-file-upload" className={cn("block relative h-48 w-full border-2 border-dashed rounded-lg cursor-pointer", dragActive ? "border-primary bg-primary/10" : "border-border")}>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <UploadCloud className={cn("h-12 w-12", dragActive ? "text-primary": "text-muted-foreground")} />
+                  <p className="font-semibold text-center text-muted-foreground mt-2">
+                    {file ? file.name : <>Drag & drop your file here or <span className="text-primary underline">click to upload</span></>}
+                  </p>
+                  {file && <Button size="sm" variant="outline" className="mt-4" onClick={(e) => { e.preventDefault(); setFile(null); }}>Clear</Button>}
+              </div>
+              <Input ref={inputRef} id="input-file-upload" type="file" accept=".csv" className="hidden" onChange={handleFileChange} />
+            </Label>
+            {dragActive && <div className="absolute inset-0" onDragEnter={handleDrag} onDragLeave={handleDrag} onDragOver={handleDrag} onDrop={handleDrop}></div>}
+          </form>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onDialogClose}>Cancel</Button>
