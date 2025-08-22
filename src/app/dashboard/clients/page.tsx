@@ -1,8 +1,9 @@
 
 'use client';
 
-import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle, Upload, UploadCloud, Download } from "lucide-react"
+import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle, Upload, UploadCloud, Download, ChevronDown, History } from "lucide-react"
 import { useState, useMemo } from "react";
+import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -55,7 +56,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input"
 import Image from "next/image"
-import { initialClientsData } from "@/lib/data";
+import { initialClientsData, type ImportLogEntry } from "@/lib/data";
 import { EditClientDialog } from "./edit-client-dialog";
 import type { Client } from "@/lib/data";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -92,6 +93,7 @@ export default function ClientsPage() {
   const [addClientDialogOpen, setAddClientDialogOpen] = useState(false);
   const [bulkAddDialogOpen, setBulkAddDialogOpen] = useState(false);
   const { toast } = useToast();
+  const [importLog, setImportLog] = useState<ImportLogEntry[]>([]);
 
 
   const handleAddClient = (newClient: Client) => {
@@ -99,7 +101,7 @@ export default function ClientsPage() {
     setAddClientDialogOpen(false);
   }
 
-  const handleBulkAddClients = (newClients: Client[]) => {
+  const handleBulkAddClients = (newClients: Client[], fileName: string, incompleteCount: number) => {
     const newClientsWithAvatars = newClients.map(client => {
         if (!client.name) return { ...client, avatar: 'https://placehold.co/40x40.png' };
         const avatarText = client.name.split(' ').map(n => n[0]).join('').toUpperCase();
@@ -107,6 +109,16 @@ export default function ClientsPage() {
     });
     setClients(prev => [...prev, ...newClientsWithAvatars]);
     
+    // Create a new log entry
+    const logEntry: ImportLogEntry = {
+        id: `import-${Date.now()}`,
+        date: new Date(),
+        fileName,
+        successfulImports: newClients.length,
+        incompleteRecords: incompleteCount,
+    };
+    setImportLog(prev => [logEntry, ...prev]);
+
     // The toast is now handled in the dialog itself based on the outcome
     // to provide more specific feedback.
   }
@@ -295,28 +307,45 @@ export default function ClientsPage() {
                 </Popover>
             </div>
             <div className="flex items-center gap-2">
-              <Dialog open={bulkAddDialogOpen} onOpenChange={setBulkAddDialogOpen}>
-                  <DialogTrigger asChild>
-                      <Button size="sm" variant="outline" className="gap-1">
-                        <UploadCloud className="h-3.5 w-3.5" />
-                        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                          Import from CSV
-                        </span>
-                      </Button>
-                  </DialogTrigger>
-                  <BulkAddClientsDialog onClientsAdded={handleBulkAddClients} onDialogClose={() => setBulkAddDialogOpen(false)} />
-              </Dialog>
-              <Dialog open={addClientDialogOpen} onOpenChange={setAddClientDialogOpen}>
-                  <DialogTrigger asChild>
-                      <Button size="sm" className="gap-1">
-                        <PlusCircle className="h-3.5 w-3.5" />
-                        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                          Add Client
-                        </span>
-                      </Button>
-                  </DialogTrigger>
-                  <AddClientDialog onClientAdded={handleAddClient} onDialogClose={() => setAddClientDialogOpen(false)} />
-              </Dialog>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button size="sm" variant="outline" className="gap-1">
+                          <UploadCloud className="h-3.5 w-3.5" />
+                          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                            Import Clients
+                          </span>
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => setBulkAddDialogOpen(true)}>
+                            <Upload className="mr-2 h-4 w-4" />
+                            Import New File
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href="/dashboard/clients/import-log">
+                                <History className="mr-2 h-4 w-4" />
+                                View Import Log
+                            </Link>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+
+                <Dialog open={bulkAddDialogOpen} onOpenChange={setBulkAddDialogOpen}>
+                    <BulkAddClientsDialog onClientsAdded={handleBulkAddClients} onDialogClose={() => setBulkAddDialogOpen(false)} />
+                </Dialog>
+
+                <Dialog open={addClientDialogOpen} onOpenChange={setAddClientDialogOpen}>
+                    <DialogTrigger asChild>
+                        <Button size="sm" className="gap-1">
+                          <PlusCircle className="h-3.5 w-3.5" />
+                          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                            Add Client
+                          </span>
+                        </Button>
+                    </DialogTrigger>
+                    <AddClientDialog onClientAdded={handleAddClient} onDialogClose={() => setAddClientDialogOpen(false)} />
+                </Dialog>
             </div>
         </div>
       </CardHeader>

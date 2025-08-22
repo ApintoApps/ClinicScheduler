@@ -12,6 +12,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 interface CsvReviewDialogProps {
     incompleteClients: IncompleteClient[];
@@ -23,6 +24,7 @@ const requiredHeaders = ['name', 'phone', 'address', 'gestationalAge'] as const;
 
 export function CsvReviewDialog({ incompleteClients, onOpenChange, onReviewComplete }: CsvReviewDialogProps) {
     const [editingClients, setEditingClients] = useState<IncompleteClient[]>(incompleteClients);
+    const { toast } = useToast();
 
     const handleInputChange = (index: number, field: keyof Client, value: string) => {
         const updatedClients = [...editingClients];
@@ -64,10 +66,20 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onReviewCompl
             onReviewComplete(newlyValidClients);
         }
 
+        setEditingClients(remainingIncompleteClients);
+
         if (remainingIncompleteClients.length === 0) {
+            toast({
+                title: "Review Complete",
+                description: "All incomplete records have been processed.",
+                variant: 'success'
+            });
             onOpenChange(false);
         } else {
-            setEditingClients(remainingIncompleteClients);
+            toast({
+                title: `${newlyValidClients.length} Client(s) Saved`,
+                description: `${remainingIncompleteClients.length} records still need review.`,
+            });
         }
     };
 
@@ -120,11 +132,10 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onReviewCompl
                     </ScrollArea>
                 </div>
                 <DialogFooter>
-                    <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+                    <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
                     <Button onClick={handleProcessAndSave}>Save Validated Clients</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
     );
 }
-

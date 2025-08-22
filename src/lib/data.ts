@@ -114,4 +114,10 @@ export const usersData: User[] = [
     { name: 'Staff User 3', email: 'staff3@example.com', role: 'Staff', status: 'Approved', joined: '2023-05-10' },
 ];
 
-    
+export type ImportLogEntry = {
+    id: string;
+    date: Date;
+    fileName: string;
+    successfulImports: number;
+    incompleteRecords: number;
+};
