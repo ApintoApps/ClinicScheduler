@@ -13,7 +13,10 @@ import {
   Package2,
   Search,
   Users,
-  AlertTriangle
+  AlertTriangle,
+  PieChart,
+  AreaChart,
+  BarChart as BarChartIcon
 } from "lucide-react"
 
 import {
@@ -39,9 +42,9 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import Link from "next/link"
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts"
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Pie, Tooltip, Legend, CartesianGrid, Area, Cell, Sector } from "recharts"
 import { useEffect, useState, useMemo } from "react";
-import { appointmentsData } from "@/lib/data";
+import { appointmentsData, initialClientsData } from "@/lib/data";
 import { cn } from "@/lib/utils"
 
 const initialChartData = [
@@ -79,6 +82,47 @@ export default function Dashboard() {
   const recentAppointments = useMemo(() => {
     return appointmentsData.slice(0, 5);
   }, []);
+
+  const appointmentTypeData = useMemo(() => {
+    const counts = appointmentsData.reduce((acc, appt) => {
+        acc[appt.type] = (acc[appt.type] || 0) + 1;
+        return acc;
+    }, {} as Record<string, number>);
+    return Object.entries(counts).map(([name, value]) => ({ name, value }));
+  }, []);
+
+  const clientStatusData = useMemo(() => {
+    const counts = initialClientsData.reduce((acc, client) => {
+        acc[client.status] = (acc[client.status] || 0) + 1;
+        return acc;
+    }, {} as Record<string, number>);
+    return Object.entries(counts).map(([name, value]) => ({ name, value }));
+  }, []);
+  
+  const timeSlotData = useMemo(() => {
+      const counts = appointmentsData.reduce((acc, appt) => {
+          acc[appt.time] = (acc[appt.time] || 0) + 1;
+          return acc;
+      }, {} as Record<string, number>);
+      return Object.entries(counts)
+          .map(([time, appointments]) => ({ time, appointments }))
+          .sort((a,b) => a.time.localeCompare(b.time));
+  }, []);
+
+  const newClientData = useMemo(() => {
+    // This is mock data for demonstration
+    return [
+      { month: 'Jan', newClients: 4 },
+      { month: 'Feb', newClients: 3 },
+      { month: 'Mar', newClients: 5 },
+      { month: 'Apr', newClients: 7 },
+      { month: 'May', newClients: 6 },
+      { month: 'Jun', newClients: 8 },
+    ];
+  }, []);
+  
+  const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#AF19FF'];
+
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
@@ -229,6 +273,94 @@ export default function Dashboard() {
             ))}
           </CardContent>
         </Card>
+      </div>
+
+       {/* New Charts Section */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                    <PieChart className="h-5 w-5 text-primary" />
+                    Appointment Types
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <ResponsiveContainer width="100%" height={200}>
+                    <PieChart>
+                        <Pie data={appointmentTypeData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                             {appointmentTypeData.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                             ))}
+                        </Pie>
+                        <Tooltip />
+                        <Legend iconSize={10} />
+                    </PieChart>
+                </ResponsiveContainer>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                    <Users className="h-5 w-5 text-primary" />
+                    Client Status Overview
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                 <ResponsiveContainer width="100%" height={200}>
+                    <PieChart>
+                        <Pie data={clientStatusData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} label>
+                            {clientStatusData.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                            ))}
+                        </Pie>
+                        <Tooltip />
+                        <Legend iconSize={10} />
+                    </PieChart>
+                </ResponsiveContainer>
+            </CardContent>
+        </Card>
+        
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                    <BarChartIcon className="h-5 w-5 text-primary" />
+                    Popular Time Slots
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <ResponsiveContainer width="100%" height={200}>
+                    <BarChart data={timeSlotData} layout="vertical" margin={{ top: 5, right: 20, left: 50, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis type="number" />
+                        <YAxis dataKey="time" type="category" width={100} fontSize={12} />
+                        <Tooltip />
+                        <Bar dataKey="appointments" fill="hsl(var(--primary))" background={{ fill: '#eee' }} />
+                    </BarChart>
+                </ResponsiveContainer>
+            </CardContent>
+        </Card>
+        
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                    <AreaChart className="h-5 w-5 text-primary" />
+                    New Client Growth
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <ResponsiveContainer width="100%" height={200}>
+                    <AreaChart data={newClientData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="month" fontSize={12} />
+                        <YAxis fontSize={12} />
+                        <Tooltip />
+                        <Area type="monotone" dataKey="newClients" stroke="hsl(var(--primary))" fill="hsl(var(--primary), 0.3)" />
+                    </AreaChart>
+                </ResponsiveContainer>
+            </CardContent>
+        </Card>
+
       </div>
     </div>
   )
