@@ -1,3 +1,4 @@
+
 import {
   MoreHorizontal,
   PlusCircle,
@@ -60,171 +61,175 @@ const clientStatuses = [
 
 export default function SettingsPage() {
   return (
-    <Tabs defaultValue="users">
-      <TabsList className="grid w-full grid-cols-3">
-        <TabsTrigger value="users">User Management</TabsTrigger>
-        <TabsTrigger value="scheduling">Scheduling</TabsTrigger>
-        <TabsTrigger value="client-status">Client Status</TabsTrigger>
-      </TabsList>
-      <TabsContent value="users">
-        <Card>
-          <CardHeader>
-            <CardTitle>Users</CardTitle>
-            <CardDescription>
-              Manage system users and their roles.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Joined Date</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {users.map(user => (
-                <TableRow key={user.name}>
-                  <TableCell className="font-medium">{user.name}</TableCell>
-                  <TableCell>
-                    <Badge variant={user.role === 'Admin' ? 'default' : 'secondary'}>{user.role}</Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={user.status === 'Approved' ? 'outline' : 'destructive'}>{user.status}</Badge>
-                  </TableCell>
-                  <TableCell>{user.joined}</TableCell>
-                  <TableCell>
-                     <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button aria-haspopup="true" size="icon" variant="ghost">
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Toggle menu</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          {user.status === 'Pending' && <DropdownMenuItem>Approve User</DropdownMenuItem>}
-                          <DropdownMenuItem>Change Role</DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem className="text-destructive">Delete User</DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      </TabsContent>
-      <TabsContent value="scheduling">
-        <div className="grid gap-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Scheduling Limits</CardTitle>
-                    <CardDescription>
-                    Set the maximum number of appointments per day and hour.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <form className="grid md:grid-cols-2 gap-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="daily-limit">Daily Limit</Label>
-                            <Input id="daily-limit" type="number" defaultValue="20" />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="hourly-limit">Hourly Limit</Label>
-                            <Input id="hourly-limit" type="number" defaultValue="2" />
-                        </div>
-                    </form>
-                </CardContent>
-                <CardContent>
-                    <Button>Save Changes</Button>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Appointment Types</CardTitle>
-                    <CardDescription>
-                    Manage the types of appointments available for scheduling.
-                    </CardDescription>
-                </CardHeader>
-                 <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Type Name</TableHead>
-                                <TableHead>Duration</TableHead>
-                                <TableHead><span className="sr-only">Actions</span></TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {appointmentTypes.map(type => (
-                            <TableRow key={type.name}>
-                                <TableCell className="font-medium">{type.name}</TableCell>
-                                <TableCell>{type.duration}</TableCell>
-                                <TableCell className="text-right">
-                                    <Button variant="ghost" size="icon">
-                                        <MoreHorizontal className="h-4 w-4" />
-                                    </Button>
-                                </TableCell>
-                            </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                    <Button size="sm" variant="outline" className="mt-4 gap-1">
-                        <PlusCircle className="h-3.5 w-3.5" />
-                        Add New Type
-                    </Button>
-                </CardContent>
-            </Card>
-        </div>
-      </TabsContent>
-      <TabsContent value="client-status">
-        <Card>
+    <Card>
+      <Tabs defaultValue="users" className="w-full">
+        <CardHeader>
+            <TabsList className="grid w-full grid-cols-3 h-12">
+                <TabsTrigger value="users" className="text-base">User Management</TabsTrigger>
+                <TabsTrigger value="scheduling" className="text-base">Scheduling</TabsTrigger>
+                <TabsTrigger value="client-status" className="text-base">Client Status</TabsTrigger>
+            </TabsList>
+        </CardHeader>
+        <TabsContent value="users">
+          <Card>
             <CardHeader>
-                <CardTitle>Client Statuses</CardTitle>
-                <CardDescription>
-                Manage the statuses that can be assigned to clients.
-                </CardDescription>
+              <CardTitle>Users</CardTitle>
+              <CardDescription>
+                Manage system users and their roles.
+              </CardDescription>
             </CardHeader>
             <CardContent>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Status Name</TableHead>
-                            <TableHead>Color Preview</TableHead>
-                            <TableHead><span className="sr-only">Actions</span></TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {clientStatuses.map(status => (
-                        <TableRow key={status.name}>
-                            <TableCell className="font-medium">{status.name}</TableCell>
-                            <TableCell>
-                                <Badge className={status.color}>{status.name}</Badge>
-                            </TableCell>
-                            <TableCell className="text-right">
-                                <Button variant="ghost" size="icon">
-                                    <MoreHorizontal className="h-4 w-4" />
-                                </Button>
-                            </TableCell>
-                        </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-                <Button size="sm" variant="outline" className="mt-4 gap-1">
-                    <PlusCircle className="h-3.5 w-3.5" />
-                    Add New Status
-                </Button>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Joined Date</TableHead>
+                    <TableHead>
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {users.map(user => (
+                  <TableRow key={user.name}>
+                    <TableCell className="font-medium">{user.name}</TableCell>
+                    <TableCell>
+                      <Badge variant={user.role === 'Admin' ? 'default' : 'secondary'}>{user.role}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={user.status === 'Approved' ? 'outline' : 'destructive'}>{user.status}</Badge>
+                    </TableCell>
+                    <TableCell>{user.joined}</TableCell>
+                    <TableCell>
+                       <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button aria-haspopup="true" size="icon" variant="ghost">
+                              <MoreHorizontal className="h-4 w-4" />
+                              <span className="sr-only">Toggle menu</span>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            {user.status === 'Pending' && <DropdownMenuItem>Approve User</DropdownMenuItem>}
+                            <DropdownMenuItem>Change Role</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem className="text-destructive">Delete User</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </CardContent>
-        </Card>
-      </TabsContent>
-    </Tabs>
+          </Card>
+        </TabsContent>
+        <TabsContent value="scheduling">
+          <div className="grid gap-6">
+              <Card>
+                  <CardHeader>
+                      <CardTitle>Scheduling Limits</CardTitle>
+                      <CardDescription>
+                      Set the maximum number of appointments per day and hour.
+                      </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                      <form className="grid md:grid-cols-2 gap-4">
+                          <div className="grid gap-2">
+                              <Label htmlFor="daily-limit">Daily Limit</Label>
+                              <Input id="daily-limit" type="number" defaultValue="20" />
+                          </div>
+                          <div className="grid gap-2">
+                              <Label htmlFor="hourly-limit">Hourly Limit</Label>
+                              <Input id="hourly-limit" type="number" defaultValue="2" />
+                          </div>
+                      </form>
+                  </CardContent>
+                  <CardContent>
+                      <Button>Save Changes</Button>
+                  </CardContent>
+              </Card>
+              <Card>
+                  <CardHeader>
+                      <CardTitle>Appointment Types</CardTitle>
+                      <CardDescription>
+                      Manage the types of appointments available for scheduling.
+                      </CardDescription>
+                  </CardHeader>
+                   <CardContent>
+                      <Table>
+                          <TableHeader>
+                              <TableRow>
+                                  <TableHead>Type Name</TableHead>
+                                  <TableHead>Duration</TableHead>
+                                  <TableHead><span className="sr-only">Actions</span></TableHead>
+                              </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                              {appointmentTypes.map(type => (
+                              <TableRow key={type.name}>
+                                  <TableCell className="font-medium">{type.name}</TableCell>
+                                  <TableCell>{type.duration}</TableCell>
+                                  <TableCell className="text-right">
+                                      <Button variant="ghost" size="icon">
+                                          <MoreHorizontal className="h-4 w-4" />
+                                      </Button>
+                                  </TableCell>
+                              </TableRow>
+                              ))}
+                          </TableBody>
+                      </Table>
+                      <Button size="sm" variant="outline" className="mt-4 gap-1">
+                          <PlusCircle className="h-3.5 w-3.5" />
+                          Add New Type
+                      </Button>
+                  </CardContent>
+              </Card>
+          </div>
+        </TabsContent>
+        <TabsContent value="client-status">
+          <Card>
+              <CardHeader>
+                  <CardTitle>Client Statuses</CardTitle>
+                  <CardDescription>
+                  Manage the statuses that can be assigned to clients.
+                  </CardDescription>
+              </CardHeader>
+              <CardContent>
+                  <Table>
+                      <TableHeader>
+                          <TableRow>
+                              <TableHead>Status Name</TableHead>
+                              <TableHead>Color Preview</TableHead>
+                              <TableHead><span className="sr-only">Actions</span></TableHead>
+                          </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                          {clientStatuses.map(status => (
+                          <TableRow key={status.name}>
+                              <TableCell className="font-medium">{status.name}</TableCell>
+                              <TableCell>
+                                  <Badge className={status.color}>{status.name}</Badge>
+                              </TableCell>
+                              <TableCell className="text-right">
+                                  <Button variant="ghost" size="icon">
+                                      <MoreHorizontal className="h-4 w-4" />
+                                  </Button>
+                              </TableCell>
+                          </TableRow>
+                          ))}
+                      </TableBody>
+                  </Table>
+                  <Button size="sm" variant="outline" className="mt-4 gap-1">
+                      <PlusCircle className="h-3.5 w-3.5" />
+                      Add New Status
+                  </Button>
+              </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </Card>
   )
 }
