@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { generateSMSReminder, type GenerateSMSReminderInput } from '@/ai/flows/generate-sms-reminder';
+import { generateSMSReminder } from '@/ai/flows/generate-sms-reminder';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,7 +19,20 @@ const FormSchema = z.object({
 
 type FormValues = z.infer<typeof FormSchema>;
 
-export function ReminderForm() {
+type Client = {
+    name: string;
+    phone: string;
+    address: string;
+    gestationalAge: string;
+    status: string;
+    avatar: string;
+};
+
+interface ReminderFormProps {
+    selectedClient: Client | null;
+}
+
+export function ReminderForm({ selectedClient }: ReminderFormProps) {
   const [generatedSms, setGeneratedSms] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,10 +40,17 @@ export function ReminderForm() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
   });
+
+  useEffect(() => {
+    if (selectedClient) {
+        setValue('clientName', selectedClient.name);
+    }
+  }, [selectedClient, setValue]);
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setIsLoading(true);
@@ -52,7 +72,7 @@ export function ReminderForm() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="clientName">Client Name</Label>
-          <Input id="clientName" {...register('clientName')} placeholder="e.g., Akosua Williams" />
+          <Input id="clientName" {...register('clientName')} placeholder="Select a client from the list" readOnly />
           {errors.clientName && <p className="text-sm text-destructive">{errors.clientName.message}</p>}
         </div>
         <div className="space-y-2">
@@ -66,7 +86,7 @@ export function ReminderForm() {
             <p className="text-sm text-destructive">{errors.appointmentDetails.message}</p>
           )}
         </div>
-        <Button type="submit" disabled={isLoading}>
+        <Button type="submit" disabled={isLoading || !selectedClient}>
           {isLoading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
