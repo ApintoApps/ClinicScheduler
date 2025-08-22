@@ -5,7 +5,7 @@ export function AppLogo({ className, ...props }: React.HTMLAttributes<HTMLDivEle
   return (
     <div className={cn("flex items-center gap-2", className)} {...props}>
       <Image src="https://github.com/SmartSappInfo/DynamicWebsiteImages/raw/main/GHS%20Logo.jpg" alt="AintoGH Logo" width={32} height={32} />
-      <h1 className="text-xl font-bold text-primary">AintoGH ANC Scheduler</h1>
+      <h1 className="text-lg font-semibold text-foreground">AintoGH ANC Scheduler</h1>
     </div>
   );
 }
