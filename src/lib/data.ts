@@ -9,13 +9,10 @@ export type Appointment = {
     status: 'due' | 'completed' | 'pending' | 'overdue';
 };
 
-const today = new Date();
-const yesterday = new Date(today);
-yesterday.setDate(yesterday.getDate() - 1);
-const tomorrow = new Date(today);
-tomorrow.setDate(tomorrow.getDate() + 1);
-const twoDaysAgo = new Date(today);
-twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+const today = new Date('2024-08-01T12:00:00Z');
+const yesterday = new Date('2024-07-31T12:00:00Z');
+const tomorrow = new Date('2024-08-02T12:00:00Z');
+const twoDaysAgo = new Date('2024-07-30T12:00:00Z');
 
 
 export const appointmentsData: Appointment[] = [
