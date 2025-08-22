@@ -10,7 +10,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from "@/components/ui/card"
 import {
   Dialog,
@@ -115,16 +114,13 @@ export default function AppointmentsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <header className="flex items-center justify-between">
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <CalendarIcon className="h-6 w-6 text-primary" />
-            <h1 className="text-2xl font-bold">Today's Appointments</h1>
-          </div>
-          <p className="text-muted-foreground">
+          <CardTitle>Today's Appointments</CardTitle>
+          <CardDescription>
             Schedule overview for {format(new Date(), 'EEEE, MMMM d, yyyy')}
-          </p>
+          </CardDescription>
         </div>
         <div className="flex items-center gap-4">
           <div className="relative">
@@ -252,59 +248,60 @@ export default function AppointmentsPage() {
             </DialogContent>
           </Dialog>
         </div>
-      </header>
-      
-      <div className="space-y-6">
-        {Object.entries(groupedAppointments).map(([time, appointments]) => (
-          <div key={time}>
-            <div className="flex items-center gap-4 mb-4">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Clock className="h-4 w-4" />
-                <span className="font-semibold">{time}</span>
+      </CardHeader>
+      <CardContent className="pt-6">
+        <div className="space-y-6">
+          {Object.entries(groupedAppointments).map(([time, appointments]) => (
+            <div key={time}>
+              <div className="flex items-center gap-4 mb-4">
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Clock className="h-4 w-4" />
+                  <span className="font-semibold">{time}</span>
+                </div>
+                <Badge variant="outline">{appointments.length} appointments</Badge>
               </div>
-              <Badge variant="outline">{appointments.length} appointments</Badge>
-            </div>
-            <div className="space-y-3">
-              {appointments.map((appointment) => (
-                <Card key={appointment.phone} className="bg-card hover:bg-muted transition-colors rounded-lg">
-                  <CardContent className="p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div>
-                        <p className="font-bold text-card-foreground">{appointment.client}</p>
-                        <p className="text-sm text-muted-foreground">{appointment.phone}</p>
+              <div className="space-y-3">
+                {appointments.map((appointment) => (
+                  <Card key={appointment.phone} className="bg-card hover:bg-muted transition-colors rounded-lg">
+                    <CardContent className="p-4 flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div>
+                          <p className="font-bold text-card-foreground">{appointment.client}</p>
+                          <p className="text-sm text-muted-foreground">{appointment.phone}</p>
+                        </div>
+                        <Badge variant="secondary">{appointment.type}</Badge>
                       </div>
-                      <Badge variant="secondary">{appointment.type}</Badge>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <Badge variant={getStatusBadgeVariant(appointment.status)} className={cn(getStatusBadgeClass(appointment.status))}>
-                        {appointment.status}
-                      </Badge>
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <Button variant="outline" size="sm">View</Button>
-                        </DialogTrigger>
-                        <DialogContent className="bg-white rounded-lg">
-                           {/* View details would go here */}
-                           <CardHeader>
-                             <CardTitle>Appointment Details</CardTitle>
-                           </CardHeader>
-                           <CardContent>
-                            <p><strong>Client:</strong> {appointment.client}</p>
-                            <p><strong>Phone:</strong> {appointment.phone}</p>
-                            <p><strong>Time:</strong> {appointment.time}</p>
-                            <p><strong>Type:</strong> {appointment.type}</p>
-                            <p><strong>Status:</strong> {appointment.status}</p>
-                           </CardContent>
-                        </DialogContent>
-                      </Dialog>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                      <div className="flex items-center gap-4">
+                        <Badge variant={getStatusBadgeVariant(appointment.status)} className={cn(getStatusBadgeClass(appointment.status))}>
+                          {appointment.status}
+                        </Badge>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button variant="outline" size="sm">View</Button>
+                          </DialogTrigger>
+                          <DialogContent className="bg-white rounded-lg">
+                             {/* View details would go here */}
+                             <CardHeader>
+                               <CardTitle>Appointment Details</CardTitle>
+                             </CardHeader>
+                             <CardContent>
+                              <p><strong>Client:</strong> {appointment.client}</p>
+                              <p><strong>Phone:</strong> {appointment.phone}</p>
+                              <p><strong>Time:</strong> {appointment.time}</p>
+                              <p><strong>Type:</strong> {appointment.type}</p>
+                              <p><strong>Status:</strong> {appointment.status}</p>
+                             </CardContent>
+                          </DialogContent>
+                        </Dialog>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
-    </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
   )
 }
