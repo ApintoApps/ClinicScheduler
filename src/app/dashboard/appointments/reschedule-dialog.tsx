@@ -106,10 +106,11 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-4xl bg-white rounded-lg p-0">
+            <DialogContent className="max-w-4xl bg-white rounded-lg p-0 flex flex-col max-h-[90vh]">
                 <DialogHeader className="p-6 pb-0">
                     <DialogTitle>Reschedule Appointment</DialogTitle>
                 </DialogHeader>
+                <ScrollArea className="flex-1 min-h-0">
                 <CardContent className="grid md:grid-cols-2 gap-6 p-6">
                     <div className="flex flex-col gap-4">
                         <div className="flex items-center gap-2">
@@ -120,7 +121,7 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input placeholder="Search client..." className="pl-8" defaultValue={appointment.client} />
                         </div>
-                        <ScrollArea className="h-96 flex-grow rounded-md border">
+                        <ScrollArea className="h-60 md:h-96 flex-grow rounded-md border">
                             <div className="p-2">
                                 {clients.map((client, index) => (
                                     <div key={client.phone}>
@@ -177,7 +178,7 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
                             </div>
                             <div className="space-y-2 flex flex-col flex-grow">
                                 <Label>Available Time Slots</Label>
-                                <ScrollArea className="flex-grow">
+                                <ScrollArea className="flex-grow h-48 md:h-auto">
                                     <div className="flex flex-col gap-2 pr-4">
                                         {availableTimeSlots.map((slot) => (
                                             <div
@@ -203,9 +204,10 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
                         </div>
                     </div>
                 </CardContent>
-                <DialogFooter className="p-6 pt-0">
-                    <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-                    <Button onClick={handleSaveChanges}>Save Changes</Button>
+                </ScrollArea>
+                <DialogFooter className="p-6 pt-4 border-t flex-col sm:flex-row sm:justify-end gap-2">
+                    <Button variant="outline" onClick={() => onOpenChange(false)} className="w-full sm:w-auto">Cancel</Button>
+                    <Button onClick={handleSaveChanges} className="w-full sm:w-auto">Save Changes</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
