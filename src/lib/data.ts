@@ -3,15 +3,23 @@
 export type Appointment = {
     client: string;
     phone: string;
+    date: Date;
     time: string;
     type: string;
     status: string;
 };
 
+const today = new Date();
+const yesterday = new Date(today);
+yesterday.setDate(yesterday.getDate() - 1);
+const tomorrow = new Date(today);
+tomorrow.setDate(tomorrow.getDate() + 1);
+
 export const appointmentsData: Appointment[] = [
   {
     client: "Afi Mawuli",
     phone: "024 123 4567",
+    date: today,
     time: "8:00 AM - 9:00 AM",
     type: "Review",
     status: "due",
@@ -19,6 +27,7 @@ export const appointmentsData: Appointment[] = [
   {
     client: "Grace Osei",
     phone: "233244567890",
+    date: today,
     time: "8:00 AM - 9:00 AM",
     type: "Immunization",
     status: "pending",
@@ -26,6 +35,7 @@ export const appointmentsData: Appointment[] = [
   {
     client: "Akosua Mensah",
     phone: "233201112233",
+    date: yesterday,
     time: "9:00 AM - 10:00 AM",
     type: "Scan",
     status: "completed",
@@ -33,6 +43,7 @@ export const appointmentsData: Appointment[] = [
   {
     client: "Ama Boateng",
     phone: "233207654321",
+    date: today,
     time: "9:00 AM - 10:00 AM",
     type: "Check-up",
     status: "due",
@@ -40,6 +51,7 @@ export const appointmentsData: Appointment[] = [
   {
     client: "Efua Asare",
     phone: "233209876543",
+    date: tomorrow,
     time: "9:00 AM - 10:00 AM",
     type: "Review",
     status: "pending",
@@ -153,3 +165,5 @@ export type ImportLogEntry = {
     successfulImports: number;
     incompleteRecords: number;
 };
+
+    

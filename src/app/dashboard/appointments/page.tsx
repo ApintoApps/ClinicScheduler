@@ -2,7 +2,7 @@
 
 'use client';
 
-import { PlusCircle, Search, Users, Clock, Calendar as CalendarIcon, MoreHorizontal, Eye } from "lucide-react"
+import { PlusCircle, Search, Users, Clock, Calendar as CalendarIcon, MoreHorizontal, Eye, FileDown } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -45,17 +45,12 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { useState, useMemo } from "react"
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
-import { appointmentsData, initialClientsData, Client as ClientType } from "@/lib/data";
+import { appointmentsData, initialClientsData, Client as ClientType, Appointment as AppointmentType } from "@/lib/data";
 import { Separator } from "@/components/ui/separator";
 import Image from 'next/image';
+import type { DateRange } from "react-day-picker";
+import { useToast } from "@/hooks/use-toast"
 
-type Appointment = {
-    client: string;
-    phone: string;
-    time: string;
-    type: string;
-    status: string;
-};
 
 const clientList = [
     {
@@ -108,9 +103,11 @@ export default function AppointmentsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const [appointments, setAppointments] = useState(appointmentsData);
-  const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
+  const [editingAppointment, setEditingAppointment] = useState<AppointmentType | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const { toast } = useToast();
   
   const [selectedClientForDetails, setSelectedClientForDetails] = useState<ClientType | null>(null);
   const [clientDetailsOpen, setClientDetailsOpen] = useState(false);
@@ -120,16 +117,16 @@ export default function AppointmentsPage() {
   const [date, setDate] = useState<Date>(new Date());
   const [appointmentType, setAppointmentType] = useState<string | null>(null);
 
-  const handleEditOpen = (appointment: Appointment) => {
+  const handleEditOpen = (appointment: AppointmentType) => {
     setEditingAppointment(appointment);
     setSelectedClient(appointment.client);
     setSelectedTime(appointment.time);
     setAppointmentType(appointment.type);
-    // You might need to parse date from appointment if available
+    setDate(appointment.date);
     setEditDialogOpen(true);
   };
   
-  const handleClientDetailsOpen = (appointment: Appointment) => {
+  const handleClientDetailsOpen = (appointment: AppointmentType) => {
     const clientData = initialClientsData.find(c => c.phone === appointment.phone);
     if (clientData) {
         setSelectedClientForDetails(clientData);
@@ -141,7 +138,7 @@ export default function AppointmentsPage() {
   const handleUpdateAppointment = () => {
     if (editingAppointment && selectedClient && selectedTime && appointmentType) {
       const updatedAppointments = appointments.map(appt => {
-        if (appt.phone === editingAppointment.phone) {
+        if (appt.phone === editingAppointment.phone && appt.date === editingAppointment.date) {
           const clientData = clientList.find(c => c.name === selectedClient);
           return {
             ...appt,
@@ -149,7 +146,7 @@ export default function AppointmentsPage() {
             phone: clientData?.phone || appt.phone,
             time: selectedTime,
             type: appointmentType,
-            // You can add other fields from the form here
+            date: date,
           };
         }
         return appt;
@@ -166,9 +163,21 @@ export default function AppointmentsPage() {
       const clientMatch = appointment.client.toLowerCase().includes(lowercasedSearchTerm);
       const typeMatch = typeFilter === 'All' || appointment.type === typeFilter;
       const statusMatch = statusFilter === 'All' || appointment.status === statusFilter;
-      return clientMatch && typeMatch && statusMatch;
+
+      let dateMatch = true;
+      if (dateRange?.from) {
+        dateMatch = appointment.date >= dateRange.from;
+      }
+      if (dateRange?.to) {
+        // Add one day to the 'to' date to make the range inclusive
+        const toDate = new Date(dateRange.to);
+        toDate.setDate(toDate.getDate() + 1);
+        dateMatch = dateMatch && appointment.date < toDate;
+      }
+      
+      return clientMatch && typeMatch && statusMatch && dateMatch;
     });
-  }, [appointments, searchTerm, typeFilter, statusFilter]);
+  }, [appointments, searchTerm, typeFilter, statusFilter, dateRange]);
 
   const groupedAppointments = useMemo(() => groupAppointmentsByTime(filteredAppointments), [filteredAppointments]);
 
@@ -198,38 +207,121 @@ export default function AppointmentsPage() {
     }
   };
 
+  const downloadAsCSV = (data: AppointmentType[], filename: string) => {
+    if (data.length === 0) {
+      toast({
+        title: "No data to download",
+        description: "The current filter has no results.",
+        variant: "destructive"
+      });
+      return;
+    }
+    const headers = ['client', 'phone', 'date', 'time', 'type', 'status'];
+    const csvContent = [
+        headers.join(','),
+        ...data.map(row => headers.map(header => {
+            let cell: any;
+            if (header === 'date') {
+                cell = format(row[header as keyof AppointmentType] as Date, 'yyyy-MM-dd');
+            } else {
+                cell = row[header as keyof AppointmentType];
+            }
+            
+            if (typeof cell === 'string' && cell.includes(',')) {
+                cell = `"${cell}"`;
+            }
+            return cell;
+        }).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    if (link.href) {
+        URL.revokeObjectURL(link.href);
+    }
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${filename}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <>
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div className="flex items-center gap-2">
-            <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search appointments..." className="pl-8 w-64" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+      <CardHeader>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input placeholder="Search appointments..." className="pl-8 w-64" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                </div>
+                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                    <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Filter by type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="All">All Types</SelectItem>
+                        <SelectItem value="Review">Review</SelectItem>
+                        <SelectItem value="Immunization">Immunization</SelectItem>
+                        <SelectItem value="Scan">Scan</SelectItem>
+                        <SelectItem value="Check-up">Check-up</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Filter by status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="All">All Statuses</SelectItem>
+                        <SelectItem value="due">Due</SelectItem>
+                        <SelectItem value="completed">Completed</SelectItem>
+                        <SelectItem value="pending">Pending</SelectItem>
+                    </SelectContent>
+                </Select>
+                 <Popover>
+                    <PopoverTrigger asChild>
+                        <Button
+                            id="date"
+                            variant={"outline"}
+                            className={cn(
+                                "w-[260px] justify-start text-left font-normal",
+                                !dateRange && "text-muted-foreground"
+                            )}
+                        >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {dateRange?.from ? (
+                                dateRange.to ? (
+                                    <>
+                                        {format(dateRange.from, "LLL dd, y")} -{" "}
+                                        {format(dateRange.to, "LLL dd, y")}
+                                    </>
+                                ) : (
+                                    format(dateRange.from, "LLL dd, y")
+                                )
+                            ) : (
+                                <span>Pick a date range</span>
+                            )}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                            initialFocus
+                            mode="range"
+                            defaultMonth={dateRange?.from}
+                            selected={dateRange}
+                            onSelect={setDateRange}
+                            numberOfMonths={2}
+                        />
+                    </PopoverContent>
+                </Popover>
             </div>
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Filter by type" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="All">All Types</SelectItem>
-                    <SelectItem value="Review">Review</SelectItem>
-                    <SelectItem value="Immunization">Immunization</SelectItem>
-                    <SelectItem value="Scan">Scan</SelectItem>
-                    <SelectItem value="Check-up">Check-up</SelectItem>
-                </SelectContent>
-            </Select>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Filter by status" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="All">All Statuses</SelectItem>
-                    <SelectItem value="due">Due</SelectItem>
-                    <SelectItem value="completed">Completed</SelectItem>
-                    <SelectItem value="pending">Pending</SelectItem>
-                </SelectContent>
-            </Select>
+            <Button size="sm" variant="outline" className="gap-1" onClick={() => downloadAsCSV(filteredAppointments, 'appointments_export')}>
+                <FileDown className="h-3.5 w-3.5" />
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Export</span>
+            </Button>
         </div>
       </CardHeader>
       <CardContent className="pt-6">
@@ -245,13 +337,14 @@ export default function AppointmentsPage() {
                   <Badge variant="outline">{appointments.length} appointments</Badge>
                 </div>
                 <div className="space-y-3">
-                  {appointments.map((appointment) => (
-                    <Card key={appointment.phone} className="bg-card hover:bg-muted transition-colors rounded-lg">
+                  {appointments.map((appointment, index) => (
+                    <Card key={`${appointment.phone}-${index}`} className="bg-card hover:bg-muted transition-colors rounded-lg">
                       <CardContent className="p-4 flex items-center justify-between">
                         <div className="flex items-center gap-4">
                           <div>
                             <p className="font-bold text-card-foreground">{appointment.client}</p>
                             <p className="text-sm text-muted-foreground">{appointment.phone}</p>
+                            <p className="text-sm text-muted-foreground">{format(appointment.date, "PPP")}</p>
                           </div>
                           <Badge variant="secondary">{appointment.type}</Badge>
                         </div>
@@ -273,6 +366,7 @@ export default function AppointmentsPage() {
                                <CardContent>
                                 <p><strong>Client:</strong> {appointment.client}</p>
                                 <p><strong>Phone:</strong> {appointment.phone}</p>
+                                <p><strong>Date:</strong> {format(appointment.date, "PPP")}</p>
                                 <p><strong>Time:</strong> {appointment.time}</p>
                                 <p><strong>Type:</strong> {appointment.type}</p>
                                 <p><strong>Status:</strong> {appointment.status}</p>
@@ -302,7 +396,7 @@ export default function AppointmentsPage() {
             ))
           ) : (
              <div className="text-center py-10">
-                <p className="text-muted-foreground">No appointments found.</p>
+                <p className="text-muted-foreground">No appointments found for the selected criteria.</p>
              </div>
           )}
         </div>
@@ -471,3 +565,5 @@ export default function AppointmentsPage() {
     </>
   )
 }
+
+    
