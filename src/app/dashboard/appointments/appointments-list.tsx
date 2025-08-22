@@ -2,7 +2,7 @@
 'use client';
 
 import React from 'react';
-import { Clock, Eye, MoreHorizontal } from 'lucide-react';
+import { Clock, MoreHorizontal } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -13,12 +13,14 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { format } from 'date-fns';
 import { cn, getStatusBadgeClass } from '@/lib/utils';
 import type { Appointment } from '@/lib/data';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface AppointmentsListProps {
   appointments: Appointment[];
+  selectedAppointments: string[];
+  onSelectAppointment: (id: string) => void;
   onEdit: (appointment: Appointment) => void;
   onDelete: (appointment: Appointment) => void;
   onSendReminder: (appointment: Appointment) => void;
@@ -38,12 +40,15 @@ const groupAppointmentsByTime = (appointments: Appointment[]) => {
 
 export const AppointmentsList = React.memo(({
   appointments,
+  selectedAppointments,
+  onSelectAppointment,
   onEdit,
   onDelete,
   onSendReminder,
   onViewClient
 }: AppointmentsListProps) => {
   const groupedAppointments = React.useMemo(() => groupAppointmentsByTime(appointments), [appointments]);
+  const isSelected = (appointmentId: string) => selectedAppointments.includes(appointmentId);
 
   if (appointments.length === 0) {
     return (
@@ -66,9 +71,21 @@ export const AppointmentsList = React.memo(({
           </div>
           <div className="space-y-3">
             {appointmentsInGroup.map((appointment) => (
-              <Card key={appointment.id} className="bg-card hover:bg-muted transition-colors rounded-lg">
+              <Card 
+                key={appointment.id} 
+                className={cn(
+                  "bg-card hover:bg-muted transition-colors rounded-lg",
+                  isSelected(appointment.id) && "bg-blue-50 border-primary"
+                )}
+              >
                 <CardContent className="p-4 flex items-center justify-between">
                   <div className="flex items-center gap-4">
+                    <Checkbox
+                      id={`select-${appointment.id}`}
+                      checked={isSelected(appointment.id)}
+                      onCheckedChange={() => onSelectAppointment(appointment.id)}
+                      aria-label={`Select appointment for ${appointment.client}`}
+                    />
                     <div>
                       <p className="font-bold text-card-foreground">{appointment.client}</p>
                       <p className="text-sm text-muted-foreground">{appointment.phone}</p>

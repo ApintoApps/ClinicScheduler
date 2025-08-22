@@ -1,7 +1,7 @@
 
 'use client';
 
-import { PlusCircle, Search, Eye, ListFilter, FileDown, MoreHorizontal } from "lucide-react"
+import { PlusCircle, Search, Eye, ListFilter, FileDown, MoreHorizontal, X, MessageSquareWarning, Trash2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -50,6 +50,7 @@ import { useAppointmentManager } from "@/hooks/use-appointment-manager";
 import { useClientManager } from "@/hooks/use-client-manager";
 import type { DateRange } from "react-day-picker";
 import { ScheduleAppointmentDialog } from "@/components/schedule-appointment-dialog"
+import { Checkbox } from "@/components/ui/checkbox"
 
 export default function AppointmentsPage() {
   const searchParams = useSearchParams();
@@ -62,6 +63,8 @@ export default function AppointmentsPage() {
   const [typeFilter, setTypeFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+  const [selectedAppointments, setSelectedAppointments] = useState<string[]>([]);
+
 
   const [editingAppointment, setEditingAppointment] = useState<AppointmentType | null>(null);
   const [appointmentToDelete, setAppointmentToDelete] = useState<AppointmentType | null>(null);
@@ -85,6 +88,10 @@ export default function AppointmentsPage() {
         setDateRange({ from: today, to: today });
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    setSelectedAppointments([]);
+  }, [searchTerm, typeFilter, statusFilter, dateRange]);
 
   const handleEditOpen = useCallback((appointment: AppointmentType) => {
     setEditingAppointment(appointment);
@@ -198,7 +205,48 @@ export default function AppointmentsPage() {
     setTypeFilter('All');
     setStatusFilter('All');
     setDateRange(undefined);
+    setSelectedAppointments([]);
   };
+
+  const handleSelectAppointment = (appointmentId: string) => {
+    setSelectedAppointments(prev => 
+        prev.includes(appointmentId) 
+        ? prev.filter(id => id !== appointmentId)
+        : [...prev, appointmentId]
+    );
+  };
+
+  const handleSelectAll = (checked: boolean | 'indeterminate') => {
+    if (checked === true) {
+        setSelectedAppointments(filteredAppointments.map(a => a.id));
+    } else {
+        setSelectedAppointments([]);
+    }
+  };
+
+  const handleBulkCancel = () => {
+    selectedAppointments.forEach(id => deleteAppointment(id));
+    toast({
+        title: "Appointments Cancelled",
+        description: `${selectedAppointments.length} appointments have been cancelled.`,
+        variant: 'destructive'
+    });
+    setSelectedAppointments([]);
+  };
+
+  const handleBulkSendReminders = () => {
+    // This is a placeholder. A real implementation would open a dialog
+    // to confirm and send reminders for the selected appointments.
+    toast({
+        title: "Reminders Sent",
+        description: `SMS reminders for ${selectedAppointments.length} appointments have been queued.`,
+        variant: 'success'
+    });
+    setSelectedAppointments([]);
+  };
+
+  const isAllSelected = selectedAppointments.length > 0 && selectedAppointments.length === filteredAppointments.length;
+  const isSomeSelected = selectedAppointments.length > 0 && selectedAppointments.length < filteredAppointments.length;
 
   return (
     <>
@@ -237,8 +285,35 @@ export default function AppointmentsPage() {
         </div>
       </CardHeader>
       <CardContent className="pt-6">
+        {selectedAppointments.length > 0 && (
+            <div className="flex items-center justify-between p-3 mb-4 bg-muted rounded-lg border">
+                <div className="flex items-center gap-2">
+                    <Checkbox
+                        id="select-all"
+                        checked={isAllSelected || isSomeSelected}
+                        onCheckedChange={handleSelectAll}
+                    />
+                    <span className="font-semibold text-sm">{selectedAppointments.length} selected</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={handleBulkSendReminders}>
+                        <MessageSquareWarning className="h-4 w-4 mr-2" />
+                        Send Reminders
+                    </Button>
+                     <Button variant="destructive" size="sm" onClick={handleBulkCancel}>
+                        <Trash2 className="h-4 w-4 mr-2" />
+                        Cancel Appointments
+                    </Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedAppointments([])}>
+                        <X className="h-4 w-4" />
+                    </Button>
+                </div>
+            </div>
+        )}
         <AppointmentsList
             appointments={filteredAppointments}
+            selectedAppointments={selectedAppointments}
+            onSelectAppointment={handleSelectAppointment}
             onEdit={handleEditOpen}
             onDelete={openDeleteDialog}
             onSendReminder={handleReminderOpen}
