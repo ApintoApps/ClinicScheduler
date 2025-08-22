@@ -141,6 +141,13 @@ export default function SettingsPage() {
         updateUser({ ...userToUpdate, status });
     }
   };
+
+  const handleUserRoleChange = (userEmail: string, role: 'Admin' | 'Staff') => {
+    const userToUpdate = users.find(u => u.email === userEmail);
+    if (userToUpdate) {
+      updateUser({ ...userToUpdate, role });
+    }
+  };
   
   const handleAddNewType = () => {
     if (newAppointmentType.name && newAppointmentType.duration) {
@@ -319,7 +326,7 @@ export default function SettingsPage() {
                       <TableCell>
                          <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button aria-haspopup="true" size="icon" variant="ghost">
+                              <Button aria-haspopup="true" size="icon" variant="ghost" disabled={user.email === currentUser.email}>
                                 <MoreHorizontal className="h-4 w-4" />
                                 <span className="sr-only">Toggle menu</span>
                               </Button>
@@ -333,7 +340,13 @@ export default function SettingsPage() {
                                       <DropdownMenuItem onSelect={() => handleUserStatusChange(user.email, 'Pending')}>Pending</DropdownMenuItem>
                                   </DropdownMenuSubContent>
                                </DropdownMenuSub>
-                              <DropdownMenuItem>Change Role</DropdownMenuItem>
+                               <DropdownMenuSub>
+                                    <DropdownMenuSubTrigger>Change Role</DropdownMenuSubTrigger>
+                                    <DropdownMenuSubContent>
+                                        <DropdownMenuItem onSelect={() => handleUserRoleChange(user.email, 'Admin')}>Admin</DropdownMenuItem>
+                                        <DropdownMenuItem onSelect={() => handleUserRoleChange(user.email, 'Staff')}>Staff</DropdownMenuItem>
+                                    </DropdownMenuSubContent>
+                               </DropdownMenuSub>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem 
                                   className="text-destructive" 
