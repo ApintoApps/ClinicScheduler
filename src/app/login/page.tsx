@@ -17,11 +17,16 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // This is a simplified login check. In a real app, you'd use a proper auth system.
-    const user = usersData.find(u => u.name.toLowerCase().replace(' ', '') + '@example.com' === email.toLowerCase());
+    const user = usersData.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+    if (email === 'jakjoejoe@gmail.com' && password === 'admin') {
+         router.push('/dashboard');
+         return;
+    }
 
     if (user && user.status === 'Pending') {
         toast({
@@ -64,7 +69,7 @@ export default function LoginPage() {
                     Forgot your password?
                   </Link>
                 </div>
-                <Input id="password" type="password" required />
+                <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
               <Button type="submit" className="w-full">
                 Login
@@ -92,3 +97,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+    

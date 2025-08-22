@@ -1,24 +1,518 @@
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Construction } from "lucide-react";
+'use client';
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui/tabs';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { ListFilter, FileDown } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { initialClientsData, appointmentsData, usersData } from '@/lib/data';
+import type { Client, Appointment, User } from '@/lib/data';
+import { Badge } from '@/components/ui/badge';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { Calendar as CalendarIcon } from 'lucide-react';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
+
+type ClientReportFilters = {
+  searchTerm: string;
+  status: string[];
+};
+
+type AppointmentReportFilters = {
+    searchTerm: string;
+    status: string[];
+    type: string[];
+    dateRange: { from?: Date; to?: Date };
+};
+
+type UserReportFilters = {
+    searchTerm: string;
+    role: string[];
+    status: string[];
+}
 
 export default function ReportingPage() {
-  return (
-    <div className="flex justify-center items-start pt-10">
-      <Card className="w-full max-w-2xl">
-        <CardHeader className="text-center">
-          <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit">
-            <Construction className="h-12 w-12 text-primary" />
-          </div>
-          <CardTitle className="mt-4">Feature Under Construction</CardTitle>
-          <CardDescription>
-            The reporting feature is currently being built. Please check back later!
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+  const [clientFilters, setClientFilters] = useState<ClientReportFilters>({
+    searchTerm: '',
+    status: ['Active', 'Due', 'Overdue'],
+  });
+  const [appointmentFilters, setAppointmentFilters] = useState<AppointmentReportFilters>({
+      searchTerm: '',
+      status: ['due', 'completed', 'pending'],
+      type: ['Review', 'Immunization', 'Scan', 'Check-up'],
+      dateRange: {},
+  });
+  const [userFilters, setUserFilters] = useState<UserReportFilters>({
+    searchTerm: '',
+    role: ['Admin', 'Staff'],
+    status: ['Approved', 'Pending'],
+  });
+
+  const filteredClients = useMemo(() => {
+    return initialClientsData.filter(client => {
+      const searchMatch =
+        client.name.toLowerCase().includes(clientFilters.searchTerm.toLowerCase()) ||
+        client.phone.includes(clientFilters.searchTerm);
+      const statusMatch =
+        clientFilters.status.length === 0 || clientFilters.status.includes(client.status);
+      return searchMatch && statusMatch;
+    });
+  }, [clientFilters]);
+
+  const filteredAppointments = useMemo(() => {
+      // In a real app, appointments would have dates. We'll simulate this for filtering.
+      const appointmentsWithDate = appointmentsData.map((appt, i) => ({
+          ...appt,
+          date: new Date(new Date().setDate(new Date().getDate() - (i % 14))) // spread appointments over last 2 weeks
+      }));
+
+      return appointmentsWithDate.filter(appt => {
+          const searchMatch = appt.client.toLowerCase().includes(appointmentFilters.searchTerm.toLowerCase());
+          const statusMatch = appointmentFilters.status.length === 0 || appointmentFilters.status.includes(appt.status);
+          const typeMatch = appointmentFilters.type.length === 0 || appointmentFilters.type.includes(appt.type);
           
-        </CardContent>
-      </Card>
-    </div>
+          let dateMatch = true;
+          if (appointmentFilters.dateRange.from) {
+              dateMatch = appt.date >= appointmentFilters.dateRange.from;
+          }
+          if (appointmentFilters.dateRange.to) {
+              dateMatch = dateMatch && appt.date <= appointmentFilters.dateRange.to;
+          }
+
+          return searchMatch && statusMatch && typeMatch && dateMatch;
+      });
+  }, [appointmentFilters]);
+  
+  const filteredUsers = useMemo(() => {
+      return usersData.filter(user => {
+          const searchMatch = user.name.toLowerCase().includes(userFilters.searchTerm.toLowerCase()) || user.email.toLowerCase().includes(userFilters.searchTerm.toLowerCase());
+          const roleMatch = userFilters.role.length === 0 || userFilters.role.includes(user.role);
+          const statusMatch = userFilters.status.length === 0 || userFilters.status.includes(user.status);
+          return searchMatch && roleMatch && statusMatch;
+      })
+  }, [userFilters]);
+
+
+  const handleClientStatusToggle = (status: string) => {
+    setClientFilters(prev => {
+      const newStatus = prev.status.includes(status)
+        ? prev.status.filter(s => s !== status)
+        : [...prev.status, status];
+      return { ...prev, status: newStatus };
+    });
+  };
+
+  const handleAppointmentStatusToggle = (status: string) => {
+    setAppointmentFilters(prev => {
+      const newStatus = prev.status.includes(status)
+        ? prev.status.filter(s => s !== status)
+        : [...prev.status, status];
+      return { ...prev, status: newStatus };
+    });
+  };
+  
+    const handleAppointmentTypeToggle = (type: string) => {
+        setAppointmentFilters(prev => {
+            const newType = prev.type.includes(type)
+                ? prev.type.filter(t => t !== type)
+                : [...prev.type, type];
+            return { ...prev, type: newType };
+        });
+    };
+
+    const handleUserRoleToggle = (role: 'Admin' | 'Staff') => {
+        setUserFilters(prev => {
+            const newRole = prev.role.includes(role)
+                ? prev.role.filter(r => r !== role)
+                : [...prev.role, role];
+            return { ...prev, role: newRole as ('Admin'|'Staff')[] };
+        });
+    };
+    
+    const handleUserStatusToggle = (status: 'Approved' | 'Pending') => {
+        setUserFilters(prev => {
+            const newStatus = prev.status.includes(status)
+                ? prev.status.filter(s => s !== status)
+                : [...prev.status, status];
+            return { ...prev, status: newStatus as ('Approved'|'Pending')[] };
+        });
+    };
+
+  const clientStatusOptions = ['Active', 'Due', 'Overdue'];
+  const appointmentStatusOptions = ['due', 'completed', 'pending'];
+  const appointmentTypeOptions = ['Review', 'Immunization', 'Scan', 'Check-up'];
+  const userRoleOptions = ['Admin', 'Staff'];
+  const userStatusOptions = ['Approved', 'Pending'];
+
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Reporting Dashboard</CardTitle>
+        <CardDescription>
+          Generate, filter, and download reports for clients, appointments, and system users.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Tabs defaultValue="clients">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="clients">Client Reports</TabsTrigger>
+            <TabsTrigger value="appointments">Appointment Reports</TabsTrigger>
+            <TabsTrigger value="users">User Reports</TabsTrigger>
+          </TabsList>
+          
+          {/* Client Reports Tab */}
+          <TabsContent value="clients" className="mt-4">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <CardTitle>Client List</CardTitle>
+                    <CardDescription>A detailed list of every client in the system.</CardDescription>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      placeholder="Search by name or phone..."
+                      value={clientFilters.searchTerm}
+                      onChange={e =>
+                        setClientFilters(prev => ({ ...prev, searchTerm: e.target.value }))
+                      }
+                      className="max-w-sm"
+                    />
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" className="h-10 gap-1">
+                          <ListFilter className="h-3.5 w-3.5" />
+                          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                            Filter
+                          </span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Filter by status</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        {clientStatusOptions.map(status => (
+                          <DropdownMenuCheckboxItem
+                            key={status}
+                            checked={clientFilters.status.includes(status)}
+                            onSelect={e => e.preventDefault()}
+                            onCheckedChange={() => handleClientStatusToggle(status)}
+                          >
+                            {status}
+                          </DropdownMenuCheckboxItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                     <Button size="sm" variant="outline" className="h-10 gap-1">
+                        <FileDown className="h-3.5 w-3.5" />
+                        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
+                     </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Phone</TableHead>
+                      <TableHead>Address</TableHead>
+                      <TableHead>Gest. Age</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredClients.map(client => (
+                      <TableRow key={client.phone}>
+                        <TableCell className="font-medium">{client.name}</TableCell>
+                        <TableCell>{client.phone}</TableCell>
+                        <TableCell>{client.address}</TableCell>
+                        <TableCell>{client.gestationalAge}</TableCell>
+                        <TableCell>
+                          <Badge variant={
+                                client.status === "Active" ? "secondary" :
+                                client.status === "Due" ? "default" :
+                                "destructive"
+                              } className={
+                                client.status === "Active" ? 'bg-green-100 text-green-800' :
+                                client.status === "Due" ? 'bg-yellow-100 text-yellow-800' :
+                                'bg-red-100 text-red-800'
+                              }>{client.status}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          {/* Appointment Reports Tab */}
+          <TabsContent value="appointments" className="mt-4">
+             <Card>
+                <CardHeader>
+                    <div className="flex items-center justify-between gap-4">
+                        <div>
+                            <CardTitle>Appointment Schedule</CardTitle>
+                            <CardDescription>A filterable log of all appointments.</CardDescription>
+                        </div>
+                         <div className="flex items-center gap-2">
+                            <Input
+                                placeholder="Search by client name..."
+                                value={appointmentFilters.searchTerm}
+                                onChange={e => setAppointmentFilters(prev => ({ ...prev, searchTerm: e.target.value }))}
+                                className="w-48"
+                            />
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        variant={"outline"}
+                                        className={cn(
+                                        "w-[280px] justify-start text-left font-normal h-10",
+                                        !appointmentFilters.dateRange.from && "text-muted-foreground"
+                                        )}
+                                    >
+                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                        {appointmentFilters.dateRange.from ? (
+                                        appointmentFilters.dateRange.to ? (
+                                            <>
+                                            {format(appointmentFilters.dateRange.from, "LLL dd, y")} -{" "}
+                                            {format(appointmentFilters.dateRange.to, "LLL dd, y")}
+                                            </>
+                                        ) : (
+                                            format(appointmentFilters.dateRange.from, "LLL dd, y")
+                                        )
+                                        ) : (
+                                        <span>Pick a date range</span>
+                                        )}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar
+                                    initialFocus
+                                    mode="range"
+                                    defaultMonth={appointmentFilters.dateRange.from}
+                                    selected={appointmentFilters.dateRange}
+                                    onSelect={(range) => setAppointmentFilters(prev => ({ ...prev, dateRange: range || {} }))}
+                                    numberOfMonths={2}
+                                />
+                                </PopoverContent>
+                            </Popover>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline" size="sm" className="h-10 gap-1">
+                                    <ListFilter className="h-3.5 w-3.5" />
+                                    <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                                        Filter
+                                    </span>
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuLabel>Filter by status</DropdownMenuLabel>
+                                    <DropdownMenuSeparator />
+                                    {appointmentStatusOptions.map(status => (
+                                    <DropdownMenuCheckboxItem
+                                        key={status}
+                                        checked={appointmentFilters.status.includes(status)}
+                                        onSelect={e => e.preventDefault()}
+                                        onCheckedChange={() => handleAppointmentStatusToggle(status)}
+                                    >
+                                        {status.charAt(0).toUpperCase() + status.slice(1)}
+                                    </DropdownMenuCheckboxItem>
+                                    ))}
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuLabel>Filter by type</DropdownMenuLabel>
+                                    <DropdownMenuSeparator />
+                                    {appointmentTypeOptions.map(type => (
+                                        <DropdownMenuCheckboxItem
+                                            key={type}
+                                            checked={appointmentFilters.type.includes(type)}
+                                            onSelect={e => e.preventDefault()}
+                                            onCheckedChange={() => handleAppointmentTypeToggle(type)}
+                                        >
+                                            {type}
+                                        </DropdownMenuCheckboxItem>
+                                    ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                             <Button size="sm" variant="outline" className="h-10 gap-1">
+                                <FileDown className="h-3.5 w-3.5" />
+                                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
+                             </Button>
+                        </div>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                   <Table>
+                        <TableHeader>
+                            <TableRow>
+                            <TableHead>Client</TableHead>
+                            <TableHead>Date</TableHead>
+                            <TableHead>Time</TableHead>
+                            <TableHead>Type</TableHead>
+                            <TableHead>Status</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {filteredAppointments.map((appt, i) => (
+                                <TableRow key={`${appt.phone}-${i}`}>
+                                    <TableCell className="font-medium">{appt.client}</TableCell>
+                                    <TableCell>{format(appt.date, 'PPP')}</TableCell>
+                                    <TableCell>{appt.time}</TableCell>
+                                    <TableCell>{appt.type}</TableCell>
+                                    <TableCell>
+                                        <Badge
+                                            className={cn(
+                                                appt.status === 'due' && 'bg-green-500 text-primary-foreground',
+                                                appt.status === 'completed' && 'bg-blue-500 text-primary-foreground',
+                                                appt.status === 'pending' && 'bg-gray-200 text-gray-800'
+                                            )}
+                                            variant={appt.status === 'pending' ? 'secondary' : 'default'}
+                                        >
+                                            {appt.status}
+                                        </Badge>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                   </Table>
+                </CardContent>
+             </Card>
+          </TabsContent>
+
+           {/* User Reports Tab */}
+          <TabsContent value="users" className="mt-4">
+             <Card>
+                <CardHeader>
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <CardTitle>User List</CardTitle>
+                      <CardDescription>A list of all users with access to the system.</CardDescription>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Input
+                            placeholder="Search by name or email..."
+                            value={userFilters.searchTerm}
+                            onChange={e => setUserFilters(prev => ({ ...prev, searchTerm: e.target.value }))}
+                            className="max-w-sm"
+                        />
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline" size="sm" className="h-10 gap-1">
+                                <ListFilter className="h-3.5 w-3.5" />
+                                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                                    Filter
+                                </span>
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>Filter by role</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                {userRoleOptions.map(role => (
+                                <DropdownMenuCheckboxItem
+                                    key={role}
+                                    checked={userFilters.role.includes(role)}
+                                    onSelect={e => e.preventDefault()}
+                                    onCheckedChange={() => handleUserRoleToggle(role as 'Admin'|'Staff')}
+                                >
+                                    {role}
+                                </DropdownMenuCheckboxItem>
+                                ))}
+                                <DropdownMenuSeparator />
+                                <DropdownMenuLabel>Filter by status</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                {userStatusOptions.map(status => (
+                                <DropdownMenuCheckboxItem
+                                    key={status}
+                                    checked={userFilters.status.includes(status)}
+                                    onSelect={e => e.preventDefault()}
+                                    onCheckedChange={() => handleUserStatusToggle(status as 'Approved'|'Pending')}
+                                >
+                                    {status}
+                                </DropdownMenuCheckboxItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        <Button size="sm" variant="outline" className="h-10 gap-1">
+                            <FileDown className="h-3.5 w-3.5" />
+                            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
+                        </Button>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Name</TableHead>
+                                <TableHead>Email</TableHead>
+                                <TableHead>Role</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead>Joined Date</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {filteredUsers.map(user => (
+                                <TableRow key={user.email}>
+                                <TableCell className="font-medium">{user.name}</TableCell>
+                                <TableCell>{user.email}</TableCell>
+                                <TableCell>
+                                    <Badge variant={user.role === 'Admin' ? 'default' : 'secondary'}>{user.role}</Badge>
+                                </TableCell>
+                                <TableCell>
+                                    <Badge variant={user.status === 'Approved' ? 'outline' : 'destructive'}>{user.status}</Badge>
+                                </TableCell>
+                                <TableCell>{user.joined}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+             </Card>
+          </TabsContent>
+
+        </Tabs>
+      </CardContent>
+    </Card>
   );
 }
+
+    

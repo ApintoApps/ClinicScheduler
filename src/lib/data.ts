@@ -101,14 +101,17 @@ export const initialClientsData: Client[] = [
 
 export type User = {
     name: string;
+    email: string;
     role: 'Admin' | 'Staff';
     status: 'Approved' | 'Pending';
     joined: string;
 };
 
 export const usersData: User[] = [
-    { name: 'Admin User', role: 'Admin', status: 'Approved', joined: '2023-01-15' },
-    { name: 'Staff User 1', role: 'Staff', status: 'Approved', joined: '2023-02-20' },
-    { name: 'Staff User 2', role: 'Staff', status: 'Pending', joined: '2024-07-20' },
-    { name: 'Staff User 3', role: 'Staff', status: 'Approved', joined: '2023-05-10' },
+    { name: 'Admin User', email: 'jakjoejoe@gmail.com', role: 'Admin', status: 'Approved', joined: '2023-01-15' },
+    { name: 'Staff User 1', email: 'staff1@example.com', role: 'Staff', status: 'Approved', joined: '2023-02-20' },
+    { name: 'Staff User 2', email: 'staff2@example.com', role: 'Staff', status: 'Pending', joined: '2024-07-20' },
+    { name: 'Staff User 3', email: 'staff3@example.com', role: 'Staff', status: 'Approved', joined: '2023-05-10' },
 ];
+
+    

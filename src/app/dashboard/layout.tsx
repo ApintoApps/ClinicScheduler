@@ -20,6 +20,9 @@ import {
   LifeBuoy,
   Wand2,
   Loader2,
+  Mail,
+  MessageSquare,
+  Phone,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -299,7 +302,7 @@ export default function DashboardLayout({
                   </DialogTrigger>
               </CardContent>
             </Card>
-              <DialogContent className="sm:max-w-[480px]">
+              <DialogContent className="sm:max-w-[520px]">
                 <DialogHeader>
                   <DialogTitle>Contact Support</DialogTitle>
                   <DialogDescription>
@@ -333,20 +336,23 @@ export default function DashboardLayout({
                   )}
                   <div className="grid gap-2">
                     <Label>Preferred Contact Method</Label>
-                    <RadioGroup defaultValue="email" value={contactMethod} onValueChange={setContactMethod}>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="email" id="r-email" />
-                        <Label htmlFor="r-email">Email (jakjoejoe@gmail.com)</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="sms" id="r-sms" />
-                        <Label htmlFor="r-sms">SMS (233242737120)</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="whatsapp" id="r-whatsapp" />
-                        <Label htmlFor="r-whatsapp">WhatsApp (233242737120)</Label>
-                      </div>
-                    </RadioGroup>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <Button variant={contactMethod === 'email' ? 'default' : 'outline'} className="flex flex-col h-20 gap-1" onClick={() => setContactMethod('email')}>
+                            <Mail className="h-6 w-6" />
+                            <span className="text-xs">Email</span>
+                            <span className="text-xs font-normal text-muted-foreground">jakjoejoe@gmail.com</span>
+                        </Button>
+                        <Button variant={contactMethod === 'sms' ? 'default' : 'outline'} className="flex flex-col h-20 gap-1" onClick={() => setContactMethod('sms')}>
+                            <MessageSquare className="h-6 w-6" />
+                            <span className="text-xs">SMS</span>
+                            <span className="text-xs font-normal text-muted-foreground">233242737120</span>
+                        </Button>
+                        <Button variant={contactMethod === 'whatsapp' ? 'default' : 'outline'} className="flex flex-col h-20 gap-1" onClick={() => setContactMethod('whatsapp')}>
+                            <Phone className="h-6 w-6" />
+                            <span className="text-xs">WhatsApp</span>
+                            <span className="text-xs font-normal text-muted-foreground">233242737120</span>
+                        </Button>
+                    </div>
                   </div>
                 </div>
                 <DialogFooter>
@@ -580,3 +586,5 @@ export default function DashboardLayout({
     </>
   );
 }
+
+    

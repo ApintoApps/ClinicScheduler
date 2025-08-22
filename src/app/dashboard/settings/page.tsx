@@ -119,7 +119,7 @@ export default function SettingsPage() {
   const [deleteTypeConfirmOpen, setDeleteTypeConfirmOpen] = useState(false);
 
   // In a real application, you would get the current user from your auth context.
-  const currentUser = { name: "Admin User" };
+  const currentUser = { email: "jakjoejoe@gmail.com" };
 
   const handleSchedulingLimitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -133,10 +133,10 @@ export default function SettingsPage() {
     });
   }
 
-  const handleUserStatusChange = (userName: string, status: 'Approved' | 'Pending') => {
+  const handleUserStatusChange = (userEmail: string, status: 'Approved' | 'Pending') => {
     setUsers(currentUsers =>
       currentUsers.map(user =>
-        user.name === userName ? { ...user, status } : user
+        user.email === userEmail ? { ...user, status } : user
       )
     );
   };
@@ -160,7 +160,7 @@ export default function SettingsPage() {
 
   const handleDeleteUser = () => {
     if (userToDelete) {
-        setUsers(currentUsers => currentUsers.filter(user => user.name !== userToDelete.name));
+        setUsers(currentUsers => currentUsers.filter(user => user.email !== userToDelete.email));
         toast({
             title: "User Deleted",
             description: `${userToDelete.name}'s account has been deleted.`,
@@ -242,6 +242,7 @@ export default function SettingsPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
+                    <TableHead>Email</TableHead>
                     <TableHead>Role</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Joined Date</TableHead>
@@ -252,8 +253,9 @@ export default function SettingsPage() {
                 </TableHeader>
                 <TableBody>
                   {users.map(user => (
-                  <TableRow key={user.name}>
+                  <TableRow key={user.email}>
                     <TableCell className="font-medium">{user.name}</TableCell>
+                    <TableCell>{user.email}</TableCell>
                     <TableCell>
                       <Badge variant={user.role === 'Admin' ? 'default' : 'secondary'}>{user.role}</Badge>
                     </TableCell>
@@ -274,8 +276,8 @@ export default function SettingsPage() {
                              <DropdownMenuSub>
                                 <DropdownMenuSubTrigger>Change Status</DropdownMenuSubTrigger>
                                 <DropdownMenuSubContent>
-                                    <DropdownMenuItem onSelect={() => handleUserStatusChange(user.name, 'Approved')}>Approved</DropdownMenuItem>
-                                    <DropdownMenuItem onSelect={() => handleUserStatusChange(user.name, 'Pending')}>Pending</DropdownMenuItem>
+                                    <DropdownMenuItem onSelect={() => handleUserStatusChange(user.email, 'Approved')}>Approved</DropdownMenuItem>
+                                    <DropdownMenuItem onSelect={() => handleUserStatusChange(user.email, 'Pending')}>Pending</DropdownMenuItem>
                                 </DropdownMenuSubContent>
                              </DropdownMenuSub>
                             <DropdownMenuItem>Change Role</DropdownMenuItem>
@@ -283,7 +285,7 @@ export default function SettingsPage() {
                             <DropdownMenuItem 
                                 className="text-destructive" 
                                 onSelect={() => openDeleteDialog(user)}
-                                disabled={user.name === currentUser.name}
+                                disabled={user.email === currentUser.email}
                             >
                                 Delete User
                             </DropdownMenuItem>
@@ -548,3 +550,5 @@ export default function SettingsPage() {
     </>
   )
 }
+
+    
