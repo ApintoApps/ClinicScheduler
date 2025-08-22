@@ -25,6 +25,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -60,10 +63,10 @@ const clientStatuses = [
 export default function SettingsPage() {
   const [users, setUsers] = useState(usersData);
 
-  const handleApproveUser = (userName: string) => {
+  const handleUserStatusChange = (userName: string, status: 'Approved' | 'Pending') => {
     setUsers(currentUsers =>
       currentUsers.map(user =>
-        user.name === userName ? { ...user, status: 'Approved' } : user
+        user.name === userName ? { ...user, status } : user
       )
     );
   };
@@ -120,7 +123,13 @@ export default function SettingsPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            {user.status === 'Pending' && <DropdownMenuItem onSelect={() => handleApproveUser(user.name)}>Approve User</DropdownMenuItem>}
+                             <DropdownMenuSub>
+                                <DropdownMenuSubTrigger>Change Status</DropdownMenuSubTrigger>
+                                <DropdownMenuSubContent>
+                                    <DropdownMenuItem onSelect={() => handleUserStatusChange(user.name, 'Approved')}>Approved</DropdownMenuItem>
+                                    <DropdownMenuItem onSelect={() => handleUserStatusChange(user.name, 'Pending')}>Pending</DropdownMenuItem>
+                                </DropdownMenuSubContent>
+                             </DropdownMenuSub>
                             <DropdownMenuItem>Change Role</DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem className="text-destructive">Delete User</DropdownMenuItem>
@@ -136,8 +145,7 @@ export default function SettingsPage() {
         </TabsContent>
         <TabsContent value="scheduling">
           <Card>
-            <CardContent className="pt-6">
-              <div className="space-y-6">
+             <CardContent className="pt-6 grid md:grid-cols-2 gap-6">
                 <Card>
                     <CardHeader>
                         <CardTitle>Scheduling Limits</CardTitle>
@@ -146,7 +154,7 @@ export default function SettingsPage() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <form className="grid md:grid-cols-2 gap-4">
+                        <form className="grid gap-4">
                             <div className="grid gap-2">
                                 <Label htmlFor="daily-limit">Daily Limit</Label>
                                 <Input id="daily-limit" type="number" defaultValue="20" />
@@ -197,8 +205,7 @@ export default function SettingsPage() {
                         </Button>
                     </CardContent>
                 </Card>
-              </div>
-            </CardContent>
+              </CardContent>
           </Card>
         </TabsContent>
         <TabsContent value="client-status">
