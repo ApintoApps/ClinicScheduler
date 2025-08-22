@@ -219,7 +219,7 @@ export default function Dashboard() {
       <div className="grid gap-4 md:gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle>Weekly Appointments Overview</CardTitle>
+            <CardTitle>Weekly Overview</CardTitle>
             <CardDescription>
               A summary of appointments scheduled for the current week.
             </CardDescription>
@@ -249,7 +249,7 @@ export default function Dashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center">
             <div className="grid gap-2">
-              <CardTitle>Upcoming Appointments</CardTitle>
+              <CardTitle>Upcoming</CardTitle>
               <CardDescription>
                 Your next scheduled appointments.
               </CardDescription>
@@ -373,3 +373,5 @@ export default function Dashboard() {
     </div>
   )
 }
+
+    
