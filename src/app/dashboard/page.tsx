@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -39,7 +40,8 @@ import {
 } from "@/components/ui/table"
 import Link from "next/link"
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts"
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
+import { appointmentsData } from "@/lib/data";
 
 const initialChartData = [
   { name: "Mon", total: 0 },
@@ -66,6 +68,12 @@ export default function Dashboard() {
     ]);
   }, []);
 
+  const { completedAppointments, totalAppointments } = useMemo(() => {
+    const completed = appointmentsData.filter(a => a.status === 'completed').length;
+    const total = appointmentsData.length;
+    return { completedAppointments: completed, totalAppointments: total };
+  }, []);
+
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
@@ -77,9 +85,11 @@ export default function Dashboard() {
             <CalendarCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">12</div>
+            <div className="text-2xl font-bold">
+              {completedAppointments} of {totalAppointments}
+            </div>
             <p className="text-xs text-muted-foreground">
-              +5 from yesterday
+              {totalAppointments - completedAppointments} remaining
             </p>
           </CardContent>
         </Card>
