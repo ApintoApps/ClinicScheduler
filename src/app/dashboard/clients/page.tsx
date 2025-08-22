@@ -106,11 +106,9 @@ export default function ClientsPage() {
         return { ...client, avatar: `https://placehold.co/40x40.png?text=${avatarText}` };
     });
     setClients(prev => [...prev, ...newClientsWithAvatars]);
-    setBulkAddDialogOpen(false);
-    toast({
-        title: "Clients Imported",
-        description: `${newClients.length} new clients have been added to the list.`
-    })
+    
+    // The toast is now handled in the dialog itself based on the outcome
+    // to provide more specific feedback.
   }
 
   const handleUpdateClient = (updatedClient: Client) => {
