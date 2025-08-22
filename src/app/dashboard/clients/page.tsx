@@ -129,9 +129,12 @@ export default function ClientsPage() {
 
   const filteredClients = useMemo(() => {
     return clients.filter(client => {
-      const nameMatch = client.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const lowercasedSearchTerm = searchTerm.toLowerCase();
+      const nameMatch = client.name.toLowerCase().includes(lowercasedSearchTerm);
+      const phoneMatch = client.phone.toLowerCase().includes(lowercasedSearchTerm);
+      const addressMatch = client.address.toLowerCase().includes(lowercasedSearchTerm);
       const statusMatch = statusFilter === 'All' || client.status === statusFilter;
-      return nameMatch && statusMatch;
+      return (nameMatch || phoneMatch || addressMatch) && statusMatch;
     });
   }, [clients, searchTerm, statusFilter]);
 
