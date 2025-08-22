@@ -42,6 +42,7 @@ import Link from "next/link"
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts"
 import { useEffect, useState, useMemo } from "react";
 import { appointmentsData } from "@/lib/data";
+import { cn } from "@/lib/utils"
 
 const initialChartData = [
   { name: "Mon", total: 0 },
@@ -57,6 +58,7 @@ export default function Dashboard() {
   const [chartData, setChartData] = useState(initialChartData);
 
   useEffect(() => {
+    // Avoid hydration mismatch by generating random data on the client
     setChartData([
       { name: "Mon", total: Math.floor(Math.random() * 20) + 5 },
       { name: "Tue", total: Math.floor(Math.random() * 20) + 5 },
@@ -73,6 +75,36 @@ export default function Dashboard() {
     const total = appointmentsData.length;
     return { completedAppointments: completed, totalAppointments: total };
   }, []);
+
+  const recentAppointments = useMemo(() => {
+    return appointmentsData.slice(0, 5);
+  }, []);
+
+  const getStatusBadgeVariant = (status: string) => {
+    switch (status) {
+      case 'due':
+        return 'default';
+      case 'completed':
+        return 'default';
+      case 'pending':
+        return 'secondary';
+      default:
+        return 'outline';
+    }
+  };
+
+  const getStatusBadgeClass = (status: string) => {
+    switch (status) {
+      case 'due':
+        return 'bg-green-500 hover:bg-green-600 text-primary-foreground';
+      case 'completed':
+        return 'bg-blue-500 hover:bg-blue-600 text-primary-foreground';
+      case 'pending':
+        return 'bg-gray-200 text-gray-800';
+      default:
+        return '';
+    }
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -177,62 +209,24 @@ export default function Dashboard() {
               </Link>
             </Button>
           </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Client</TableHead>
-                  <TableHead className="text-right">Date</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell>
-                    <div className="font-medium">Jane Doe</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      jane.doe@email.com
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">2024-07-25</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>
-                    <div className="font-medium">John Smith</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      john.smith@email.com
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">2024-07-25</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>
-                    <div className="font-medium">Emily White</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      emily.white@email.com
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">2024-07-24</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>
-                     <div className="font-medium">Michael Brown</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      michael.brown@email.com
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">2024-07-23</TableCell>
-                </TableRow>
-                 <TableRow>
-                  <TableCell>
-                    <div className="font-medium">Sarah Green</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      sarah.green@email.com
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">2024-07-22</TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
+          <CardContent className="grid gap-3">
+            {recentAppointments.map((appointment) => (
+              <div key={appointment.phone} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <Avatar className="hidden h-9 w-9 sm:flex">
+                    <AvatarImage src={`https://placehold.co/40x40.png?text=${appointment.client.charAt(0)}`} alt="Avatar" />
+                    <AvatarFallback>{appointment.client.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <div className="grid gap-0.5">
+                    <p className="text-sm font-medium leading-none">{appointment.client}</p>
+                    <p className="text-xs text-muted-foreground">{appointment.type}</p>
+                  </div>
+                </div>
+                 <Badge variant={getStatusBadgeVariant(appointment.status)} className={cn('text-xs', getStatusBadgeClass(appointment.status))}>
+                    {appointment.status}
+                </Badge>
+              </div>
+            ))}
           </CardContent>
         </Card>
       </div>
