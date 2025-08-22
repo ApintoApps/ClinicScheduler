@@ -50,11 +50,12 @@ const initialSettings: Settings = {
 export function useSettingsManager() {
     const { data: settingsData, setData: setSettingsData } = useLocalStorageManager<Settings>('appSettings', [initialSettings]);
     
-    const settings = settingsData[0] || initialSettings;
+    // Ensure that if settingsData is empty or settingsData[0] is undefined, we fall back to initialSettings.
+    const settings = settingsData?.[0] || initialSettings;
 
     const setSettings = (newSettings: Settings | ((prev: Settings) => Settings)) => {
         if (typeof newSettings === 'function') {
-            setSettingsData(prev => [newSettings(prev[0] || initialSettings)]);
+            setSettingsData(prev => [newSettings(prev?.[0] || initialSettings)]);
         } else {
             setSettingsData([newSettings]);
         }
