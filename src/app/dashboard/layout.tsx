@@ -99,6 +99,7 @@ export default function DashboardLayout({
     { href: '/dashboard/appointments', icon: Calendar, label: 'Appointments' },
     { href: '/dashboard/clients', icon: Users, label: 'Clients' },
     { href: '/dashboard/reminders', icon: MessageSquareHeart, label: 'SMS Reminders' },
+    { href: '/dashboard/reporting', icon: LineChart, label: 'Reporting' },
     { href: '/dashboard/settings', icon: Settings, label: 'Settings' },
   ];
 
@@ -112,6 +113,8 @@ export default function DashboardLayout({
         return { title: 'Clients', description: 'Manage your clients and their information.' };
       case '/dashboard/reminders':
         return { title: 'SMS Reminders', description: 'Generate and send SMS reminders to clients.' };
+      case '/dashboard/reporting':
+        return { title: 'Reporting', description: 'View analytics and generate reports.' };
       case '/dashboard/settings':
         return { title: 'Settings', description: 'Manage system settings and user roles.' };
       default:
