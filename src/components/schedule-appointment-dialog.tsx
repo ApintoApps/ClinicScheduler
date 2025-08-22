@@ -260,5 +260,3 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
         </>
     );
 }
-
-    

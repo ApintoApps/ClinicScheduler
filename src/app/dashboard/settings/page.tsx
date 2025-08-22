@@ -155,20 +155,34 @@ export default function SettingsPage() {
   };
   
   const handleAddNewType = () => {
-    if (newAppointmentType.name && newAppointmentType.duration) {
-        const newType: AppointmentType = {
-            name: newAppointmentType.name,
-            duration: `${newAppointmentType.duration} mins`
-        };
-        setSettings(prev => ({ ...prev, appointmentTypes: [...(prev.appointmentTypes || []), newType] }));
-        setNewAppointmentType({ name: '', duration: '' });
-        setAddTypeDialogOpen(false);
-        toast({
-            title: "Appointment Type Added",
-            description: `"${newAppointmentType.name}" has been added.`,
-            variant: 'success',
-        });
+    if (!newAppointmentType.name || !newAppointmentType.duration) {
+      toast({
+        title: "Missing Information",
+        description: "Please provide a name and duration for the appointment type.",
+        variant: "destructive"
+      });
+      return;
     }
+    if (!/^\d+$/.test(newAppointmentType.duration)) {
+        toast({
+            title: "Invalid Duration",
+            description: "Duration must be a number.",
+            variant: "destructive"
+        });
+        return;
+    }
+    const newType: AppointmentType = {
+        name: newAppointmentType.name,
+        duration: `${newAppointmentType.duration} mins`
+    };
+    setSettings(prev => ({ ...prev, appointmentTypes: [...(prev.appointmentTypes || []), newType] }));
+    setNewAppointmentType({ name: '', duration: '' });
+    setAddTypeDialogOpen(false);
+    toast({
+        title: "Appointment Type Added",
+        description: `"${newAppointmentType.name}" has been added.`,
+        variant: 'success',
+    });
   }
 
   const openDeleteDialog = (user: User) => {
@@ -477,7 +491,7 @@ export default function SettingsPage() {
                                     </div>
                                     <div className="grid grid-cols-4 items-center gap-4">
                                         <Label htmlFor="type-duration" className="text-right">Duration (mins)</Label>
-                                        <Input id="type-duration" type="number" placeholder="e.g., 30" value={newAppointmentType.duration} onChange={(e) => setNewAppointmentType(prev => ({ ...prev, duration: e.target.value }))} className="col-span-3" />
+                                        <Input id="type-duration" type="text" placeholder="e.g., 30" value={newAppointmentType.duration} onChange={(e) => setNewAppointmentType(prev => ({ ...prev, duration: e.target.value }))} className="col-span-3" />
                                     </div>
                                 </div>
                                 <DialogFooter>
@@ -720,5 +734,3 @@ export default function SettingsPage() {
     </>
   )
 }
-
-    

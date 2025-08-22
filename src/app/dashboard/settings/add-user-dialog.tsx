@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { User } from "@/lib/data";
+import { useToast } from "@/hooks/use-toast";
 
 interface AddUserDialogProps {
   onUserAdded: (user: Omit<User, 'joined' | 'status'>) => void;
@@ -21,6 +22,7 @@ interface AddUserDialogProps {
 }
 
 export function AddUserDialog({ onUserAdded, onDialogClose }: AddUserDialogProps) {
+  const { toast } = useToast();
   const [newUser, setNewUser] = useState({
     name: '',
     email: '',
@@ -32,10 +34,29 @@ export function AddUserDialog({ onUserAdded, onDialogClose }: AddUserDialogProps
     setNewUser(prev => ({ ...prev, [id]: value }));
   };
 
+  const validateEmail = (email: string) => {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(String(email).toLowerCase());
+  };
+
   const handleAddUser = () => {
-    if (newUser.name && newUser.email && newUser.role) {
-      onUserAdded(newUser);
+    if (!newUser.name || !newUser.email || !newUser.role) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill out all fields.",
+        variant: "destructive",
+      });
+      return;
     }
+    if (!validateEmail(newUser.email)) {
+      toast({
+        title: "Invalid Email",
+        description: "Please enter a valid email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+    onUserAdded(newUser);
   };
 
   return (
@@ -75,5 +96,3 @@ export function AddUserDialog({ onUserAdded, onDialogClose }: AddUserDialogProps
     </DialogContent>
   );
 }
-
-    
