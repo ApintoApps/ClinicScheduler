@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { PlusCircle, Search, Users, Clock, Calendar as CalendarIcon, MoreHorizontal, Eye } from "lucide-react"
@@ -295,6 +296,7 @@ export default function AppointmentsPage() {
     </Card>
 
     <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+      <DialogPortal>
         <DialogContent className="max-w-4xl bg-white rounded-lg p-0">
             <DialogHeader className="p-6 pb-0">
                 <DialogTitle>Edit Appointment</DialogTitle>
@@ -351,7 +353,7 @@ export default function AppointmentsPage() {
                                   {date ? format(date, "PPP") : <span>Pick a date</span>}
                                 </Button>
                               </PopoverTrigger>
-                              <PopoverContent className="w-auto p-0 bg-white" align="start">
+                              <PopoverContent className="w-auto p-0 bg-white" align="start" style={{ zIndex: 99999 }}>
                                 <Calendar
                                   mode="single"
                                   selected={date}
@@ -414,6 +416,7 @@ export default function AppointmentsPage() {
                 </>
             )}
         </DialogContent>
+      </DialogPortal>
     </Dialog>
     </>
   )

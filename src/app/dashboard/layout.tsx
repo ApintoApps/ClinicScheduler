@@ -362,7 +362,7 @@ export default function DashboardLayout({
                                   {date ? format(date, "PPP") : <span>Pick a date</span>}
                                 </Button>
                               </PopoverTrigger>
-                              <PopoverContent className="w-auto p-0 bg-white" align="start">
+                              <PopoverContent className="w-auto p-0 bg-white" align="start" style={{ zIndex: 99999 }}>
                                 <Calendar
                                   mode="single"
                                   selected={date}
