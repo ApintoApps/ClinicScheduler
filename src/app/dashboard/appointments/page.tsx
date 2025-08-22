@@ -266,7 +266,7 @@ export default function AppointmentsPage() {
                     dateRange={dateRange}
                     setDateRange={setDateRange}
                  />
-                 <Button variant="outline" onClick={resetFilters}>Show All</Button>
+                 <Button variant="outline" onClick={resetFilters}>Clear Filter</Button>
             </div>
             <div className="flex items-center gap-2">
               <Button size="sm" variant="outline" className="gap-1" onClick={() => downloadAsCSV(filteredAppointments, 'appointments_export')}>
@@ -359,3 +359,5 @@ export default function AppointmentsPage() {
     </>
   )
 }
+
+    
