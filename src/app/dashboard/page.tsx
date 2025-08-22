@@ -45,7 +45,7 @@ import Link from "next/link"
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Pie, Tooltip, Legend, CartesianGrid, Area, Cell, Sector, PieChart, AreaChart } from "recharts"
 import { useEffect, useState, useMemo } from "react";
 import { appointmentsData, initialClientsData } from "@/lib/data";
-import { cn } from "@/lib/utils"
+import { cn, getStatusBadgeClass } from "@/lib/utils"
 
 const initialChartData = [
   { name: "Mon", total: 0 },
@@ -144,19 +144,6 @@ export default function Dashboard() {
         return 'secondary';
       default:
         return 'outline';
-    }
-  };
-
-  const getStatusBadgeClass = (status: string) => {
-    switch (status) {
-      case 'due':
-        return 'bg-green-500 hover:bg-green-600 text-primary-foreground';
-      case 'completed':
-        return 'bg-blue-500 hover:bg-blue-600 text-primary-foreground';
-      case 'pending':
-        return 'bg-gray-200 text-gray-800';
-      default:
-        return '';
     }
   };
 
@@ -383,3 +370,5 @@ export default function Dashboard() {
     </div>
   )
 }
+
+    
