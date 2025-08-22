@@ -213,9 +213,9 @@ export default function Dashboard() {
               A summary of appointments scheduled for the current week.
             </CardDescription>
           </CardHeader>
-          <CardContent className="pl-2">
+          <CardContent>
              <ResponsiveContainer width="100%" height={250}>
-                <BarChart data={chartData}>
+                <BarChart data={chartData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
                   <XAxis
                     dataKey="name"
                     stroke="#888888"
@@ -285,7 +285,7 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
                 <ResponsiveContainer width="100%" height={200}>
-                    <BarChart data={timeSlotData} layout="vertical" margin={{ top: 5, right: 20, left: 50, bottom: 5 }}>
+                    <BarChart data={timeSlotData} layout="vertical" margin={{ top: 5, right: 30, left: 50, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis type="number" />
                         <YAxis dataKey="time" type="category" width={100} fontSize={12} />
