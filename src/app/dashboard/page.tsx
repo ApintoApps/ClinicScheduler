@@ -90,7 +90,10 @@ export default function Dashboard() {
   }, []);
 
   const recentAppointments = useMemo(() => {
-    return appointmentsData.slice(0, 5);
+    return appointmentsData
+      .filter(appointment => appointment.status === 'completed')
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 5);
   }, []);
 
   const appointmentTypeData = useMemo(() => {
@@ -248,11 +251,11 @@ export default function Dashboard() {
             <div className="grid gap-2">
               <CardTitle>Recent Appointments</CardTitle>
               <CardDescription>
-                Most recently scheduled appointments.
+                Most recently completed appointments.
               </CardDescription>
             </div>
             <Button asChild size="sm" className="ml-auto gap-1">
-              <Link href="/dashboard/appointments">
+              <Link href="/dashboard/appointments?status=completed">
                 View All
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
@@ -260,7 +263,7 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent className="grid gap-3">
             {recentAppointments.map((appointment) => (
-              <div key={appointment.phone} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+              <div key={appointment.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                 <div className="flex items-center gap-3">
                   <Avatar className="hidden h-9 w-9 sm:flex">
                     <AvatarImage src={`https://placehold.co/40x40.png?text=${appointment.client.charAt(0)}`} alt="Avatar" />
@@ -370,5 +373,3 @@ export default function Dashboard() {
     </div>
   )
 }
-
-    
