@@ -20,7 +20,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Users, Clock, Search, Calendar as CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format, isSameDay } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { useClientManager } from '@/hooks/use-client-manager';
 import { useAppointmentManager } from '@/hooks/use-appointment-manager';
@@ -28,19 +28,23 @@ import type { Client } from '@/lib/data';
 import { CardContent } from '@/components/ui/card';
 import { AddClientDialog } from '@/app/dashboard/clients/add-client-dialog';
 
-
-const timeSlots = [
-  { time: "8:00 AM - 9:00 AM", available: 1, capacity: 3 },
-  { time: "9:00 AM - 10:00 AM", available: 3, capacity: 3 },
-  { time: "10:00 AM - 11:00 AM", available: 3, capacity: 3 },
-  { time: "11:00 AM - 12:00 PM", available: 2, capacity: 3 },
-  { time: "12:00 PM - 1:00 PM", available: 0, capacity: 3 },
+const allTimeSlots = [
+    "8:00 AM - 9:00 AM",
+    "9:00 AM - 10:00 AM",
+    "10:00 AM - 11:00 AM",
+    "11:00 AM - 12:00 PM",
+    "12:00 PM - 1:00 PM",
+    "1:00 PM - 2:00 PM",
+    "2:00 PM - 3:00 PM",
+    "3:00 PM - 4:00 PM",
+    "4:00 PM - 5:00 PM",
 ];
+const HOURLY_CAPACITY = 8; // Should come from settings in a real app
 
 export function ScheduleAppointmentDialog({ children }: { children: React.ReactNode }) {
     const { toast } = useToast();
     const { clients, addClient } = useClientManager();
-    const { addAppointment } = useAppointmentManager();
+    const { appointments, addAppointment } = useAppointmentManager();
     
     const [open, setOpen] = useState(false);
     const [addClientDialogOpen, setAddClientDialogOpen] = useState(false);
@@ -54,6 +58,24 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
     const filteredClients = useMemo(() => 
         clients.filter(client => client.name.toLowerCase().includes(searchTerm.toLowerCase())),
     [clients, searchTerm]);
+
+    const availableTimeSlots = useMemo(() => {
+        const appointmentsOnDate = appointments.filter(appt => isSameDay(new Date(appt.date), date));
+        const appointmentsByTime = appointmentsOnDate.reduce((acc, appt) => {
+            acc[appt.time] = (acc[appt.time] || 0) + 1;
+            return acc;
+        }, {} as Record<string, number>);
+
+        return allTimeSlots.map(slot => {
+            const booked = appointmentsByTime[slot] || 0;
+            return {
+                time: slot,
+                available: HOURLY_CAPACITY - booked,
+                capacity: HOURLY_CAPACITY
+            };
+        });
+
+    }, [date, appointments]);
 
     const handleClientAdded = (newClient: Client) => {
         addClient(newClient);
@@ -189,7 +211,7 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
                         <Label>Available Time Slots</Label>
                         <ScrollArea className="flex-grow">
                           <div className="flex flex-col gap-2 pr-4">
-                            {timeSlots.map((slot) => (
+                            {availableTimeSlots.map((slot) => (
                               <div
                                 key={slot.time}
                                 className={cn(

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
     Dialog,
     DialogContent,
@@ -19,9 +19,10 @@ import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Users, Clock, Search, Calendar as CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format, isSameDay } from 'date-fns';
 import type { Appointment, Client } from '@/lib/data';
 import { CardContent } from '@/components/ui/card';
+import { useAppointmentManager } from '@/hooks/use-appointment-manager';
 
 interface RescheduleDialogProps {
     appointment: Appointment | null;
@@ -31,15 +32,22 @@ interface RescheduleDialogProps {
     onUpdateAppointment: (appointment: Appointment) => void;
 }
 
-const timeSlots = [
-  { time: "8:00 AM - 9:00 AM", available: 1, capacity: 3 },
-  { time: "9:00 AM - 10:00 AM", available: 3, capacity: 3 },
-  { time: "10:00 AM - 11:00 AM", available: 3, capacity: 3 },
-  { time: "11:00 AM - 12:00 PM", available: 2, capacity: 3 },
-  { time: "12:00 PM - 1:00 PM", available: 0, capacity: 3 },
+const allTimeSlots = [
+  "8:00 AM - 9:00 AM",
+  "9:00 AM - 10:00 AM",
+  "10:00 AM - 11:00 AM",
+  "11:00 AM - 12:00 PM",
+  "12:00 PM - 1:00 PM",
+  "1:00 PM - 2:00 PM",
+  "2:00 PM - 3:00 PM",
+  "3:00 PM - 4:00 PM",
+  "4:00 PM - 5:00 PM",
 ];
 
+const HOURLY_CAPACITY = 8; // From settings
+
 export function RescheduleDialog({ appointment, clients, open, onOpenChange, onUpdateAppointment }: RescheduleDialogProps) {
+    const { appointments } = useAppointmentManager();
     const [selectedClientName, setSelectedClientName] = useState<string | null>(null);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
     const [date, setDate] = useState<Date | undefined>(undefined);
@@ -53,6 +61,29 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
             setDate(new Date(appointment.date));
         }
     }, [appointment]);
+
+    const availableTimeSlots = useMemo(() => {
+        if (!date) return [];
+        
+        const appointmentsOnDate = appointments.filter(appt => 
+            isSameDay(new Date(appt.date), date) && appt.id !== appointment?.id
+        );
+
+        const appointmentsByTime = appointmentsOnDate.reduce((acc, appt) => {
+            acc[appt.time] = (acc[appt.time] || 0) + 1;
+            return acc;
+        }, {} as Record<string, number>);
+
+        return allTimeSlots.map(slot => {
+            const booked = appointmentsByTime[slot] || 0;
+            return {
+                time: slot,
+                available: HOURLY_CAPACITY - booked,
+                capacity: HOURLY_CAPACITY
+            };
+        });
+
+    }, [date, appointments, appointment]);
     
     if (!appointment) return null;
 
@@ -124,7 +155,7 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
                                         </Button>
                                     </PopoverTrigger>
                                     <PopoverContent className="w-auto p-0 bg-white" align="start">
-                                        <Calendar mode="single" selected={date} onSelect={setDate} />
+                                        <Calendar mode="single" selected={date} onSelect={(d) => d && setDate(d)} />
                                     </PopoverContent>
                                 </Popover>
                             </div>
@@ -150,7 +181,7 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
                                 <Label>Available Time Slots</Label>
                                 <ScrollArea className="flex-grow">
                                     <div className="flex flex-col gap-2 pr-4">
-                                        {timeSlots.map((slot) => (
+                                        {availableTimeSlots.map((slot) => (
                                             <div
                                                 key={slot.time}
                                                 className={cn(
