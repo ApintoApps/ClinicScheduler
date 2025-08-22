@@ -32,26 +32,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { ListFilter, FileDown, Search } from 'lucide-react';
+import { ListFilter, FileDown, Search, Calendar as CalendarIcon } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import type { Client, Appointment, User } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { Calendar as CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useClientManager } from '@/hooks/use-client-manager';
 import { useAppointmentManager } from '@/hooks/use-appointment-manager';
 import { useUserManager } from '@/hooks/use-user-manager';
+import { useSettingsManager } from '@/hooks/use-settings-manager';
 
 
 type ClientReportFilters = {
@@ -77,6 +70,7 @@ export default function ReportingPage() {
   const { clients } = useClientManager();
   const { appointments } = useAppointmentManager();
   const { users } = useUserManager();
+  const { settings } = useSettingsManager();
 
   const [clientFilters, setClientFilters] = useState<ClientReportFilters>({
     searchTerm: '',
@@ -85,7 +79,7 @@ export default function ReportingPage() {
   const [appointmentFilters, setAppointmentFilters] = useState<AppointmentReportFilters>({
       searchTerm: '',
       status: ['due', 'completed', 'pending'],
-      type: ['Review', 'Immunization', 'Scan', 'Check-up'],
+      type: settings.appointmentTypes.map(t => t.name),
       dateRange: {},
   });
   const [userFilters, setUserFilters] = useState<UserReportFilters>({
@@ -181,7 +175,7 @@ export default function ReportingPage() {
 
   const clientStatusOptions = ['Active', 'Due', 'Overdue'];
   const appointmentStatusOptions = ['due', 'completed', 'pending', 'overdue'];
-  const appointmentTypeOptions = ['Review', 'Immunization', 'Scan', 'Check-up', 'Laboratory', 'Ultrasound'];
+  const appointmentTypeOptions = useMemo(() => settings.appointmentTypes.map(t => t.name), [settings.appointmentTypes]);
   const userRoleOptions = ['Admin', 'Staff'];
   const userStatusOptions = ['Approved', 'Pending'];
 
@@ -561,5 +555,3 @@ export default function ReportingPage() {
     </Tabs>
   );
 }
-
-    
