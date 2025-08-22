@@ -49,6 +49,7 @@ import { ClientDetailsDialog } from "@/components/client-details-dialog";
 import { useAppointmentManager } from "@/hooks/use-appointment-manager";
 import { useClientManager } from "@/hooks/use-client-manager";
 import type { DateRange } from "react-day-picker";
+import { ScheduleAppointmentDialog } from "@/components/schedule-appointment-dialog"
 
 export default function AppointmentsPage() {
   const searchParams = useSearchParams();
@@ -191,6 +192,13 @@ export default function AppointmentsPage() {
     link.click();
     document.body.removeChild(link);
   };
+  
+  const resetFilters = () => {
+    setSearchTerm('');
+    setTypeFilter('All');
+    setStatusFilter('All');
+    setDateRange(undefined);
+  };
 
   return (
     <>
@@ -210,13 +218,21 @@ export default function AppointmentsPage() {
                     dateRange={dateRange}
                     setDateRange={setDateRange}
                  />
+                 <Button variant="outline" onClick={resetFilters}>Show All</Button>
             </div>
             <div className="flex items-center gap-2">
               <Button size="sm" variant="outline" className="gap-1" onClick={() => downloadAsCSV(filteredAppointments, 'appointments_export')}>
                   <FileDown className="h-3.5 w-3.5" />
                   <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Export</span>
               </Button>
-              {/* The add appointment dialog is triggered from the main layout now */}
+              <ScheduleAppointmentDialog>
+                <Button size="sm" className="gap-1">
+                  <PlusCircle className="h-3.5 w-3.5" />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                    Add Appointment
+                  </span>
+                </Button>
+              </ScheduleAppointmentDialog>
             </div>
         </div>
       </CardHeader>
