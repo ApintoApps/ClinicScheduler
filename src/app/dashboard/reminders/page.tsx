@@ -109,7 +109,7 @@ export default function RemindersPage() {
                                             <div>
                                                 <p className="font-medium">{client.name}</p>
                                                 <p className="text-sm text-muted-foreground">{client.phone}</p>
-                                                <p className="text-sm text-muted-foreground">{client.address}</p>
+                                                <p className="text-sm text-muted-foreground hidden sm:block">{client.address}</p>
                                             </div>
                                         </div>
                                     </TableCell>

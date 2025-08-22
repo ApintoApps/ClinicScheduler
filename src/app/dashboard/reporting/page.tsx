@@ -229,7 +229,7 @@ export default function ReportingPage() {
     <Tabs defaultValue="clients">
         <Card>
         <CardHeader>
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-1 sm:w-auto sm:grid-cols-3 h-auto sm:h-10">
                 <TabsTrigger value="clients">Client Reports</TabsTrigger>
                 <TabsTrigger value="appointments">Appointment Reports</TabsTrigger>
                 <TabsTrigger value="users">User Reports</TabsTrigger>
@@ -240,23 +240,23 @@ export default function ReportingPage() {
             <TabsContent value="clients" className="mt-4">
                 <Card>
                 <CardHeader>
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div>
                         <CardTitle>Client List</CardTitle>
                         <CardDescription>A detailed list of every client in the system.</CardDescription>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         <Input
-                        placeholder="Search by name or phone..."
+                        placeholder="Search..."
                         value={clientFilters.searchTerm}
                         onChange={e =>
                             setClientFilters(prev => ({ ...prev, searchTerm: e.target.value }))
                         }
-                        className="max-w-sm"
+                        className="w-full sm:max-w-xs"
                         />
                         <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm" className="h-10 gap-1">
+                            <Button variant="outline" size="sm" className="h-10 gap-1 w-full sm:w-auto">
                             <ListFilter className="h-3.5 w-3.5" />
                             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                                 Filter
@@ -278,7 +278,7 @@ export default function ReportingPage() {
                             ))}
                         </DropdownMenuContent>
                         </DropdownMenu>
-                        <Button size="sm" variant="outline" className="h-10 gap-1" onClick={() => downloadAsCSV(filteredClients, 'client_report')}>
+                        <Button size="sm" variant="outline" className="h-10 gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredClients, 'client_report')}>
                             <FileDown className="h-3.5 w-3.5" />
                             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                         </Button>
@@ -286,13 +286,14 @@ export default function ReportingPage() {
                     </div>
                 </CardHeader>
                 <CardContent>
+                  <div className="overflow-x-auto">
                     <Table>
                     <TableHeader>
                         <TableRow>
                         <TableHead>Name</TableHead>
-                        <TableHead>Phone</TableHead>
-                        <TableHead>Address</TableHead>
-                        <TableHead>Gest. Age</TableHead>
+                        <TableHead className="hidden sm:table-cell">Phone</TableHead>
+                        <TableHead className="hidden md:table-cell">Address</TableHead>
+                        <TableHead className="hidden lg:table-cell">Gest. Age</TableHead>
                         <TableHead>Status</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -300,9 +301,9 @@ export default function ReportingPage() {
                         {filteredClients.map(client => (
                         <TableRow key={client.phone}>
                             <TableCell className="font-medium">{client.name}</TableCell>
-                            <TableCell>{client.phone}</TableCell>
-                            <TableCell>{client.address}</TableCell>
-                            <TableCell>{client.gestationalAge}</TableCell>
+                            <TableCell className="hidden sm:table-cell">{client.phone}</TableCell>
+                            <TableCell className="hidden md:table-cell">{client.address}</TableCell>
+                            <TableCell className="hidden lg:table-cell">{client.gestationalAge}</TableCell>
                             <TableCell>
                             <Badge variant={
                                     client.status === "Active" ? "secondary" :
@@ -319,6 +320,7 @@ export default function ReportingPage() {
                         ))}
                     </TableBody>
                     </Table>
+                    </div>
                 </CardContent>
                 </Card>
             </TabsContent>
@@ -327,24 +329,24 @@ export default function ReportingPage() {
             <TabsContent value="appointments" className="mt-4">
                 <Card>
                     <CardHeader>
-                        <div className="flex items-center justify-between gap-4">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div>
                                 <CardTitle>Appointment Schedule</CardTitle>
                                 <CardDescription>A filterable log of all appointments.</CardDescription>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                                 <Input
-                                    placeholder="Search by client name..."
+                                    placeholder="Search client..."
                                     value={appointmentFilters.searchTerm}
                                     onChange={e => setAppointmentFilters(prev => ({ ...prev, searchTerm: e.target.value }))}
-                                    className="w-48"
+                                    className="w-full sm:w-48"
                                 />
                                 <Popover>
                                     <PopoverTrigger asChild>
                                         <Button
                                             variant={"outline"}
                                             className={cn(
-                                            "w-[280px] justify-start text-left font-normal h-10",
+                                            "w-full sm:w-[280px] justify-start text-left font-normal h-10",
                                             !appointmentFilters.dateRange.from && "text-muted-foreground"
                                             )}
                                         >
@@ -376,7 +378,7 @@ export default function ReportingPage() {
                                 </Popover>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                        <Button variant="outline" size="sm" className="h-10 gap-1">
+                                        <Button variant="outline" size="sm" className="h-10 gap-1 w-full sm:w-auto">
                                         <ListFilter className="h-3.5 w-3.5" />
                                         <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                                             Filter
@@ -411,7 +413,7 @@ export default function ReportingPage() {
                                         ))}
                                     </DropdownMenuContent>
                                 </DropdownMenu>
-                                <Button size="sm" variant="outline" className="h-10 gap-1" onClick={() => downloadAsCSV(filteredAppointments, 'appointment_report')}>
+                                <Button size="sm" variant="outline" className="h-10 gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredAppointments, 'appointment_report')}>
                                     <FileDown className="h-3.5 w-3.5" />
                                     <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                                 </Button>
@@ -419,13 +421,14 @@ export default function ReportingPage() {
                         </div>
                     </CardHeader>
                     <CardContent>
-                    <Table>
+                      <div className="overflow-x-auto">
+                        <Table>
                             <TableHeader>
                                 <TableRow>
                                 <TableHead>Client</TableHead>
-                                <TableHead>Date</TableHead>
-                                <TableHead>Time</TableHead>
-                                <TableHead>Type</TableHead>
+                                <TableHead className="hidden sm:table-cell">Date</TableHead>
+                                <TableHead className="hidden md:table-cell">Time</TableHead>
+                                <TableHead className="hidden lg:table-cell">Type</TableHead>
                                 <TableHead>Status</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -433,9 +436,9 @@ export default function ReportingPage() {
                                 {filteredAppointments.map((appt, i) => (
                                     <TableRow key={`${appt.phone}-${i}`}>
                                         <TableCell className="font-medium">{appt.client}</TableCell>
-                                        <TableCell>{format(appt.date, 'PPP')}</TableCell>
-                                        <TableCell>{appt.time}</TableCell>
-                                        <TableCell>{appt.type}</TableCell>
+                                        <TableCell className="hidden sm:table-cell">{format(appt.date, 'PPP')}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{appt.time}</TableCell>
+                                        <TableCell className="hidden lg:table-cell">{appt.type}</TableCell>
                                         <TableCell>
                                             <Badge
                                                 className={cn(
@@ -451,7 +454,8 @@ export default function ReportingPage() {
                                     </TableRow>
                                 ))}
                             </TableBody>
-                    </Table>
+                        </Table>
+                      </div>
                     </CardContent>
                 </Card>
             </TabsContent>
@@ -460,21 +464,21 @@ export default function ReportingPage() {
             <TabsContent value="users" className="mt-4">
                 <Card>
                     <CardHeader>
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div>
                         <CardTitle>User List</CardTitle>
                         <CardDescription>A list of all users with access to the system.</CardDescription>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             <Input
-                                placeholder="Search by name or email..."
+                                placeholder="Search..."
                                 value={userFilters.searchTerm}
                                 onChange={e => setUserFilters(prev => ({ ...prev, searchTerm: e.target.value }))}
-                                className="max-w-sm"
+                                className="w-full sm:max-w-xs"
                             />
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" size="sm" className="h-10 gap-1">
+                                    <Button variant="outline" size="sm" className="h-10 gap-1 w-full sm:w-auto">
                                     <ListFilter className="h-3.5 w-3.5" />
                                     <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                                         Filter
@@ -509,7 +513,7 @@ export default function ReportingPage() {
                                     ))}
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <Button size="sm" variant="outline" className="h-10 gap-1" onClick={() => downloadAsCSV(filteredUsers, 'user_report')}>
+                            <Button size="sm" variant="outline" className="h-10 gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredUsers, 'user_report')}>
                                 <FileDown className="h-3.5 w-3.5" />
                                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                             </Button>
@@ -517,32 +521,34 @@ export default function ReportingPage() {
                     </div>
                     </CardHeader>
                     <CardContent>
+                      <div className="overflow-x-auto">
                         <Table>
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Name</TableHead>
-                                    <TableHead>Email</TableHead>
+                                    <TableHead className="hidden sm:table-cell">Email</TableHead>
                                     <TableHead>Role</TableHead>
                                     <TableHead>Status</TableHead>
-                                    <TableHead>Joined Date</TableHead>
+                                    <TableHead className="hidden md:table-cell">Joined Date</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {filteredUsers.map(user => (
                                     <TableRow key={user.email}>
                                     <TableCell className="font-medium">{user.name}</TableCell>
-                                    <TableCell>{user.email}</TableCell>
+                                    <TableCell className="hidden sm:table-cell">{user.email}</TableCell>
                                     <TableCell>
                                         <Badge variant={user.role === 'Admin' ? 'default' : 'secondary'}>{user.role}</Badge>
                                     </TableCell>
                                     <TableCell>
                                         <Badge variant={user.status === 'Approved' ? 'outline' : 'destructive'}>{user.status}</Badge>
                                     </TableCell>
-                                    <TableCell>{user.joined}</TableCell>
+                                    <TableCell className="hidden md:table-cell">{user.joined}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>
                         </Table>
+                      </div>
                     </CardContent>
                 </Card>
             </TabsContent>

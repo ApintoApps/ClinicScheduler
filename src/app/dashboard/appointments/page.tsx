@@ -276,11 +276,11 @@ export default function AppointmentsPage() {
     <>
     <Card>
       <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search appointments..." className="pl-8 w-64" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                    <Input placeholder="Search appointments..." className="pl-8 w-full sm:w-64" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 </div>
                  <AppointmentFilters 
                     typeFilter={typeFilter}
@@ -292,7 +292,7 @@ export default function AppointmentsPage() {
                  />
                  <Button variant="outline" onClick={resetFilters}>Clear Filter</Button>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 self-end sm:self-center">
               <Button size="sm" variant="outline" className="gap-1" onClick={() => downloadAsCSV(filteredAppointments, 'appointments_export')}>
                   <FileDown className="h-3.5 w-3.5" />
                   <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Export</span>
@@ -310,7 +310,7 @@ export default function AppointmentsPage() {
       </CardHeader>
       <CardContent className="pt-6">
         {selectedAppointments.length > 0 && (
-            <div className="flex items-center justify-between p-3 mb-4 bg-muted rounded-lg border">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between p-3 mb-4 bg-muted rounded-lg border gap-4">
                 <div className="flex items-center gap-2">
                     <Checkbox
                         id="select-all"
@@ -319,7 +319,7 @@ export default function AppointmentsPage() {
                     />
                     <span className="font-semibold text-sm">{selectedAppointments.length} selected</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <Button variant="outline" size="sm" onClick={handleBulkReschedule} disabled={selectedAppointments.length !== 1}>
                         <Calendar className="h-4 w-4 mr-2" />
                         Reschedule
@@ -334,7 +334,7 @@ export default function AppointmentsPage() {
                     </Button>
                      <Button variant="destructive" size="sm" onClick={handleBulkCancel}>
                         <Trash2 className="h-4 w-4 mr-2" />
-                        Cancel Appointments
+                        Cancel
                     </Button>
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedAppointments([])}>
                         <X className="h-4 w-4" />

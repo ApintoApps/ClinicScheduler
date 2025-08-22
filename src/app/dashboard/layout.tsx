@@ -147,7 +147,7 @@ export default function DashboardLayout({
         </div>
       </div>
       <div className="flex flex-col">
-        <header className="flex h-20 items-center gap-4 border-b bg-card px-4 lg:h-24 lg:px-6">
+        <header className="flex h-auto min-h-20 items-center gap-4 border-b bg-card px-4 py-2 lg:h-24 lg:px-6">
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="shrink-0 md:hidden">
@@ -200,52 +200,55 @@ export default function DashboardLayout({
                 <p className="text-muted-foreground">{pageInfo.description}</p>
              </div>
           </div>
-
-          <ScheduleAppointmentDialog>
-            <Button size="icon">
-              <PlusCircle className="h-4 w-4" />
-              <span className="sr-only">Schedule Appointment</span>
-            </Button>
-          </ScheduleAppointmentDialog>
-          
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="flex items-center gap-2 rounded-full p-1 pr-3">
-                <Avatar>
-                    <AvatarFallback>{userAvatarText || 'U'}</AvatarFallback>
-                </Avatar>
-                <span className="sr-only sm:not-sr-only">Welcome, {userFirstName}</span>
+          <div className="flex items-center gap-2">
+            <ScheduleAppointmentDialog>
+              <Button size="sm" className="gap-1">
+                <PlusCircle className="h-3.5 w-3.5" />
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                  Schedule
+                </span>
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
-              {currentUser && (
-                <>
+            </ScheduleAppointmentDialog>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="flex items-center gap-2 rounded-full p-1 pr-3">
+                  <Avatar>
+                      <AvatarFallback>{userAvatarText || 'U'}</AvatarFallback>
+                  </Avatar>
+                  <span className="sr-only sm:not-sr-only">Welcome, {userFirstName}</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                {currentUser && (
+                  <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="flex flex-col items-start gap-2 focus:bg-transparent">
+                    <div className="flex items-center gap-2">
+                       <Avatar>
+                          <AvatarFallback>{userAvatarText}</AvatarFallback>
+                       </Avatar>
+                       <div className="flex flex-col">
+                        <span className="font-semibold">{currentUser.name}</span>
+                        <span className="text-xs text-muted-foreground">{currentUser.email}</span>
+                       </div>
+                    </div>
+                  </DropdownMenuItem>
+                  </>
+                )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="flex flex-col items-start gap-2 focus:bg-transparent">
-                  <div className="flex items-center gap-2">
-                     <Avatar>
-                        <AvatarFallback>{userAvatarText}</AvatarFallback>
-                     </Avatar>
-                     <div className="flex flex-col">
-                      <span className="font-semibold">{currentUser.name}</span>
-                      <span className="text-xs text-muted-foreground">{currentUser.email}</span>
-                     </div>
-                  </div>
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/settings">Settings</Link>
                 </DropdownMenuItem>
-                </>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/dashboard/settings">Settings</Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setSupportDialogOpen(true)}>Support</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/login">Logout</Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <DropdownMenuItem onSelect={() => setSupportDialogOpen(true)}>Support</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/login">Logout</Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </header>
         <main className="flex flex-1 flex-col gap-2 p-4 lg:gap-4 lg:p-6 bg-background">
           {children}

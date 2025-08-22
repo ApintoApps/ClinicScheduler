@@ -204,14 +204,14 @@ export default function ClientsPage() {
     <>
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input type="search" placeholder="Search clients..." className="pl-8 w-48" onChange={(e) => setSearchTerm(e.target.value)} />
+                <Input type="search" placeholder="Search clients..." className="pl-8 w-full sm:w-48" onChange={(e) => setSearchTerm(e.target.value)} />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[180px]">
+                <SelectTrigger className="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -223,12 +223,12 @@ export default function ClientsPage() {
               </Select>
                <Popover>
                     <PopoverTrigger asChild>
-                      <Button variant="outline" className="gap-2">
+                      <Button variant="outline" className="gap-2 w-full sm:w-auto">
                         <Filter className="h-4 w-4" />
                         Gest. Age
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-96">
+                    <PopoverContent className="w-auto sm:w-96">
                         <div className="grid gap-4">
                             <div className="space-y-2">
                                 <h4 className="font-medium leading-none">Filter by Gestational Age</h4>
@@ -286,13 +286,13 @@ export default function ClientsPage() {
                     </PopoverContent>
                 </Popover>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 self-end">
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button size="sm" variant="outline" className="gap-1">
                           <UploadCloud className="h-3.5 w-3.5" />
                           <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                            Import Clients
+                            Import
                           </span>
                           <ChevronDown className="h-3.5 w-3.5" />
                         </Button>
@@ -374,7 +374,10 @@ export default function ClientsPage() {
                 <TableCell className="font-medium">
                   <div className="flex items-center gap-3">
                     <Image src={client.avatar} alt={client.name} width={40} height={40} className="rounded-full" data-ai-hint="woman portrait" />
-                    {client.name}
+                    <div className="flex flex-col">
+                        <span>{client.name}</span>
+                        <span className="text-muted-foreground text-sm md:hidden">{client.phone}</span>
+                    </div>
                   </div>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">{client.phone}</TableCell>

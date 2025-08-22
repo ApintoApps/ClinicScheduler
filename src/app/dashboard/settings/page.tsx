@@ -254,7 +254,7 @@ export default function SettingsPage() {
     <Card>
       <Tabs defaultValue="users" className="w-full">
         <CardHeader>
-            <TabsList className="grid w-full grid-cols-3 h-12">
+            <TabsList className="grid w-full grid-cols-1 sm:w-auto sm:grid-cols-3 h-auto sm:h-12">
                 <TabsTrigger value="users" className="text-base">User Management</TabsTrigger>
                 <TabsTrigger value="scheduling" className="text-base">Scheduling</TabsTrigger>
                 <TabsTrigger value="client-status" className="text-base">Client Status</TabsTrigger>
@@ -269,64 +269,69 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Joined Date</TableHead>
-                    <TableHead>
-                      <span className="sr-only">Actions</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {users.map(user => (
-                  <TableRow key={user.email}>
-                    <TableCell className="font-medium">{user.name}</TableCell>
-                    <TableCell>{user.email}</TableCell>
-                    <TableCell>
-                      <Badge variant={user.role === 'Admin' ? 'default' : 'secondary'}>{user.role}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={user.status === 'Approved' ? 'outline' : 'destructive'}>{user.status}</Badge>
-                    </TableCell>
-                    <TableCell>{user.joined}</TableCell>
-                    <TableCell>
-                       <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button aria-haspopup="true" size="icon" variant="ghost">
-                              <MoreHorizontal className="h-4 w-4" />
-                              <span className="sr-only">Toggle menu</span>
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                             <DropdownMenuSub>
-                                <DropdownMenuSubTrigger>Change Status</DropdownMenuSubTrigger>
-                                <DropdownMenuSubContent>
-                                    <DropdownMenuItem onSelect={() => handleUserStatusChange(user.email, 'Approved')}>Approved</DropdownMenuItem>
-                                    <DropdownMenuItem onSelect={() => handleUserStatusChange(user.email, 'Pending')}>Pending</DropdownMenuItem>
-                                </DropdownMenuSubContent>
-                             </DropdownMenuSub>
-                            <DropdownMenuItem>Change Role</DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem 
-                                className="text-destructive" 
-                                onSelect={() => openDeleteDialog(user)}
-                                disabled={user.email === currentUser.email}
-                            >
-                                Delete User
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead className="hidden sm:table-cell">Email</TableHead>
+                      <TableHead>Role</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="hidden md:table-cell">Joined Date</TableHead>
+                      <TableHead>
+                        <span className="sr-only">Actions</span>
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {users.map(user => (
+                    <TableRow key={user.email}>
+                      <TableCell className="font-medium">
+                        <div>{user.name}</div>
+                        <div className="text-muted-foreground sm:hidden">{user.email}</div>
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">{user.email}</TableCell>
+                      <TableCell>
+                        <Badge variant={user.role === 'Admin' ? 'default' : 'secondary'}>{user.role}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={user.status === 'Approved' ? 'outline' : 'destructive'}>{user.status}</Badge>
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell">{user.joined}</TableCell>
+                      <TableCell>
+                         <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button aria-haspopup="true" size="icon" variant="ghost">
+                                <MoreHorizontal className="h-4 w-4" />
+                                <span className="sr-only">Toggle menu</span>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                               <DropdownMenuSub>
+                                  <DropdownMenuSubTrigger>Change Status</DropdownMenuSubTrigger>
+                                  <DropdownMenuSubContent>
+                                      <DropdownMenuItem onSelect={() => handleUserStatusChange(user.email, 'Approved')}>Approved</DropdownMenuItem>
+                                      <DropdownMenuItem onSelect={() => handleUserStatusChange(user.email, 'Pending')}>Pending</DropdownMenuItem>
+                                  </DropdownMenuSubContent>
+                               </DropdownMenuSub>
+                              <DropdownMenuItem>Change Role</DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem 
+                                  className="text-destructive" 
+                                  onSelect={() => openDeleteDialog(user)}
+                                  disabled={user.email === currentUser.email}
+                              >
+                                  Delete User
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -363,6 +368,7 @@ export default function SettingsPage() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
+                      <div className="overflow-x-auto">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -394,6 +400,7 @@ export default function SettingsPage() {
                                 ))}
                             </TableBody>
                         </Table>
+                      </div>
                         <Dialog open={addTypeDialogOpen} onOpenChange={setAddTypeDialogOpen}>
                             <DialogTrigger asChild>
                                 <Button size="sm" variant="outline" className="mt-4 gap-1">
@@ -462,6 +469,7 @@ export default function SettingsPage() {
                   </CardDescription>
               </CardHeader>
               <CardContent>
+                <div className="overflow-x-auto">
                   <Table>
                       <TableHeader>
                           <TableRow>
@@ -497,6 +505,7 @@ export default function SettingsPage() {
                           ))}
                       </TableBody>
                   </Table>
+                </div>
                   <Dialog open={addStatusDialogOpen} onOpenChange={setAddStatusDialogOpen}>
                       <DialogTrigger asChild>
                           <Button size="sm" variant="outline" className="mt-4 gap-1">
