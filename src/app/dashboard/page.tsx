@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -205,7 +206,7 @@ export default function Dashboard() {
         </Link>
       </div>
       <div className="grid gap-4 md:gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        <Card className="xl:col-span-2 h-[345px]">
+        <Card className="xl:col-span-2 h-96">
           <CardHeader>
             <CardTitle>Weekly Overview</CardTitle>
             <CardDescription>
@@ -234,7 +235,7 @@ export default function Dashboard() {
               </ResponsiveContainer>
           </CardContent>
         </Card>
-        <Card className="h-[345px] flex flex-col">
+        <Card className="h-96 flex flex-col">
           <CardHeader className="flex flex-row items-center">
             <div className="grid gap-2">
               <CardTitle>Upcoming</CardTitle>
@@ -284,10 +285,10 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
                 <ResponsiveContainer width="100%" height={200}>
-                    <BarChart data={timeSlotData} layout="vertical" margin={{ top: 5, right: 30, left: 50, bottom: 5 }}>
+                    <BarChart data={timeSlotData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis type="number" />
-                        <YAxis dataKey="time" type="category" width={100} fontSize={12} />
+                        <YAxis dataKey="time" type="category" width={80} fontSize={12} />
                         <Tooltip />
                         <Bar dataKey="appointments" fill="hsl(var(--primary))" background={{ fill: '#eee' }} />
                     </BarChart>
@@ -319,5 +320,3 @@ export default function Dashboard() {
     </div>
   )
 }
-
-    
