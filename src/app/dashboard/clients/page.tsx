@@ -2,7 +2,7 @@
 'use client';
 
 import { MoreHorizontal, PlusCircle, Search } from "lucide-react"
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -27,6 +27,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   Dialog,
   DialogContent,
@@ -87,6 +94,8 @@ const initialClients = [
 export default function ClientsPage() {
   const [clients, setClients] = useState(initialClients);
   const [open, setOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
   const [newClient, setNewClient] = useState({
     name: '',
     phone: '',
@@ -118,14 +127,35 @@ export default function ClientsPage() {
     }
   }
 
+  const filteredClients = useMemo(() => {
+    return clients.filter(client => {
+      const nameMatch = client.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const statusMatch = statusFilter === 'All' || client.status === statusFilter;
+      return nameMatch && statusMatch;
+    });
+  }, [clients, searchTerm, statusFilter]);
+
 
   return (
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between gap-4">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input type="search" placeholder="Search clients..." className="pl-8 w-48" />
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input type="search" placeholder="Search clients..." className="pl-8 w-48" onChange={(e) => setSearchTerm(e.target.value)} />
+              </div>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="All">All Statuses</SelectItem>
+                    <SelectItem value="Active">Active</SelectItem>
+                    <SelectItem value="Due">Due</SelectItem>
+                    <SelectItem value="Overdue">Overdue</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
@@ -184,7 +214,7 @@ export default function ClientsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {clients.map((client) => (
+            {filteredClients.map((client) => (
               <TableRow key={client.phone}>
                 <TableCell className="font-medium">
                   <div className="flex items-center gap-3">
@@ -231,7 +261,7 @@ export default function ClientsPage() {
       </CardContent>
       <CardFooter>
         <div className="text-xs text-muted-foreground">
-          Showing <strong>1-{clients.length}</strong> of <strong>{clients.length}</strong> clients
+          Showing <strong>1-{filteredClients.length}</strong> of <strong>{clients.length}</strong> clients
         </div>
       </CardFooter>
     </Card>
