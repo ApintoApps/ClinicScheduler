@@ -49,6 +49,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 type ClientReportFilters = {
   searchTerm: string;
@@ -69,6 +70,7 @@ type UserReportFilters = {
 }
 
 export default function ReportingPage() {
+  const { toast } = useToast();
   const [clientFilters, setClientFilters] = useState<ClientReportFilters>({
     searchTerm: '',
     status: ['Active', 'Due', 'Overdue'],
@@ -181,6 +183,47 @@ export default function ReportingPage() {
   const userRoleOptions = ['Admin', 'Staff'];
   const userStatusOptions = ['Approved', 'Pending'];
 
+  const downloadAsCSV = (data: any[], filename: string) => {
+    if (data.length === 0) {
+      toast({
+        title: "No data to download",
+        description: "The current filter has no results.",
+        variant: "destructive"
+      });
+      return;
+    }
+    const headers = Object.keys(data[0]);
+    // The 'avatar' column is not useful in CSV, so we remove it
+    const filteredHeaders = headers.filter(h => h !== 'avatar');
+
+    const csvContent = [
+        filteredHeaders.join(','),
+        ...data.map(row => filteredHeaders.map(header => {
+            let cell = row[header];
+            if (cell instanceof Date) {
+              cell = format(cell, 'yyyy-MM-dd');
+            }
+            if (typeof cell === 'string' && cell.includes(',')) {
+                cell = `"${cell}"`;
+            }
+            return cell;
+        }).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    if (link.href) {
+        URL.revokeObjectURL(link.href);
+    }
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${filename}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
 
   return (
     <Tabs defaultValue="clients">
@@ -235,7 +278,7 @@ export default function ReportingPage() {
                             ))}
                         </DropdownMenuContent>
                         </DropdownMenu>
-                        <Button size="sm" variant="outline" className="h-10 gap-1">
+                        <Button size="sm" variant="outline" className="h-10 gap-1" onClick={() => downloadAsCSV(filteredClients, 'client_report')}>
                             <FileDown className="h-3.5 w-3.5" />
                             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                         </Button>
@@ -368,7 +411,7 @@ export default function ReportingPage() {
                                         ))}
                                     </DropdownMenuContent>
                                 </DropdownMenu>
-                                <Button size="sm" variant="outline" className="h-10 gap-1">
+                                <Button size="sm" variant="outline" className="h-10 gap-1" onClick={() => downloadAsCSV(filteredAppointments, 'appointment_report')}>
                                     <FileDown className="h-3.5 w-3.5" />
                                     <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                                 </Button>
@@ -466,7 +509,7 @@ export default function ReportingPage() {
                                     ))}
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <Button size="sm" variant="outline" className="h-10 gap-1">
+                            <Button size="sm" variant="outline" className="h-10 gap-1" onClick={() => downloadAsCSV(filteredUsers, 'user_report')}>
                                 <FileDown className="h-3.5 w-3.5" />
                                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                             </Button>
