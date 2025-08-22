@@ -23,6 +23,8 @@ import {
   Dialog,
   DialogContent,
   DialogTrigger,
+  DialogHeader,
+  DialogFooter,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
@@ -40,6 +42,15 @@ import { useState, useMemo } from "react"
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
 import { appointmentsData } from "@/lib/data";
+import { Separator } from "@/components/ui/separator";
+
+type Appointment = {
+    client: string;
+    phone: string;
+    time: string;
+    type: string;
+    status: string;
+};
 
 const clientList = [
     {
@@ -92,16 +103,52 @@ export default function AppointmentsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [appointments, setAppointments] = useState(appointmentsData);
+  const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  
+  const [selectedClient, setSelectedClient] = useState<string | null>(null);
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [date, setDate] = useState<Date>(new Date());
+
+  const handleEditOpen = (appointment: Appointment) => {
+    setEditingAppointment(appointment);
+    setSelectedClient(appointment.client);
+    setSelectedTime(appointment.time);
+    // You might need to parse date from appointment if available
+    setEditDialogOpen(true);
+  };
+
+  const handleUpdateAppointment = () => {
+    if (editingAppointment && selectedClient && selectedTime) {
+      const updatedAppointments = appointments.map(appt => {
+        if (appt.phone === editingAppointment.phone) {
+          const clientData = clientList.find(c => c.name === selectedClient);
+          return {
+            ...appt,
+            client: selectedClient,
+            phone: clientData?.phone || appt.phone,
+            time: selectedTime,
+            // You can add other fields from the form here
+          };
+        }
+        return appt;
+      });
+      setAppointments(updatedAppointments);
+    }
+    setEditDialogOpen(false);
+    setEditingAppointment(null);
+  };
 
   const filteredAppointments = useMemo(() => {
-    return appointmentsData.filter(appointment => {
+    return appointments.filter(appointment => {
       const lowercasedSearchTerm = searchTerm.toLowerCase();
       const clientMatch = appointment.client.toLowerCase().includes(lowercasedSearchTerm);
       const typeMatch = typeFilter === 'All' || appointment.type === typeFilter;
       const statusMatch = statusFilter === 'All' || appointment.status === statusFilter;
       return clientMatch && typeMatch && statusMatch;
     });
-  }, [searchTerm, typeFilter, statusFilter]);
+  }, [appointments, searchTerm, typeFilter, statusFilter]);
 
   const groupedAppointments = useMemo(() => groupAppointmentsByTime(filteredAppointments), [filteredAppointments]);
 
@@ -132,6 +179,7 @@ export default function AppointmentsPage() {
   };
 
   return (
+    <>
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
@@ -220,7 +268,7 @@ export default function AppointmentsPage() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                <DropdownMenuItem>Edit</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => handleEditOpen(appointment)}>Edit</DropdownMenuItem>
                                 <DropdownMenuItem>Client Details</DropdownMenuItem>
                                 <DropdownMenuItem className="text-destructive">Cancel Appointment</DropdownMenuItem>
                             </DropdownMenuContent>
@@ -240,5 +288,126 @@ export default function AppointmentsPage() {
         </div>
       </CardContent>
     </Card>
+
+    <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-4xl bg-white rounded-lg">
+            <DialogHeader>
+                <CardTitle>Edit Appointment</CardTitle>
+            </DialogHeader>
+            {editingAppointment && (
+                <CardContent className="grid md:grid-cols-2 gap-6 pt-6">
+                    <div className="flex flex-col gap-4">
+                      <div className="flex items-center gap-2">
+                        <Users className="h-5 w-5 text-primary" />
+                        <h3 className="text-lg font-semibold">Select Client</h3>
+                      </div>
+                      <div className="relative">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input placeholder="Search client..." className="pl-8" defaultValue={editingAppointment.client} />
+                      </div>
+                      <ScrollArea className="h-96 flex-grow rounded-md border">
+                        <div className="p-2">
+                            {clientList.map((client, index) => (
+                                <div key={client.phone}>
+                                    <div
+                                        className={cn("p-3 rounded-md cursor-pointer hover:bg-muted", selectedClient === client.name && "bg-muted border border-primary")}
+                                        onClick={() => setSelectedClient(client.name)}
+                                    >
+                                        <p className="font-semibold">{client.name}</p>
+                                        <p className="text-sm text-muted-foreground">{client.phone}</p>
+                                        <p className="text-sm text-muted-foreground">{client.region}</p>
+                                    </div>
+                                    {index < clientList.length - 1 && <Separator />}
+                                </div>
+                            ))}
+                        </div>
+                      </ScrollArea>
+                    </div>
+
+                    <div className="space-y-4 flex flex-col">
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-5 w-5 text-primary" />
+                        <h3 className="text-lg font-semibold">Appointment Details</h3>
+                      </div>
+                      <div className="grid gap-4 flex-grow">
+                        <div className="space-y-2">
+                          <Label>Date</Label>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant={"outline"}
+                                className={cn(
+                                  "w-full justify-start text-left font-normal",
+                                  !date && "text-muted-foreground"
+                                )}
+                              >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {date ? format(date, "PPP") : <span>Pick a date</span>}
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0 bg-white">
+                              <Calendar
+                                mode="single"
+                                selected={date}
+                                onSelect={(d) => d && setDate(d)}
+                                initialFocus
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Appointment Type</Label>
+                          <Select defaultValue={editingAppointment.type}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select appointment type" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-white">
+                              <SelectItem value="Review">Review</SelectItem>
+                              <SelectItem value="Immunization">Immunization</SelectItem>
+                              <SelectItem value="Scan">Scan</SelectItem>
+                              <SelectItem value="Check-up">Check-up</SelectItem>
+                              <SelectItem value="routine">Routine Check-up</SelectItem>
+                              <SelectItem value="ultrasound">Ultrasound</SelectItem>
+                              <SelectItem value="consultation">Consultation</SelectItem>
+                              <SelectItem value="lab-tests">Lab Tests</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2 flex flex-col flex-grow">
+                          <Label>Available Time Slots</Label>
+                          <ScrollArea className="flex-grow">
+                            <div className="flex flex-col gap-2 pr-4">
+                              {timeSlots.map((slot) => (
+                                <div
+                                  key={slot.time}
+                                  className={cn(
+                                    "rounded-md border p-3 cursor-pointer flex justify-between items-center",
+                                    selectedTime === slot.time && "border-primary ring-2 ring-primary",
+                                    slot.available === 0 && slot.time !== editingAppointment.time ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
+                                  )}
+                                  onClick={() => (slot.available > 0 || slot.time === editingAppointment.time) && setSelectedTime(slot.time)}
+                                >
+                                  <span className="font-semibold">{slot.time}</span>
+                                  {slot.available > 0 ? (
+                                    <span className="text-sm text-green-600 font-semibold">{slot.available} slots available</span>
+                                  ) : (
+                                    <span className="text-sm text-red-500 font-semibold">Full</span>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </ScrollArea>
+                        </div>
+                      </div>
+                    </div>
+                </CardContent>
+            )}
+             <DialogFooter>
+                <Button variant="outline" onClick={() => setEditDialogOpen(false)}>Cancel</Button>
+                <Button onClick={handleUpdateAppointment}>Save Changes</Button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
+    </>
   )
 }
