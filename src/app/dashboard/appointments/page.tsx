@@ -37,35 +37,35 @@ const appointmentsData = [
   {
     client: "Mary Asante",
     phone: "233241234567",
-    time: "8:00 - 9:00 AM",
+    time: "8:00 AM - 9:00 AM",
     type: "Review",
     status: "due",
   },
   {
     client: "Grace Osei",
     phone: "233244567890",
-    time: "8:00 - 9:00 AM",
+    time: "8:00 AM - 9:00 AM",
     type: "Immunization",
     status: "pending",
   },
   {
     client: "Akosua Mensah",
     phone: "233201112233",
-    time: "9:00 - 10:00 AM",
+    time: "9:00 AM - 10:00 AM",
     type: "Scan",
     status: "completed",
   },
   {
     client: "Ama Boateng",
     phone: "233207654321",
-    time: "9:00 - 10:00 AM",
+    time: "9:00 AM - 10:00 AM",
     type: "Check-up",
     status: "due",
   },
   {
     client: "Efua Asare",
     phone: "233209876543",
-    time: "9:00 - 10:00 AM",
+    time: "9:00 AM - 10:00 AM",
     type: "Review",
     status: "pending",
   },
@@ -100,12 +100,11 @@ const clientList = [
 ];
 
 const timeSlots = [
-  { time: "8:00 - 9:00 AM", available: 1, capacity: 3 },
-  { time: "9:00 - 10:00 AM", available: 0, capacity: 3 },
-  { time: "10:00 - 11:00 AM", available: 3, capacity: 3 },
-  { time: "11:00 - 12:00 PM", available: 2, capacity: 3 },
-  { time: "1:00 - 2:00 PM", available: 3, capacity: 3 },
-  { time: "2:00 - 3:00 PM", available: 0, capacity: 3 },
+  { time: "8:00 AM", available: 1, capacity: 3 },
+  { time: "9:00 AM", available: 3, capacity: 3 },
+  { time: "10:00 AM", available: 3, capacity: 3 },
+  { time: "11:00 AM", available: 2, capacity: 3 },
+  { time: "12:00 PM", available: 0, capacity: 3 },
 ];
 
 const groupAppointmentsByTime = (appointments: typeof appointmentsData) => {
@@ -124,7 +123,7 @@ export default function AppointmentsPage() {
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [date, setDate] = useState<Date>(new Date());
 
-  const groupedAppointments = useMemo(() => groupAppointmentsByTime(appointmentsData), [appointmentsData]);
+  const groupedAppointments = useMemo(() => groupAppointmentsByTime(appointmentsData), []);
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
@@ -176,8 +175,8 @@ export default function AppointmentsPage() {
                 Schedule Appointment
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-4xl">
-              <Card>
+            <DialogContent className="max-w-4xl bg-white rounded-lg">
+              <Card className="shadow-none border-0">
                 <CardHeader>
                   <CardTitle>Schedule New Appointment</CardTitle>
                 </CardHeader>
@@ -209,12 +208,12 @@ export default function AppointmentsPage() {
                   </div>
 
                   {/* Right Column: Appointment Details */}
-                  <div className="space-y-4">
+                  <div className="space-y-4 flex flex-col">
                     <div className="flex items-center gap-2">
                       <Clock className="h-5 w-5 text-primary" />
                       <h3 className="text-lg font-semibold">Appointment Details</h3>
                     </div>
-                    <div className="grid gap-4">
+                    <div className="grid gap-4 flex-grow">
                       <div className="space-y-2">
                         <Label>Date</Label>
                         <Popover>
@@ -230,7 +229,7 @@ export default function AppointmentsPage() {
                               {date ? format(date, "PPP") : <span>Pick a date</span>}
                             </Button>
                           </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0">
+                          <PopoverContent className="w-auto p-0 bg-white">
                             <Calendar
                               mode="single"
                               selected={date}
@@ -246,7 +245,7 @@ export default function AppointmentsPage() {
                           <SelectTrigger>
                             <SelectValue placeholder="Select appointment type" />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="bg-white">
                             <SelectItem value="routine">Routine Check-up</SelectItem>
                             <SelectItem value="ultrasound">Ultrasound</SelectItem>
                             <SelectItem value="consultation">Consultation</SelectItem>
@@ -254,10 +253,10 @@ export default function AppointmentsPage() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="space-y-2">
+                      <div className="space-y-2 flex flex-col flex-grow">
                         <Label>Available Time Slots</Label>
-                        <ScrollArea className="h-56">
-                          <div className="grid grid-cols-2 gap-2 pr-4">
+                        <ScrollArea className="flex-grow">
+                          <div className="flex flex-col gap-2 pr-4">
                             {timeSlots.map((slot) => (
                               <div
                                 key={slot.time}
@@ -270,7 +269,7 @@ export default function AppointmentsPage() {
                               >
                                 <p className="font-semibold">{slot.time}</p>
                                 <p className="text-sm text-muted-foreground">
-                                  {slot.available > 0 ? `${slot.available} slots` : "Full"}
+                                  {slot.available > 0 ? `${slot.available} slots available` : "Full"}
                                 </p>
                               </div>
                             ))}
@@ -278,14 +277,12 @@ export default function AppointmentsPage() {
                         </ScrollArea>
                       </div>
                     </div>
-                  </div>
-                </CardContent>
-                <CardFooter className="flex justify-end">
-                    <Button type="submit">
+                     <Button type="submit" className="w-full">
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Book Appointment
                     </Button>
-                </CardFooter>
+                  </div>
+                </CardContent>
               </Card>
             </DialogContent>
           </Dialog>
@@ -304,7 +301,7 @@ export default function AppointmentsPage() {
             </div>
             <div className="space-y-3">
               {appointments.map((appointment) => (
-                <Card key={appointment.phone} className="bg-card hover:bg-muted transition-colors">
+                <Card key={appointment.phone} className="bg-card hover:bg-muted transition-colors rounded-lg">
                   <CardContent className="p-4 flex items-center justify-between">
                     <div className="flex items-center gap-4">
                       <div>
@@ -321,7 +318,7 @@ export default function AppointmentsPage() {
                         <DialogTrigger asChild>
                           <Button variant="outline" size="sm">View</Button>
                         </DialogTrigger>
-                        <DialogContent>
+                        <DialogContent className="bg-white rounded-lg">
                            {/* View details would go here */}
                            <CardHeader>
                              <CardTitle>Appointment Details</CardTitle>
