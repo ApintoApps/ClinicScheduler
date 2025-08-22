@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import type { Client } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp, UploadCloud } from "lucide-react";
+import { FileUp, UploadCloud, Download } from "lucide-react";
 import { CsvReviewDialog } from "./csv-review-dialog";
 import { cn } from "@/lib/utils";
 
@@ -66,6 +66,21 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
 
   const onUploadClick = () => {
     inputRef.current?.click();
+  }
+
+  const handleDownloadTemplate = () => {
+    const csvContent = requiredHeaders.join(',');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    if (link.href) {
+      URL.revokeObjectURL(link.href);
+    }
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'client_template.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
 
   const handleImport = () => {
@@ -171,6 +186,10 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
               <AlertTitle>CSV Format Guide</AlertTitle>
               <AlertDescription>
                   Ensure your CSV has the headers: <strong>name, phone, address, gestationalAge</strong>.
+                  <Button variant="link" className="p-0 h-auto ml-2 font-semibold" onClick={handleDownloadTemplate}>
+                    <Download className="h-3 w-3 mr-1" />
+                    Download Template
+                  </Button>
               </AlertDescription>
           </Alert>
           <form id="form-file-upload" onDragEnter={handleDrag} onSubmit={(e) => e.preventDefault()}>
