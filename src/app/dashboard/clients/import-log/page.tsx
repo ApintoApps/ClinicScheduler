@@ -2,11 +2,12 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { FileWarning, CheckCircle2 } from 'lucide-react';
+import { FileWarning, CheckCircle2, ChevronLeft } from 'lucide-react';
 import { type ImportLogEntry } from '@/lib/data';
 import { format } from 'date-fns';
 
@@ -35,10 +36,20 @@ export default function ImportLogPage() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Client Import Log</CardTitle>
-                <CardDescription>
-                    History of all bulk client imports from CSV files.
-                </CardDescription>
+                <div className="flex items-center justify-between mb-4">
+                    <div>
+                        <CardTitle>Client Import Log</CardTitle>
+                        <CardDescription>
+                            History of all bulk client imports from CSV files.
+                        </CardDescription>
+                    </div>
+                     <Button asChild variant="outline" size="sm" className="gap-2">
+                        <Link href="/dashboard/clients">
+                            <ChevronLeft className="h-4 w-4" />
+                            Back to Clients
+                        </Link>
+                    </Button>
+                </div>
             </CardHeader>
             <CardContent>
                 <Table>
