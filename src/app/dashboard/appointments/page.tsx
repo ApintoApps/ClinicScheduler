@@ -53,6 +53,8 @@ import { ScheduleAppointmentDialog } from "@/components/schedule-appointment-dia
 import { Checkbox } from "@/components/ui/checkbox"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
+const ITEMS_PER_PAGE = 10;
+
 export default function AppointmentsPage() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
@@ -65,6 +67,7 @@ export default function AppointmentsPage() {
   const [statusFilter, setStatusFilter] = useState('All');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const [selectedAppointments, setSelectedAppointments] = useState<string[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
 
 
   const [editingAppointment, setEditingAppointment] = useState<AppointmentType | null>(null);
@@ -92,6 +95,7 @@ export default function AppointmentsPage() {
 
   useEffect(() => {
     setSelectedAppointments([]);
+    setCurrentPage(1);
   }, [searchTerm, typeFilter, statusFilter, dateRange]);
 
   const handleEditOpen = useCallback((appointment: AppointmentType) => {
@@ -158,6 +162,14 @@ export default function AppointmentsPage() {
       return clientMatch && typeMatch && statusMatch && dateMatch;
     });
   }, [appointments, searchTerm, typeFilter, statusFilter, dateRange]);
+  
+  const totalPages = Math.ceil(filteredAppointments.length / ITEMS_PER_PAGE);
+
+  const paginatedAppointments = useMemo(() => {
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    const endIndex = startIndex + ITEMS_PER_PAGE;
+    return filteredAppointments.slice(startIndex, endIndex);
+  }, [filteredAppointments, currentPage]);
 
 
   const downloadAsCSV = (data: AppointmentType[], filename: string) => {
@@ -219,7 +231,7 @@ export default function AppointmentsPage() {
 
   const handleSelectAll = (checked: boolean | 'indeterminate') => {
     if (checked === true) {
-        setSelectedAppointments(filteredAppointments.map(a => a.id));
+        setSelectedAppointments(paginatedAppointments.map(a => a.id));
     } else {
         setSelectedAppointments([]);
     }
@@ -270,12 +282,12 @@ export default function AppointmentsPage() {
       setSelectedAppointments([]);
   };
 
-  const isAllSelected = selectedAppointments.length > 0 && selectedAppointments.length === filteredAppointments.length;
-  const isSomeSelected = selectedAppointments.length > 0 && selectedAppointments.length < filteredAppointments.length;
+  const isAllOnPageSelected = selectedAppointments.length > 0 && selectedAppointments.length === paginatedAppointments.length;
+  const isSomeOnPageSelected = selectedAppointments.length > 0 && selectedAppointments.length < paginatedAppointments.length;
 
   return (
     <>
-    <Card className="flex flex-col h-[calc(100vh-8rem)]">
+    <Card className="flex flex-col h-full">
       <CardHeader>
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -315,7 +327,7 @@ export default function AppointmentsPage() {
                 <div className="flex items-center gap-2">
                     <Checkbox
                         id="select-all"
-                        checked={isAllSelected || isSomeSelected}
+                        checked={isAllOnPageSelected || isSomeOnPageSelected}
                         onCheckedChange={handleSelectAll}
                     />
                     <span className="font-semibold text-sm">{selectedAppointments.length} selected</span>
@@ -343,9 +355,9 @@ export default function AppointmentsPage() {
                 </div>
             </div>
         )}
-        <ScrollArea className="flex-grow">
+        <ScrollArea className="flex-grow h-0 min-h-[400px]">
           <AppointmentsList
-              appointments={filteredAppointments}
+              appointments={paginatedAppointments}
               selectedAppointments={selectedAppointments}
               onSelectAppointment={handleSelectAppointment}
               onEdit={handleEditOpen}
@@ -355,6 +367,32 @@ export default function AppointmentsPage() {
           />
         </ScrollArea>
       </CardContent>
+      <CardFooter className="flex items-center justify-between border-t pt-4">
+        <div className="text-sm text-muted-foreground">
+          {selectedAppointments.length} of {filteredAppointments.length} appointment(s) selected.
+        </div>
+        <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">
+                Page {currentPage} of {totalPages}
+            </span>
+            <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+            >
+                Previous
+            </Button>
+            <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                disabled={currentPage === totalPages}
+            >
+                Next
+            </Button>
+        </div>
+      </CardFooter>
     </Card>
 
     <RescheduleDialog
