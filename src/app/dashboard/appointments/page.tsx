@@ -100,11 +100,11 @@ const clientList = [
 ];
 
 const timeSlots = [
-  { time: "8:00 AM", available: 1, capacity: 3 },
-  { time: "9:00 AM", available: 3, capacity: 3 },
-  { time: "10:00 AM", available: 3, capacity: 3 },
-  { time: "11:00 AM", available: 2, capacity: 3 },
-  { time: "12:00 PM", available: 0, capacity: 3 },
+  { time: "8:00 AM - 9:00 AM", available: 1, capacity: 3 },
+  { time: "9:00 AM - 10:00 AM", available: 3, capacity: 3 },
+  { time: "10:00 AM - 11:00 AM", available: 3, capacity: 3 },
+  { time: "11:00 AM - 12:00 PM", available: 2, capacity: 3 },
+  { time: "12:00 PM - 1:00 PM", available: 0, capacity: 3 },
 ];
 
 const groupAppointmentsByTime = (appointments: typeof appointmentsData) => {
@@ -261,16 +261,18 @@ export default function AppointmentsPage() {
                               <div
                                 key={slot.time}
                                 className={cn(
-                                  "rounded-md border p-3 cursor-pointer text-center",
+                                  "rounded-md border p-3 cursor-pointer flex justify-between items-center",
                                   selectedTime === slot.time && "border-primary ring-2 ring-primary",
-                                  slot.available === 0 && "opacity-50 cursor-not-allowed bg-muted"
+                                  slot.available === 0 ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
                                 )}
                                 onClick={() => slot.available > 0 && setSelectedTime(slot.time)}
                               >
-                                <p className="font-semibold">{slot.time}</p>
-                                <p className="text-sm text-muted-foreground">
-                                  {slot.available > 0 ? `${slot.available} slots available` : "Full"}
-                                </p>
+                                <span className="font-semibold">{slot.time}</span>
+                                {slot.available > 0 ? (
+                                  <span className="text-sm text-green-600 font-semibold">{slot.available} slots available</span>
+                                ) : (
+                                  <span className="text-sm text-red-500 font-semibold">Full</span>
+                                )}
                               </div>
                             ))}
                           </div>
