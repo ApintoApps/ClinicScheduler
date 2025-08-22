@@ -17,6 +17,9 @@ import {
   Search,
   Clock,
   Calendar as CalendarIcon,
+  LifeBuoy,
+  Wand2,
+  Loader2,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -41,7 +44,7 @@ import Image from 'next/image';
 import { AppLogo } from '@/components/app-logo';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { Dialog, DialogContent, DialogTrigger, DialogClose, DialogPortal, DialogTitle, DialogHeader, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger, DialogClose, DialogPortal, DialogTitle, DialogHeader, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -53,6 +56,9 @@ import { appointmentsData } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { AddClientDialog } from '@/app/dashboard/clients/add-client-dialog';
 import type { Client } from '@/lib/data';
+import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { polishSupportRequest } from '@/ai/flows/support-request-flow';
 
 const initialClientList = [
     {
@@ -122,6 +128,13 @@ export default function DashboardLayout({
   const [appointmentType, setAppointmentType] = useState<string | null>('Review');
   const [date, setDate] = useState<Date>(new Date());
   
+  const [supportDialogOpen, setSupportDialogOpen] = useState(false);
+  const [supportDescription, setSupportDescription] = useState('');
+  const [polishedDescription, setPolishedDescription] = useState('');
+  const [contactMethod, setContactMethod] = useState('email');
+  const [isPolishing, setIsPolishing] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+
   const handleClientAdded = (newClient: Client) => {
     setClientList(prev => [...prev, newClient]);
     setSelectedClient(newClient.name);
@@ -167,6 +180,52 @@ export default function DashboardLayout({
     }
   };
 
+  const handlePolishRequest = async () => {
+    if (!supportDescription) return;
+    setIsPolishing(true);
+    try {
+      const result = await polishSupportRequest({ description: supportDescription });
+      setPolishedDescription(result.polishedDescription);
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "AI Polish Failed",
+        description: "Could not polish the message. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsPolishing(false);
+    }
+  };
+
+  const handleSendSupportRequest = async () => {
+    const finalDescription = polishedDescription || supportDescription;
+    if (!finalDescription) {
+      toast({
+        title: "Cannot Send",
+        description: "Please enter a description of your issue.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setIsSending(true);
+    // In a real app, you would integrate with an email/SMS service here.
+    // For now, we simulate the sending process.
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    console.log("Support Request Sent:", {
+      description: finalDescription,
+      contactMethod,
+    });
+    
+    setIsSending(false);
+    setSupportDialogOpen(false);
+    setSupportDescription('');
+    setPolishedDescription('');
+    toast({
+      title: "Support Request Sent!",
+      description: "Our team will get back to you shortly.",
+    });
+  };
 
   const navItems = [
     { href: '/dashboard', icon: Home, label: 'Dashboard' },
@@ -224,6 +283,7 @@ export default function DashboardLayout({
             </nav>
           </div>
           <div className="mt-auto p-4">
+           <Dialog open={supportDialogOpen} onOpenChange={setSupportDialogOpen}>
             <Card>
               <CardHeader className="p-2 pt-0 md:p-4">
                 <CardTitle>Need Help?</CardTitle>
@@ -232,11 +292,72 @@ export default function DashboardLayout({
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
-                <Button size="sm" className="w-full">
-                  Contact Support
-                </Button>
+                  <DialogTrigger asChild>
+                    <Button size="sm" className="w-full">
+                      Contact Support
+                    </Button>
+                  </DialogTrigger>
               </CardContent>
             </Card>
+              <DialogContent className="sm:max-w-[480px]">
+                <DialogHeader>
+                  <DialogTitle>Contact Support</DialogTitle>
+                  <DialogDescription>
+                    Describe your issue below. Use our AI to polish your request for a faster resolution.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="support-description">Brief Description</Label>
+                    <Textarea
+                      id="support-description"
+                      placeholder="e.g., 'The client table isn't updating after I add a new person.'"
+                      value={supportDescription}
+                      onChange={(e) => setSupportDescription(e.target.value)}
+                    />
+                  </div>
+                  <Button variant="outline" onClick={handlePolishRequest} disabled={!supportDescription || isPolishing}>
+                     {isPolishing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
+                     Polish with AI
+                  </Button>
+                  {polishedDescription && (
+                    <div className="grid gap-2">
+                       <Label>Polished Description</Label>
+                       <Textarea
+                         readOnly
+                         value={polishedDescription}
+                         className="bg-muted"
+                         rows={4}
+                       />
+                    </div>
+                  )}
+                  <div className="grid gap-2">
+                    <Label>Preferred Contact Method</Label>
+                    <RadioGroup defaultValue="email" value={contactMethod} onValueChange={setContactMethod}>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="email" id="r-email" />
+                        <Label htmlFor="r-email">Email (jakjoejoe@gmail.com)</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="sms" id="r-sms" />
+                        <Label htmlFor="r-sms">SMS (233242737120)</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="whatsapp" id="r-whatsapp" />
+                        <Label htmlFor="r-whatsapp">WhatsApp (233242737120)</Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setSupportDialogOpen(false)}>Cancel</Button>
+                  <Button onClick={handleSendSupportRequest} disabled={isSending}>
+                     {isSending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                     Send Request
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
       </div>
@@ -280,7 +401,7 @@ export default function DashboardLayout({
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <Button size="sm" className="w-full">
+                      <Button size="sm" className="w-full" onClick={() => setSupportDialogOpen(true)}>
                         Contact Support
                       </Button>
                     </CardContent>
@@ -440,7 +561,7 @@ export default function DashboardLayout({
               <DropdownMenuItem asChild>
                 <Link href="/dashboard/settings">Settings</Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>Support</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setSupportDialogOpen(true)}>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link href="/login">Logout</Link>
