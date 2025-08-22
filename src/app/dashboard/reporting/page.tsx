@@ -41,7 +41,6 @@ import {
 } from '@/components/ui/select';
 import { ListFilter, FileDown, Search } from 'lucide-react';
 import { useState, useMemo } from 'react';
-import { initialClientsData, appointmentsData, usersData } from '@/lib/data';
 import type { Client, Appointment, User } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -50,6 +49,10 @@ import { Calendar as CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { useClientManager } from '@/hooks/use-client-manager';
+import { useAppointmentManager } from '@/hooks/use-appointment-manager';
+import { useUserManager } from '@/hooks/use-user-manager';
+
 
 type ClientReportFilters = {
   searchTerm: string;
@@ -71,6 +74,10 @@ type UserReportFilters = {
 
 export default function ReportingPage() {
   const { toast } = useToast();
+  const { clients } = useClientManager();
+  const { appointments } = useAppointmentManager();
+  const { users } = useUserManager();
+
   const [clientFilters, setClientFilters] = useState<ClientReportFilters>({
     searchTerm: '',
     status: ['Active', 'Due', 'Overdue'],
@@ -88,7 +95,7 @@ export default function ReportingPage() {
   });
 
   const filteredClients = useMemo(() => {
-    return initialClientsData.filter(client => {
+    return clients.filter(client => {
       const searchMatch =
         client.name.toLowerCase().includes(clientFilters.searchTerm.toLowerCase()) ||
         client.phone.includes(clientFilters.searchTerm);
@@ -96,40 +103,35 @@ export default function ReportingPage() {
         clientFilters.status.length === 0 || clientFilters.status.includes(client.status);
       return searchMatch && statusMatch;
     });
-  }, [clientFilters]);
+  }, [clients, clientFilters]);
 
   const filteredAppointments = useMemo(() => {
-      // In a real app, appointments would have dates. We'll simulate this for filtering.
-      const appointmentsWithDate = appointmentsData.map((appt, i) => ({
-          ...appt,
-          date: new Date(new Date().setDate(new Date().getDate() - (i % 14))) // spread appointments over last 2 weeks
-      }));
-
-      return appointmentsWithDate.filter(appt => {
+      return appointments.filter(appt => {
           const searchMatch = appt.client.toLowerCase().includes(appointmentFilters.searchTerm.toLowerCase());
           const statusMatch = appointmentFilters.status.length === 0 || appointmentFilters.status.includes(appt.status);
           const typeMatch = appointmentFilters.type.length === 0 || appointmentFilters.type.includes(appt.type);
           
           let dateMatch = true;
+          const apptDate = new Date(appt.date);
           if (appointmentFilters.dateRange.from) {
-              dateMatch = appt.date >= appointmentFilters.dateRange.from;
+              dateMatch = apptDate >= appointmentFilters.dateRange.from;
           }
           if (appointmentFilters.dateRange.to) {
-              dateMatch = dateMatch && appt.date <= appointmentFilters.dateRange.to;
+              dateMatch = dateMatch && apptDate <= appointmentFilters.dateRange.to;
           }
 
           return searchMatch && statusMatch && typeMatch && dateMatch;
       });
-  }, [appointmentFilters]);
+  }, [appointments, appointmentFilters]);
   
   const filteredUsers = useMemo(() => {
-      return usersData.filter(user => {
+      return users.filter(user => {
           const searchMatch = user.name.toLowerCase().includes(userFilters.searchTerm.toLowerCase()) || user.email.toLowerCase().includes(userFilters.searchTerm.toLowerCase());
           const roleMatch = userFilters.role.length === 0 || userFilters.role.includes(user.role);
           const statusMatch = userFilters.status.length === 0 || userFilters.status.includes(user.status);
           return searchMatch && roleMatch && statusMatch;
       })
-  }, [userFilters]);
+  }, [users, userFilters]);
 
 
   const handleClientStatusToggle = (status: string) => {
@@ -178,8 +180,8 @@ export default function ReportingPage() {
     };
 
   const clientStatusOptions = ['Active', 'Due', 'Overdue'];
-  const appointmentStatusOptions = ['due', 'completed', 'pending'];
-  const appointmentTypeOptions = ['Review', 'Immunization', 'Scan', 'Check-up'];
+  const appointmentStatusOptions = ['due', 'completed', 'pending', 'overdue'];
+  const appointmentTypeOptions = ['Review', 'Immunization', 'Scan', 'Check-up', 'Laboratory', 'Ultrasound'];
   const userRoleOptions = ['Admin', 'Staff'];
   const userStatusOptions = ['Approved', 'Pending'];
 
@@ -439,7 +441,7 @@ export default function ReportingPage() {
                                 {filteredAppointments.map((appt, i) => (
                                     <TableRow key={`${appt.phone}-${i}`}>
                                         <TableCell className="font-medium">{appt.client}</TableCell>
-                                        <TableCell className="hidden sm:table-cell">{format(appt.date, 'PPP')}</TableCell>
+                                        <TableCell className="hidden sm:table-cell">{format(new Date(appt.date), 'PPP')}</TableCell>
                                         <TableCell className="hidden md:table-cell">{appt.time}</TableCell>
                                         <TableCell className="hidden lg:table-cell">{appt.type}</TableCell>
                                         <TableCell>
@@ -559,3 +561,5 @@ export default function ReportingPage() {
     </Tabs>
   );
 }
+
+    

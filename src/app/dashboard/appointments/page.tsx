@@ -293,7 +293,7 @@ export default function AppointmentsPage() {
             <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search appointments..." className="pl-8 w-full sm:w-64" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                    <Input placeholder="Search appointments..." className="pl-8 w-full sm:w-64 h-9" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 </div>
                  <AppointmentFilters 
                     typeFilter={typeFilter}
@@ -303,16 +303,16 @@ export default function AppointmentsPage() {
                     dateRange={dateRange}
                     setDateRange={setDateRange}
                  />
-                 <Button variant="outline" onClick={resetFilters}>Clear Filter</Button>
+                 <Button variant="outline" onClick={resetFilters} className="h-9">Clear Filter</Button>
             </div>
             <div className="flex items-center gap-2 self-end sm:self-center">
               <Button size="sm" variant="outline" onClick={() => downloadAsCSV(filteredAppointments, 'appointments_export')}>
-                  <FileDown className="h-4 w-4" />
+                  <FileDown className="h-3.5 w-3.5" />
                   <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Export</span>
               </Button>
               <ScheduleAppointmentDialog>
                 <Button size="sm">
-                  <PlusCircle className="h-4 w-4" />
+                  <PlusCircle className="h-3.5 w-3.5" />
                   <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                     Add Appointment
                   </span>
@@ -334,19 +334,19 @@ export default function AppointmentsPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <Button variant="outline" size="sm" onClick={handleBulkReschedule} disabled={selectedAppointments.length !== 1}>
-                        <Calendar className="h-4 w-4 mr-2" />
+                        <Calendar className="h-3.5 w-3.5 mr-2" />
                         Reschedule
                     </Button>
                     <Button variant="outline" size="sm" onClick={handleBulkMarkAsComplete}>
-                        <CheckCircle2 className="h-4 w-4 mr-2" />
+                        <CheckCircle2 className="h-3.5 w-3.5 mr-2" />
                         Mark as Complete
                     </Button>
                     <Button variant="outline" size="sm" onClick={handleBulkSendReminders}>
-                        <MessageSquareWarning className="h-4 w-4 mr-2" />
+                        <MessageSquareWarning className="h-3.5 w-3.5 mr-2" />
                         Send Reminders
                     </Button>
                      <Button variant="destructive" size="sm" onClick={handleBulkCancel}>
-                        <Trash2 className="h-4 w-4 mr-2" />
+                        <Trash2 className="h-3.5 w-3.5 mr-2" />
                         Cancel
                     </Button>
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedAppointments([])}>
@@ -432,3 +432,5 @@ export default function AppointmentsPage() {
     </>
   )
 }
+
+    

@@ -106,22 +106,22 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-4xl bg-white rounded-lg p-0 flex flex-col max-h-[90vh]">
-                <DialogHeader className="p-6 pb-0">
+            <DialogContent className="max-w-4xl p-0 flex flex-col max-h-[90vh]">
+                <DialogHeader className="p-6 pb-4">
                     <DialogTitle>Reschedule Appointment</DialogTitle>
                 </DialogHeader>
                 <ScrollArea className="flex-1 min-h-0">
-                <CardContent className="grid md:grid-cols-2 gap-6 p-6">
+                <CardContent className="grid md:grid-cols-2 gap-8 p-6 pt-0">
                     <div className="flex flex-col gap-4">
                         <div className="flex items-center gap-2">
                             <Users className="h-5 w-5 text-primary" />
-                            <h3 className="text-lg font-semibold">Select Client</h3>
+                            <h3 className="text-lg font-semibold">Client</h3>
                         </div>
                         <div className="relative">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input placeholder="Search client..." className="pl-8" defaultValue={appointment.client} />
                         </div>
-                        <ScrollArea className="h-60 md:h-96 flex-grow rounded-md border">
+                        <ScrollArea className="h-60 md:h-[calc(100%-140px)] flex-grow rounded-md border">
                             <div className="p-2">
                                 {clients.map((client, index) => (
                                     <div key={client.phone}>
@@ -158,7 +158,7 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
                                             {date ? format(date, "PPP") : <span>Pick a date</span>}
                                         </Button>
                                     </PopoverTrigger>
-                                    <PopoverContent className="w-auto p-0 bg-white" align="start">
+                                    <PopoverContent className="w-auto p-0" align="start">
                                         <Calendar mode="single" selected={date} onSelect={(d) => d && setDate(d)} />
                                     </PopoverContent>
                                 </Popover>
@@ -169,7 +169,7 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
                                     <SelectTrigger>
                                         <SelectValue placeholder="Select appointment type" />
                                     </SelectTrigger>
-                                    <SelectContent className="bg-white">
+                                    <SelectContent>
                                         {settings.appointmentTypes.map(type => (
                                             <SelectItem key={type.name} value={type.name}>{type.name}</SelectItem>
                                         ))}
@@ -213,3 +213,5 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
         </Dialog>
     );
 }
+
+    

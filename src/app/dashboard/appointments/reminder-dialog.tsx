@@ -47,3 +47,5 @@ export function ReminderDialog({ appointment, open, onOpenChange }: ReminderDial
         </Dialog>
     );
 }
+
+    

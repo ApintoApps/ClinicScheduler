@@ -39,11 +39,14 @@ const initialSettings: Settings = {
         { name: 'Review', duration: '15 mins' },
         { name: 'Laboratory', duration: '15 mins' },
         { name: 'Ultrasound', duration: '15 mins' },
+        { name: 'Check-up', duration: '20 mins' },
+        { name: 'Immunization', duration: '10 mins' },
+        { name: 'Scan', duration: '30 mins' },
     ]
 };
 
 export function useSettingsManager() {
-    const { data: settingsData, setData: setSettingsData } = useLocalStorageManager<Settings>('appSettings', []);
+    const { data: settingsData, setData: setSettingsData } = useLocalStorageManager<Settings>('appSettings', [initialSettings]);
     
     const settings = (settingsData && settingsData.length > 0) ? settingsData[0] : initialSettings;
 
@@ -63,3 +66,5 @@ export function useSettingsManager() {
         setSettings,
     };
 }
+
+    

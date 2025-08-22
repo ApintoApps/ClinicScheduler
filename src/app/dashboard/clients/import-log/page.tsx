@@ -133,7 +133,7 @@ export default function ImportLogPage() {
                             History of all bulk client imports from CSV files.
                         </CardDescription>
                     </div>
-                     <Button asChild variant="outline" size="sm" className="gap-2">
+                     <Button asChild variant="outline" size="sm" className="gap-1">
                         <Link href="/dashboard/clients">
                             <ChevronLeft className="h-4 w-4" />
                             Back to Clients
@@ -239,3 +239,5 @@ export default function ImportLogPage() {
         </>
     );
 }
+
+    

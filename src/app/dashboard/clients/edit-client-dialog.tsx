@@ -100,3 +100,5 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
     </Dialog>
   );
 }
+
+    

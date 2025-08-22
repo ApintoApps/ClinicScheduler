@@ -44,7 +44,7 @@ import {
 import Link from "next/link"
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Pie, Tooltip, Legend, CartesianGrid, Area, Cell, Sector, PieChart, AreaChart } from "recharts"
 import { useEffect, useState, useMemo } from "react";
-import { appointmentsData, initialClientsData } from "@/lib/data";
+import { useAppointmentManager } from "@/hooks/use-appointment-manager";
 import { cn, getStatusBadgeClass } from "@/lib/utils"
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -60,6 +60,7 @@ const initialChartData = [
 
 export default function Dashboard() {
   const [chartData, setChartData] = useState(initialChartData);
+  const { appointments } = useAppointmentManager();
 
   useEffect(() => {
     // Avoid hydration mismatch by generating random data on the client
@@ -77,13 +78,13 @@ export default function Dashboard() {
   const { completedAppointments, totalAppointments, dueAppointments, overdueAppointments, pendingAppointments } = useMemo(() => {
     const today = new Date();
     today.setHours(0,0,0,0);
-    const todaysAppointments = appointmentsData.filter(a => new Date(a.date).setHours(0,0,0,0) === today.getTime());
+    const todaysAppointments = appointments.filter(a => new Date(a.date).setHours(0,0,0,0) === today.getTime());
 
     const completed = todaysAppointments.filter(a => a.status === 'completed').length;
     const total = todaysAppointments.length;
-    const due = appointmentsData.filter(a => a.status === 'due').length;
-    const overdue = appointmentsData.filter(a => a.status === 'overdue').length;
-    const pending = appointmentsData.filter(a => a.status === 'pending').length;
+    const due = appointments.filter(a => a.status === 'due').length;
+    const overdue = appointments.filter(a => a.status === 'overdue').length;
+    const pending = appointments.filter(a => a.status === 'pending').length;
 
     return { 
       completedAppointments: completed, 
@@ -92,24 +93,24 @@ export default function Dashboard() {
       overdueAppointments: overdue,
       pendingAppointments: pending
     };
-  }, []);
+  }, [appointments]);
 
   const upcomingAppointments = useMemo(() => {
-    return appointmentsData
+    return appointments
       .filter(appointment => ['pending', 'due'].includes(appointment.status))
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .slice(0, 5);
-  }, []);
+  }, [appointments]);
 
   const timeSlotData = useMemo(() => {
-      const counts = appointmentsData.reduce((acc, appt) => {
+      const counts = appointments.reduce((acc, appt) => {
           acc[appt.time] = (acc[appt.time] || 0) + 1;
           return acc;
       }, {} as Record<string, number>);
       return Object.entries(counts)
           .map(([time, appointments]) => ({ time, appointments }))
           .sort((a,b) => a.time.localeCompare(b.time));
-  }, []);
+  }, [appointments]);
 
   const newClientData = useMemo(() => {
     // This is mock data for demonstration
@@ -320,3 +321,5 @@ export default function Dashboard() {
     </div>
   )
 }
+
+    

@@ -83,3 +83,5 @@ export function AddClientDialog({ onClientAdded, onDialogClose }: AddClientDialo
       </DialogContent>
   );
 }
+
+    

@@ -132,13 +132,13 @@ export default function DashboardLayout({
           </div>
           <div className="mt-auto p-4">
             <Card>
-              <CardHeader className="p-2 pt-0 md:p-4">
+              <CardHeader className="p-4 pb-2">
                 <CardTitle>Need Help?</CardTitle>
                 <CardDescription>
                   Contact support for any questions or issues you might have.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
+              <CardContent className="p-4 pt-0">
                   <Button size="sm" className="w-full" onClick={() => setSupportDialogOpen(true)}>
                     Contact Support
                   </Button>
@@ -204,7 +204,7 @@ export default function DashboardLayout({
           <div className="flex items-center gap-4">
             <ScheduleAppointmentDialog>
               <Button size="sm" className="gap-1">
-                <PlusCircle className="h-4 w-4" />
+                <PlusCircle className="h-3.5 w-3.5" />
                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                   Schedule
                 </span>
@@ -261,3 +261,5 @@ export default function DashboardLayout({
     </>
   );
 }
+
+    
