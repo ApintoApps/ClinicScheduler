@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from "react";
+import Link from 'next/link';
 import {
   MoreHorizontal,
   PlusCircle,
@@ -552,7 +553,9 @@ export default function SettingsPage() {
                                   <DropdownMenuContent align="end">
                                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                       <DropdownMenuItem onSelect={() => handleOpenEditStatusDialog(status)}>Edit Status</DropdownMenuItem>
-                                      <DropdownMenuItem>View Clients</DropdownMenuItem>
+                                      <DropdownMenuItem asChild>
+                                        <Link href={`/dashboard/clients?status=${status.name}`}>View Clients</Link>
+                                      </DropdownMenuItem>
                                       <DropdownMenuSeparator />
                                       <DropdownMenuItem className="text-destructive">Delete Status</DropdownMenuItem>
                                   </DropdownMenuContent>
@@ -717,3 +720,5 @@ export default function SettingsPage() {
     </>
   )
 }
+
+    

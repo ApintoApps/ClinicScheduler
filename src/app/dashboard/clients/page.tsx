@@ -4,6 +4,7 @@
 import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle, Upload, UploadCloud, ChevronDown, History } from "lucide-react"
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -82,6 +83,7 @@ export default function ClientsPage() {
     updateClient, 
     deleteClient 
   } = useClientManager();
+  const searchParams = useSearchParams();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -97,6 +99,13 @@ export default function ClientsPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [viewClientOpen, setViewClientOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+
+  useEffect(() => {
+    const status = searchParams.get('status');
+    if (status) {
+      setStatusFilter(status);
+    }
+  }, [searchParams]);
 
   const handleAddClient = (newClient: Client) => {
     addClient(newClient);
@@ -453,3 +462,5 @@ export default function ClientsPage() {
     </>
   );
 }
+
+    
