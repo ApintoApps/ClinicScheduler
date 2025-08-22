@@ -58,7 +58,8 @@ export const AppointmentsList = React.memo(({
   
   const formatDateWithOrdinal = (date: Date) => {
     const day = format(date, 'do');
-    return format(date, `E, ${day} MMMM, yyyy`);
+    // We need to construct the string this way because `date-fns` format string doesn't support template literals.
+    return `${format(date, 'E')}, ${day} ${format(date, 'MMMM, yyyy')}`;
   };
 
   if (appointments.length === 0) {
