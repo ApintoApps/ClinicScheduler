@@ -45,7 +45,7 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
     const [searchTerm, setSearchTerm] = useState('');
 
     useEffect(() => {
-        if (settings.appointmentTypes.length > 0) {
+        if (settings.appointmentTypes && settings.appointmentTypes.length > 0) {
             setAppointmentType(settings.appointmentTypes[0].name);
         }
     }, [settings.appointmentTypes]);
@@ -107,7 +107,7 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
 
                 setSelectedClientName(null);
                 setSelectedTime(null);
-                setAppointmentType(settings.appointmentTypes[0]?.name || null);
+                setAppointmentType(settings.appointmentTypes?.[0]?.name || null);
                 setDate(new Date());
                 setOpen(false);
             }
