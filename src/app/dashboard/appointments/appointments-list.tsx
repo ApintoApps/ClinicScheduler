@@ -72,7 +72,6 @@ export const AppointmentsList = React.memo(({
                     <div>
                       <p className="font-bold text-card-foreground">{appointment.client}</p>
                       <p className="text-sm text-muted-foreground">{appointment.phone}</p>
-                      <p className="text-sm text-muted-foreground">{format(new Date(appointment.date), "PPP")}</p>
                     </div>
                     <Badge variant="secondary">{appointment.type}</Badge>
                   </div>
