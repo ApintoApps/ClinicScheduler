@@ -52,12 +52,19 @@ const appointmentTypes = [
     { name: 'Lab Tests', duration: '15 mins' },
 ]
 
+const clientStatuses = [
+    { name: 'Active', color: 'bg-green-100 text-green-800' },
+    { name: 'Due', color: 'bg-yellow-100 text-yellow-800' },
+    { name: 'Overdue', color: 'bg-red-100 text-red-800' },
+]
+
 export default function SettingsPage() {
   return (
     <Tabs defaultValue="users">
-      <TabsList className="grid w-full grid-cols-2">
+      <TabsList className="grid w-full grid-cols-3">
         <TabsTrigger value="users">User Management</TabsTrigger>
         <TabsTrigger value="scheduling">Scheduling</TabsTrigger>
+        <TabsTrigger value="client-status">Client Status</TabsTrigger>
       </TabsList>
       <TabsContent value="users">
         <Card>
@@ -177,6 +184,46 @@ export default function SettingsPage() {
                 </CardContent>
             </Card>
         </div>
+      </TabsContent>
+      <TabsContent value="client-status">
+        <Card>
+            <CardHeader>
+                <CardTitle>Client Statuses</CardTitle>
+                <CardDescription>
+                Manage the statuses that can be assigned to clients.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Status Name</TableHead>
+                            <TableHead>Color Preview</TableHead>
+                            <TableHead><span className="sr-only">Actions</span></TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {clientStatuses.map(status => (
+                        <TableRow key={status.name}>
+                            <TableCell className="font-medium">{status.name}</TableCell>
+                            <TableCell>
+                                <Badge className={status.color}>{status.name}</Badge>
+                            </TableCell>
+                            <TableCell className="text-right">
+                                <Button variant="ghost" size="icon">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                            </TableCell>
+                        </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+                <Button size="sm" variant="outline" className="mt-4 gap-1">
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    Add New Status
+                </Button>
+            </CardContent>
+        </Card>
       </TabsContent>
     </Tabs>
   )
