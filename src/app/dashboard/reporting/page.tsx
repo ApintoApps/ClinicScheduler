@@ -256,7 +256,7 @@ export default function ReportingPage() {
                         />
                         <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm" className="h-10 gap-1 w-full sm:w-auto">
+                            <Button variant="outline" size="sm" className="gap-1 w-full sm:w-auto">
                             <ListFilter className="h-3.5 w-3.5" />
                             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                                 Filter
@@ -278,7 +278,7 @@ export default function ReportingPage() {
                             ))}
                         </DropdownMenuContent>
                         </DropdownMenu>
-                        <Button size="sm" variant="outline" className="h-10 gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredClients, 'client_report')}>
+                        <Button size="sm" variant="outline" className="gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredClients, 'client_report')}>
                             <FileDown className="h-3.5 w-3.5" />
                             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                         </Button>
@@ -378,7 +378,7 @@ export default function ReportingPage() {
                                 </Popover>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                        <Button variant="outline" size="sm" className="h-10 gap-1 w-full sm:w-auto">
+                                        <Button variant="outline" size="sm" className="gap-1 w-full sm:w-auto">
                                         <ListFilter className="h-3.5 w-3.5" />
                                         <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                                             Filter
@@ -413,7 +413,7 @@ export default function ReportingPage() {
                                         ))}
                                     </DropdownMenuContent>
                                 </DropdownMenu>
-                                <Button size="sm" variant="outline" className="h-10 gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredAppointments, 'appointment_report')}>
+                                <Button size="sm" variant="outline" className="gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredAppointments, 'appointment_report')}>
                                     <FileDown className="h-3.5 w-3.5" />
                                     <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                                 </Button>
@@ -478,7 +478,7 @@ export default function ReportingPage() {
                             />
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" size="sm" className="h-10 gap-1 w-full sm:w-auto">
+                                    <Button variant="outline" size="sm" className="gap-1 w-full sm:w-auto">
                                     <ListFilter className="h-3.5 w-3.5" />
                                     <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                                         Filter
@@ -513,7 +513,7 @@ export default function ReportingPage() {
                                     ))}
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <Button size="sm" variant="outline" className="h-10 gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredUsers, 'user_report')}>
+                            <Button size="sm" variant="outline" className="gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredUsers, 'user_report')}>
                                 <FileDown className="h-3.5 w-3.5" />
                                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                             </Button>
