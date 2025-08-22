@@ -46,6 +46,7 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Pie, Tooltip, Legend,
 import { useEffect, useState, useMemo } from "react";
 import { appointmentsData, initialClientsData } from "@/lib/data";
 import { cn, getStatusBadgeClass } from "@/lib/utils"
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const initialChartData = [
   { name: "Mon", total: 0 },
@@ -213,7 +214,7 @@ export default function Dashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="pl-2">
-             <ResponsiveContainer width="100%" height={350}>
+             <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={chartData}>
                   <XAxis
                     dataKey="name"
@@ -234,7 +235,7 @@ export default function Dashboard() {
               </ResponsiveContainer>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="h-[345px] flex flex-col">
           <CardHeader className="flex flex-row items-center">
             <div className="grid gap-2">
               <CardTitle>Upcoming</CardTitle>
@@ -249,24 +250,26 @@ export default function Dashboard() {
               </Link>
             </Button>
           </CardHeader>
-          <CardContent className="grid gap-3">
-            {upcomingAppointments.map((appointment) => (
-              <div key={appointment.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                <div className="flex items-center gap-3">
-                  <Avatar className="hidden h-9 w-9 sm:flex">
-                    <AvatarImage src={`https://placehold.co/40x40.png?text=${appointment.client.charAt(0)}`} alt="Avatar" />
-                    <AvatarFallback>{appointment.client.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div className="grid gap-0.5">
-                    <p className="text-sm font-medium leading-none">{appointment.client}</p>
-                    <p className="text-xs text-muted-foreground">{appointment.type}</p>
+          <CardContent className="grid gap-3 flex-grow">
+            <ScrollArea className="h-full">
+              {upcomingAppointments.map((appointment) => (
+                <div key={appointment.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg mb-2">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="hidden h-9 w-9 sm:flex">
+                      <AvatarImage src={`https://placehold.co/40x40.png?text=${appointment.client.charAt(0)}`} alt="Avatar" />
+                      <AvatarFallback>{appointment.client.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div className="grid gap-0.5">
+                      <p className="text-sm font-medium leading-none">{appointment.client}</p>
+                      <p className="text-xs text-muted-foreground">{appointment.type}</p>
+                    </div>
                   </div>
+                  <Badge variant={getStatusBadgeVariant(appointment.status)} className={cn('text-xs', getStatusBadgeClass(appointment.status))}>
+                      {appointment.status}
+                  </Badge>
                 </div>
-                 <Badge variant={getStatusBadgeVariant(appointment.status)} className={cn('text-xs', getStatusBadgeClass(appointment.status))}>
-                    {appointment.status}
-                </Badge>
-              </div>
-            ))}
+              ))}
+            </ScrollArea>
           </CardContent>
         </Card>
       </div>
@@ -317,3 +320,5 @@ export default function Dashboard() {
     </div>
   )
 }
+
+    
