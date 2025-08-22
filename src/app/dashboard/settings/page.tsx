@@ -118,6 +118,9 @@ export default function SettingsPage() {
   const [typeToDelete, setTypeToDelete] = useState<AppointmentType | null>(null);
   const [deleteTypeConfirmOpen, setDeleteTypeConfirmOpen] = useState(false);
 
+  // In a real application, you would get the current user from your auth context.
+  const currentUser = { name: "Admin User" };
+
   const handleSchedulingLimitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setSchedulingLimits(prev => ({ ...prev, [id]: value }));
@@ -277,7 +280,13 @@ export default function SettingsPage() {
                              </DropdownMenuSub>
                             <DropdownMenuItem>Change Role</DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-destructive" onSelect={() => openDeleteDialog(user)}>Delete User</DropdownMenuItem>
+                            <DropdownMenuItem 
+                                className="text-destructive" 
+                                onSelect={() => openDeleteDialog(user)}
+                                disabled={user.name === currentUser.name}
+                            >
+                                Delete User
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                     </TableCell>
