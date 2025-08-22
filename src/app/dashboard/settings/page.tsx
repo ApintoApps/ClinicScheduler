@@ -368,7 +368,7 @@ export default function SettingsPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {settings.appointmentTypes.map(type => (
+                                {(settings.appointmentTypes || []).map(type => (
                                 <TableRow key={type.name}>
                                     <TableCell className="font-medium">{type.name}</TableCell>
                                     <TableCell>{type.duration}</TableCell>
@@ -603,3 +603,5 @@ export default function SettingsPage() {
     </>
   )
 }
+
+    
