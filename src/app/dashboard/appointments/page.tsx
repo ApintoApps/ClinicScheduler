@@ -29,6 +29,16 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import {
@@ -117,6 +127,9 @@ export default function AppointmentsPage() {
   const [date, setDate] = useState<Date>(new Date());
   const [appointmentType, setAppointmentType] = useState<string | null>(null);
 
+  const [appointmentToDelete, setAppointmentToDelete] = useState<AppointmentType | null>(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+
   const handleEditOpen = (appointment: AppointmentType) => {
     setEditingAppointment(appointment);
     setSelectedClient(appointment.client);
@@ -155,6 +168,29 @@ export default function AppointmentsPage() {
     }
     setEditDialogOpen(false);
     setEditingAppointment(null);
+  };
+
+  const openDeleteDialog = (appointment: AppointmentType) => {
+    setAppointmentToDelete(appointment);
+    setDeleteConfirmOpen(true);
+  };
+
+  const handleDeleteAppointment = () => {
+    if (appointmentToDelete) {
+        const updatedAppointments = appointments.filter(appt => 
+            appt.phone !== appointmentToDelete.phone || 
+            appt.date !== appointmentToDelete.date ||
+            appt.time !== appointmentToDelete.time
+        );
+        setAppointments(updatedAppointments);
+        setDeleteConfirmOpen(false);
+        setAppointmentToDelete(null);
+        toast({
+            title: "Appointment Cancelled",
+            description: `The appointment for ${appointmentToDelete.client} has been cancelled.`,
+            variant: "destructive",
+        });
+    }
   };
 
   const filteredAppointments = useMemo(() => {
@@ -397,7 +433,7 @@ export default function AppointmentsPage() {
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                 <DropdownMenuItem onSelect={() => handleEditOpen(appointment)}>Edit</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => handleClientDetailsOpen(appointment)}>Client Details</DropdownMenuItem>
-                                <DropdownMenuItem className="text-destructive">Cancel Appointment</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => openDeleteDialog(appointment)} className="text-destructive">Cancel Appointment</DropdownMenuItem>
                             </DropdownMenuContent>
                            </DropdownMenu>
                         </div>
@@ -575,6 +611,21 @@ export default function AppointmentsPage() {
             </DialogFooter>
         </DialogContent>
     </Dialog>
+
+    <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Are you sure you want to cancel this appointment?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This action cannot be undone. This will permanently remove the appointment for <strong>{appointmentToDelete?.client}</strong> on {appointmentToDelete && format(appointmentToDelete.date, 'PPP')} at {appointmentToDelete?.time}.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setDeleteConfirmOpen(false)}>Back</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteAppointment}>Cancel Appointment</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
     </>
   )
 }
