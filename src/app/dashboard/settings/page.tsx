@@ -5,7 +5,8 @@ import { useState } from "react";
 import {
   MoreHorizontal,
   PlusCircle,
-  Palette
+  Palette,
+  Clock
 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -66,6 +67,7 @@ import {
 import { usersData, type User } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Switch } from "@/components/ui/switch";
 
 type AppointmentType = {
     name: string;
@@ -99,6 +101,17 @@ const statusColorClasses = [
     'bg-teal-100 text-teal-800',
 ];
 
+const allTimeSlots = [
+    "8:00 AM - 9:00 AM",
+    "9:00 AM - 10:00 AM",
+    "10:00 AM - 11:00 AM",
+    "11:00 AM - 12:00 PM",
+    "12:00 PM - 1:00 PM",
+    "1:00 PM - 2:00 PM",
+    "2:00 PM - 3:00 PM",
+    "3:00 PM - 4:00 PM",
+    "4:00 PM - 5:00 PM",
+];
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -117,6 +130,10 @@ export default function SettingsPage() {
   const [editTypeDialogOpen, setEditTypeDialogOpen] = useState(false);
   const [typeToDelete, setTypeToDelete] = useState<AppointmentType | null>(null);
   const [deleteTypeConfirmOpen, setDeleteTypeConfirmOpen] = useState(false);
+
+  const [availableTimeSlots, setAvailableTimeSlots] = useState<Record<string, boolean>>(
+    allTimeSlots.reduce((acc, slot) => ({ ...acc, [slot]: true }), {})
+  );
 
   // In a real application, you would get the current user from your auth context.
   const currentUser = { email: "jakjoejoe@gmail.com" };
@@ -222,6 +239,23 @@ export default function SettingsPage() {
       }
   }
 
+  const handleTimeSlotToggle = (slot: string) => {
+    setAvailableTimeSlots(prev => ({
+        ...prev,
+        [slot]: !prev[slot]
+    }));
+  };
+
+  const handleSaveAvailableHours = () => {
+    // In a real app, you would save this to a database
+    console.log("Saving available hours:", availableTimeSlots);
+    toast({
+        title: "Settings Saved",
+        description: "Available hours have been updated.",
+        variant: "success",
+    });
+};
+
   return (
     <>
     <Card>
@@ -304,8 +338,7 @@ export default function SettingsPage() {
           </Card>
         </TabsContent>
         <TabsContent value="scheduling">
-          <Card>
-             <CardContent className="pt-6 grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-2 gap-6">
                 <Card>
                     <CardHeader>
                         <CardTitle>Scheduling Limits</CardTitle>
@@ -397,8 +430,35 @@ export default function SettingsPage() {
                         </Dialog>
                     </CardContent>
                 </Card>
-              </CardContent>
-          </Card>
+          </div>
+          <div className="mt-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Available Hours</CardTitle>
+                    <CardDescription>
+                        Toggle which time slots are available for booking appointments.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {allTimeSlots.map(slot => (
+                        <div key={slot} className="flex items-center justify-between p-3 border rounded-md">
+                            <div className="flex items-center gap-2">
+                                <Clock className="h-4 w-4 text-muted-foreground" />
+                                <Label htmlFor={slot} className="font-normal">{slot}</Label>
+                            </div>
+                            <Switch
+                                id={slot}
+                                checked={availableTimeSlots[slot]}
+                                onCheckedChange={() => handleTimeSlotToggle(slot)}
+                            />
+                        </div>
+                    ))}
+                </CardContent>
+                <CardFooter>
+                    <Button onClick={handleSaveAvailableHours}>Save Available Hours</Button>
+                </CardFooter>
+            </Card>
+          </div>
         </TabsContent>
         <TabsContent value="client-status">
           <Card>
@@ -554,5 +614,3 @@ export default function SettingsPage() {
     </>
   )
 }
-
-    
