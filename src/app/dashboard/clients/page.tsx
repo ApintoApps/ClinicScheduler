@@ -1,7 +1,7 @@
 
 'use client';
 
-import { MoreHorizontal, PlusCircle, Search } from "lucide-react"
+import { MoreHorizontal, PlusCircle, Search, Eye } from "lucide-react"
 import { useState, useMemo } from "react";
 
 import { Badge } from "@/components/ui/badge"
@@ -47,7 +47,17 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Image from "next/image"
 
-const initialClients = [
+type Client = {
+    name: string;
+    phone: string;
+    address: string;
+    gestationalAge: string;
+    status: string;
+    avatar: string;
+};
+
+
+const initialClients: Client[] = [
   {
     name: "Afi Mawuli",
     phone: "024 123 4567",
@@ -96,6 +106,8 @@ export default function ClientsPage() {
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const [viewClientOpen, setViewClientOpen] = useState(false);
   const [newClient, setNewClient] = useState({
     name: '',
     phone: '',
@@ -138,8 +150,14 @@ export default function ClientsPage() {
     });
   }, [clients, searchTerm, statusFilter]);
 
+  const handleViewClient = (client: Client) => {
+    setSelectedClient(client);
+    setViewClientOpen(true);
+  };
+
 
   return (
+    <>
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between gap-4">
@@ -242,20 +260,26 @@ export default function ClientsPage() {
                 <TableCell className="hidden md:table-cell">{client.address}</TableCell>
                 <TableCell className="hidden md:table-cell">{client.gestationalAge}</TableCell>
                 <TableCell>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button aria-haspopup="true" size="icon" variant="ghost">
-                        <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Toggle menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem>Edit</DropdownMenuItem>
-                      <DropdownMenuItem>View Appointments</DropdownMenuItem>
-                      <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <div className="flex items-center gap-2">
+                    <Button aria-haspopup="true" size="icon" variant="ghost" onClick={() => handleViewClient(client)}>
+                      <Eye className="h-4 w-4" />
+                      <span className="sr-only">View client</span>
+                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button aria-haspopup="true" size="icon" variant="ghost">
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">Toggle menu</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem>View Appointments</DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
@@ -268,5 +292,45 @@ export default function ClientsPage() {
         </div>
       </CardFooter>
     </Card>
-  )
+
+    <Dialog open={viewClientOpen} onOpenChange={setViewClientOpen}>
+        <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+                <DialogTitle>Client Details</DialogTitle>
+                <DialogDescription>
+                    Full information for {selectedClient?.name}.
+                </DialogDescription>
+            </DialogHeader>
+            {selectedClient && (
+                <div className="grid gap-4 py-4">
+                    <div className="flex items-center gap-4">
+                         <Image src={selectedClient.avatar} alt={selectedClient.name} width={80} height={80} className="rounded-full" data-ai-hint="woman portrait" />
+                         <div>
+                            <h3 className="text-lg font-bold">{selectedClient.name}</h3>
+                            <p className="text-sm text-muted-foreground">{selectedClient.phone}</p>
+                         </div>
+                    </div>
+                    <div className="space-y-2">
+                        <p><strong>Status:</strong> <Badge variant={
+                            selectedClient.status === "Active" ? "secondary" :
+                            selectedClient.status === "Due" ? "default" :
+                            "destructive"
+                            } className={
+                            selectedClient.status === "Active" ? 'bg-green-100 text-green-800' :
+                            selectedClient.status === "Due" ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-red-100 text-red-800'
+                            }>{selectedClient.status}</Badge>
+                        </p>
+                        <p><strong>Address:</strong> {selectedClient.address}</p>
+                        <p><strong>Gestational Age:</strong> {selectedClient.gestationalAge}</p>
+                    </div>
+                </div>
+            )}
+            <DialogFooter>
+                <Button variant="outline" onClick={() => setViewClientOpen(false)}>Close</Button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
+    </>
+  );
 }
