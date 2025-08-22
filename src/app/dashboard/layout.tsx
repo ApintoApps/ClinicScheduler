@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import Link from 'next/link';
@@ -18,11 +17,6 @@ import {
   Clock,
   Calendar as CalendarIcon,
   LifeBuoy,
-  Wand2,
-  Loader2,
-  Mail,
-  MessageSquare,
-  Phone,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -47,73 +41,15 @@ import Image from 'next/image';
 import { AppLogo } from '@/components/app-logo';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { Dialog, DialogContent, DialogTrigger, DialogClose, DialogPortal, DialogTitle, DialogHeader, DialogFooter, DialogDescription } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { useState, useMemo } from 'react';
 import { format } from 'date-fns';
-import { Separator } from '@/components/ui/separator';
-import { appointmentsData, usersData } from '@/lib/data';
+import { usersData } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
-import { AddClientDialog } from '@/app/dashboard/clients/add-client-dialog';
-import type { Client } from '@/lib/data';
-import { Textarea } from '@/components/ui/textarea';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { polishSupportRequest } from '@/ai/flows/support-request-flow';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { SupportDialog } from '@/components/support-dialog';
+import { ScheduleAppointmentDialog } from '@/components/schedule-appointment-dialog';
 
-const initialClientList = [
-    {
-        name: "Mary Asante",
-        phone: "233241234567",
-        address: "Kumasi, Ashanti Region",
-        gestationalAge: "34 weeks",
-        status: "Active",
-        avatar: "https://placehold.co/40x40.png?text=MA"
-    },
-    {
-        name: "Grace Osei",
-        phone: "233244567890",
-        address: "Accra, Greater Accra",
-        gestationalAge: "28 weeks",
-        status: "Active",
-        avatar: "https://placehold.co/40x40.png?text=GO"
-    },
-    {
-        name: "Efua Asare",
-        phone: "233209876543",
-        address: "Ho, Volta Region",
-        gestationalAge: "30 weeks",
-        status: "Active",
-        avatar: "https://placehold.co/40x40.png?text=EA"
-    },
-    {
-        name: "Akosua Mensah",
-        phone: "233201112233",
-        address: "Takoradi, Western Region",
-        gestationalAge: "36 weeks",
-        status: "Active",
-        avatar: "https://placehold.co/40x40.png?text=AM"
-    },
-    {
-        name: "Yaa Boateng",
-        phone: "233554443322",
-        address: "Cape Coast, Central Region",
-        gestationalAge: "32 weeks",
-        status: "Active",
-        avatar: "https://placehold.co/40x40.png?text=YB"
-    },
-];
-
-const timeSlots = [
-  { time: "8:00 AM - 9:00 AM", available: 1, capacity: 3 },
-  { time: "9:00 AM - 10:00 AM", available: 3, capacity: 3 },
-  { time: "10:00 AM - 11:00 AM", available: 3, capacity: 3 },
-  { time: "11:00 AM - 12:00 PM", available: 2, capacity: 3 },
-  { time: "12:00 PM - 1:00 PM", available: 0, capacity: 3 },
-];
 
 export default function DashboardLayout({
   children,
@@ -121,123 +57,13 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { toast } = useToast();
-  const [appointments, setAppointments] = useState(appointmentsData);
-  const [open, setOpen] = useState(false);
-  const [clientList, setClientList] = useState(initialClientList);
-  const [addClientDialogOpen, setAddClientDialogOpen] = useState(false);
-
-  const [selectedClient, setSelectedClient] = useState<string | null>(null);
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
-  const [appointmentType, setAppointmentType] = useState<string | null>('Review');
-  const [date, setDate] = useState<Date>(new Date());
-  
   const [supportDialogOpen, setSupportDialogOpen] = useState(false);
-  const [supportDescription, setSupportDescription] = useState('');
-  const [polishedDescription, setPolishedDescription] = useState('');
-  const [contactMethod, setContactMethod] = useState('email');
-  const [isPolishing, setIsPolishing] = useState(false);
-  const [isSending, setIsSending] = useState(false);
   
   // Hardcoded current user for demonstration purposes
   const currentUser = useMemo(() => usersData.find(u => u.email.toLowerCase() === 'jakjoejoe@gmail.com'), []);
   const userFirstName = currentUser?.name.split(' ')[0];
   const userAvatarText = currentUser?.name.split(' ').map(n => n[0]).join('').toUpperCase();
 
-
-  const handleClientAdded = (newClient: Client) => {
-    setClientList(prev => [...prev, newClient]);
-    setSelectedClient(newClient.name);
-    setAddClientDialogOpen(false); // Close the add client dialog
-    setOpen(true); // Re-open the schedule appointment dialog
-  };
-
-  const handleBookAppointment = () => {
-    if (selectedClient && selectedTime && appointmentType && date) {
-      const clientData = clientList.find(c => c.name === selectedClient);
-      if (clientData) {
-        const newAppointment = {
-          client: clientData.name,
-          phone: clientData.phone,
-          time: selectedTime,
-          type: appointmentType,
-          status: 'pending', 
-        };
-        // This is a temporary solution. In a real app, you'd call an API.
-        // For now, we'll just log it and show a toast.
-        console.log("New Appointment Booked:", newAppointment);
-        
-        // You might want to update a global state or refetch appointments here.
-        // For this example, let's just show a success message.
-        toast({
-          title: "Appointment Booked!",
-          description: `${clientData.name}'s ${appointmentType} is scheduled for ${selectedTime} on ${format(date, "PPP")}.`,
-          variant: 'success',
-        });
-
-        // Reset form and close dialog
-        setSelectedClient(null);
-        setSelectedTime(null);
-        setAppointmentType('Review');
-        setDate(new Date());
-        setOpen(false);
-      }
-    } else {
-        toast({
-            title: "Incomplete Information",
-            description: "Please select a client, date, time, and appointment type.",
-            variant: "destructive",
-        });
-    }
-  };
-
-  const handlePolishRequest = async () => {
-    if (!supportDescription) return;
-    setIsPolishing(true);
-    try {
-      const result = await polishSupportRequest({ description: supportDescription });
-      setPolishedDescription(result.polishedDescription);
-    } catch (error) {
-      console.error(error);
-      toast({
-        title: "AI Polish Failed",
-        description: "Could not polish the message. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsPolishing(false);
-    }
-  };
-
-  const handleSendSupportRequest = async () => {
-    const finalDescription = polishedDescription || supportDescription;
-    if (!finalDescription) {
-      toast({
-        title: "Cannot Send",
-        description: "Please enter a description of your issue.",
-        variant: "destructive",
-      });
-      return;
-    }
-    setIsSending(true);
-    // In a real app, you would integrate with an email/SMS service here.
-    // For now, we simulate the sending process.
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    console.log("Support Request Sent:", {
-      description: finalDescription,
-      contactMethod,
-    });
-    
-    setIsSending(false);
-    setSupportDialogOpen(false);
-    setSupportDescription('');
-    setPolishedDescription('');
-    toast({
-      title: "Support Request Sent!",
-      description: "Our team will get back to you shortly.",
-      variant: 'success',
-    });
-  };
 
   const navItems = [
     { href: '/dashboard', icon: Home, label: 'Dashboard' },
@@ -304,7 +130,6 @@ export default function DashboardLayout({
             </nav>
           </div>
           <div className="mt-auto p-4">
-           <Dialog open={supportDialogOpen} onOpenChange={setSupportDialogOpen}>
             <Card>
               <CardHeader className="p-2 pt-0 md:p-4">
                 <CardTitle>Need Help?</CardTitle>
@@ -313,75 +138,11 @@ export default function DashboardLayout({
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
-                  <DialogTrigger asChild>
-                    <Button size="sm" className="w-full">
-                      Contact Support
-                    </Button>
-                  </DialogTrigger>
+                  <Button size="sm" className="w-full" onClick={() => setSupportDialogOpen(true)}>
+                    Contact Support
+                  </Button>
               </CardContent>
             </Card>
-              <DialogContent className="sm:max-w-[520px]">
-                <DialogHeader>
-                  <DialogTitle>Contact Support</DialogTitle>
-                  <DialogDescription>
-                    Describe your issue below. Use our AI to polish your request for a faster resolution.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="grid gap-2">
-                    <Label htmlFor="support-description">Brief Description</Label>
-                    <Textarea
-                      id="support-description"
-                      placeholder="e.g., 'The client table isn't updating after I add a new person.'"
-                      value={supportDescription}
-                      onChange={(e) => setSupportDescription(e.target.value)}
-                    />
-                  </div>
-                  <Button variant="outline" onClick={handlePolishRequest} disabled={!supportDescription || isPolishing}>
-                     {isPolishing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-                     Polish with AI
-                  </Button>
-                  {polishedDescription && (
-                    <div className="grid gap-2">
-                       <Label>Polished Description</Label>
-                       <Textarea
-                         readOnly
-                         value={polishedDescription}
-                         className="bg-muted"
-                         rows={4}
-                       />
-                    </div>
-                  )}
-                  <div className="grid gap-2">
-                    <Label>Preferred Contact Method</Label>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <Button variant={contactMethod === 'email' ? 'default' : 'outline'} className="flex flex-col h-20 gap-1" onClick={() => setContactMethod('email')}>
-                            <Mail className="h-6 w-6" />
-                            <span className="text-xs">Email</span>
-                            <span className="text-xs font-normal text-muted-foreground">jakjoejoe@gmail.com</span>
-                        </Button>
-                        <Button variant={contactMethod === 'sms' ? 'default' : 'outline'} className="flex flex-col h-20 gap-1" onClick={() => setContactMethod('sms')}>
-                            <MessageSquare className="h-6 w-6" />
-                            <span className="text-xs">SMS</span>
-                            <span className="text-xs font-normal text-muted-foreground">233242737120</span>
-                        </Button>
-                        <Button variant={contactMethod === 'whatsapp' ? 'default' : 'outline'} className="flex flex-col h-20 gap-1" onClick={() => setContactMethod('whatsapp')}>
-                            <Phone className="h-6 w-6" />
-                            <span className="text-xs">WhatsApp</span>
-                            <span className="text-xs font-normal text-muted-foreground">233242737120</span>
-                        </Button>
-                    </div>
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setSupportDialogOpen(false)}>Cancel</Button>
-                  <Button onClick={handleSendSupportRequest} disabled={isSending}>
-                     {isSending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                     Send Request
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
           </div>
         </div>
       </div>
@@ -439,6 +200,14 @@ export default function DashboardLayout({
                 <p className="text-muted-foreground">{pageInfo.description}</p>
              </div>
           </div>
+
+          <ScheduleAppointmentDialog>
+            <Button size="icon">
+              <PlusCircle className="h-4 w-4" />
+              <span className="sr-only">Schedule Appointment</span>
+            </Button>
+          </ScheduleAppointmentDialog>
+          
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="flex items-center gap-2 rounded-full p-1 pr-3">
@@ -483,9 +252,8 @@ export default function DashboardLayout({
         </main>
       </div>
     </div>
-     <Dialog open={addClientDialogOpen} onOpenChange={(isOpen) => { setAddClientDialogOpen(isOpen); if (!isOpen) setOpen(true); }}>
-        <AddClientDialog onClientAdded={handleClientAdded} onDialogClose={() => { setAddClientDialogOpen(false); setOpen(true); }} />
-     </Dialog>
+    
+    <SupportDialog open={supportDialogOpen} onOpenChange={setSupportDialogOpen} />
     </>
   );
 }

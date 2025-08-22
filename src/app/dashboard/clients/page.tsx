@@ -1,7 +1,7 @@
 
 'use client';
 
-import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle, Upload, UploadCloud, Download, ChevronDown, History } from "lucide-react"
+import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle, Upload, UploadCloud, ChevronDown, History } from "lucide-react"
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 
@@ -37,11 +37,6 @@ import {
 } from "@/components/ui/select"
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
 import {
@@ -56,14 +51,15 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input"
 import Image from "next/image"
-import { initialClientsData, type ImportLogEntry } from "@/lib/data";
-import { EditClientDialog } from "./edit-client-dialog";
 import type { Client } from "@/lib/data";
+import { EditClientDialog } from "./edit-client-dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
 import { AddClientDialog } from "./add-client-dialog";
 import { BulkAddClientsDialog } from "./bulk-add-clients-dialog";
-import { useToast } from "@/hooks/use-toast";
+import { useClientManager } from "@/hooks/use-client-manager";
+import { ClientDetailsDialog } from "@/components/client-details-dialog";
+import { getStatusBadgeClass } from "@/lib/utils";
 
 
 type SortConfig = {
@@ -79,93 +75,43 @@ type GestationalAgeFilter = {
 
 
 export default function ClientsPage() {
-  const [clients, setClients] = useState(initialClientsData);
+  const { 
+    clients, 
+    addClient, 
+    addBulkClients, 
+    updateClient, 
+    deleteClient 
+  } = useClientManager();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [gestationalAgeFilter, setGestationalAgeFilter] = useState<GestationalAgeFilter>({ condition: 'equals', value1: '', value2: ''});
   const [sortConfig, setSortConfig] = useState<SortConfig>(null);
-  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
-  const [viewClientOpen, setViewClientOpen] = useState(false);
+  
+  const [selectedClientForView, setSelectedClientForView] = useState<Client | null>(null);
   const [editingClient, setEditingClient] = useState<Client | null>(null);
-  const [editOpen, setEditOpen] = useState(false);
   const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+
   const [addClientDialogOpen, setAddClientDialogOpen] = useState(false);
   const [bulkAddDialogOpen, setBulkAddDialogOpen] = useState(false);
-  const { toast } = useToast();
-
-  useEffect(() => {
-    // This is a way to listen for updates from other components like the review dialog
-    const handleStorageChange = () => {
-      const allClients = localStorage.getItem('allClients');
-      if (allClients) {
-        setClients(JSON.parse(allClients));
-      }
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    // Initial load
-    const allClients = localStorage.getItem('allClients');
-    if (allClients) {
-        setClients(JSON.parse(allClients));
-    } else {
-        localStorage.setItem('allClients', JSON.stringify(initialClientsData));
-    }
-
-    return () => window.removeEventListener('storage', handleStorageChange);
-  }, []);
-
-  const updateClientsInStorage = (updatedClients: Client[]) => {
-      setClients(updatedClients);
-      localStorage.setItem('allClients', JSON.stringify(updatedClients));
-      // Dispatch a custom event to notify other components if needed
-      window.dispatchEvent(new Event('storage'));
-  }
-
+  const [editOpen, setEditOpen] = useState(false);
+  const [viewClientOpen, setViewClientOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
   const handleAddClient = (newClient: Client) => {
-    const updatedClients = [...clients, newClient];
-    updateClientsInStorage(updatedClients);
+    addClient(newClient);
     setAddClientDialogOpen(false);
   }
 
-  const handleBulkAddClients = (newClients: Client[], fileName: string, incompleteCount: number, importId: string) => {
-    const newClientsWithAvatars = newClients.map(client => {
-        if (!client.name) return { ...client, avatar: 'https://placehold.co/40x40.png' };
-        const avatarText = client.name.split(' ').map(n => n[0]).join('').toUpperCase();
-        return { ...client, avatar: `https://placehold.co/40x40.png?text=${avatarText}` };
-    });
-    
-    if (newClientsWithAvatars.length > 0) {
-        const updatedClients = [...clients, ...newClientsWithAvatars];
-        updateClientsInStorage(updatedClients);
-    }
-    
-    // Create a new log entry
-    const logEntry: ImportLogEntry = {
-        id: importId,
-        date: new Date(),
-        fileName,
-        successfulImports: newClients.length,
-        incompleteRecords: incompleteCount,
-    };
-    
-    const currentLog = JSON.parse(localStorage.getItem('importLog') || '[]');
-    const newLog = [logEntry, ...currentLog];
-    localStorage.setItem('importLog', JSON.stringify(newLog));
-  }
-
   const handleUpdateClient = (updatedClient: Client) => {
-    const updatedClients = clients.map(client => client.phone === updatedClient.phone ? updatedClient : client)
-    updateClientsInStorage(updatedClients);
+    updateClient(updatedClient);
     setEditOpen(false);
     setEditingClient(null);
   }
 
   const handleDeleteClient = () => {
     if (clientToDelete) {
-        const updatedClients = clients.filter(client => client.phone !== clientToDelete.phone);
-        updateClientsInStorage(updatedClients);
+        deleteClient(clientToDelete.phone);
         setDeleteConfirmOpen(false);
         setClientToDelete(null);
     }
@@ -180,6 +126,11 @@ export default function ClientsPage() {
     setEditingClient({ ...client });
     setEditOpen(true);
   }
+
+  const handleViewClient = (client: Client) => {
+    setSelectedClientForView(client);
+    setViewClientOpen(true);
+  };
 
   const sortedClients = useMemo(() => {
     let sortableClients = [...clients];
@@ -242,11 +193,6 @@ export default function ClientsPage() {
       return <ArrowUpDown className="h-4 w-4 ml-2 opacity-50" />;
     }
     return sortConfig.direction === 'ascending' ? '▲' : '▼';
-  };
-
-  const handleViewClient = (client: Client) => {
-    setSelectedClient(client);
-    setViewClientOpen(true);
   };
 
   const resetGestationalAgeFilter = () => {
@@ -366,7 +312,7 @@ export default function ClientsPage() {
                 </DropdownMenu>
 
                 <Dialog open={bulkAddDialogOpen} onOpenChange={setBulkAddDialogOpen}>
-                    <BulkAddClientsDialog onClientsAdded={handleBulkAddClients} onDialogClose={() => setBulkAddDialogOpen(false)} />
+                    <BulkAddClientsDialog onClientsAdded={addBulkClients} onDialogClose={() => setBulkAddDialogOpen(false)} />
                 </Dialog>
 
                 <Dialog open={addClientDialogOpen} onOpenChange={setAddClientDialogOpen}>
@@ -435,15 +381,7 @@ export default function ClientsPage() {
                 <TableCell className="hidden md:table-cell">{client.address}</TableCell>
                 <TableCell className="hidden md:table-cell">{client.gestationalAge}</TableCell>
                 <TableCell>
-                  <Badge variant={
-                    client.status === "Active" ? "secondary" :
-                    client.status === "Due" ? "default" :
-                    "destructive"
-                  } className={
-                    client.status === "Active" ? 'bg-green-100 text-green-800' :
-                    client.status === "Due" ? 'bg-yellow-100 text-yellow-800' :
-                    'bg-red-100 text-red-800'
-                  }>
+                  <Badge variant="outline" className={getStatusBadgeClass(client.status)}>
                     {client.status}
                   </Badge>
                 </TableCell>
@@ -481,47 +419,12 @@ export default function ClientsPage() {
       </CardFooter>
     </Card>
 
-    {/* View Client Dialog */}
-    <Dialog open={viewClientOpen} onOpenChange={setViewClientOpen}>
-        <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-                <DialogTitle>Client Details</DialogTitle>
-                <DialogDescription>
-                    Full information for {selectedClient?.name}.
-                </DialogDescription>
-            </DialogHeader>
-            {selectedClient && (
-                <div className="grid gap-4 py-4">
-                    <div className="flex items-center gap-4">
-                         <Image src={selectedClient.avatar} alt={selectedClient.name} width={80} height={80} className="rounded-full" data-ai-hint="woman portrait" />
-                         <div>
-                            <h3 className="text-lg font-bold">{selectedClient.name}</h3>
-                            <p className="text-sm text-muted-foreground">{selectedClient.phone}</p>
-                         </div>
-                    </div>
-                    <div className="space-y-2">
-                        <p><strong>Status:</strong> <Badge variant={
-                            selectedClient.status === "Active" ? "secondary" :
-                            selectedClient.status === "Due" ? "default" :
-                            "destructive"
-                            } className={
-                            selectedClient.status === "Active" ? 'bg-green-100 text-green-800' :
-                            selectedClient.status === "Due" ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-red-100 text-red-800'
-                            }>{selectedClient.status}</Badge>
-                        </p>
-                        <p><strong>Address:</strong> {selectedClient.address}</p>
-                        <p><strong>Gest. Age:</strong> {selectedClient.gestationalAge}</p>
-                    </div>
-                </div>
-            )}
-            <DialogFooter>
-                <Button variant="outline" onClick={() => setViewClientOpen(false)}>Close</Button>
-            </DialogFooter>
-        </DialogContent>
-    </Dialog>
+    <ClientDetailsDialog
+        client={selectedClientForView}
+        open={viewClientOpen}
+        onOpenChange={setViewClientOpen}
+    />
 
-    {/* Edit Client Dialog */}
     <EditClientDialog 
         client={editingClient} 
         open={editOpen}
@@ -529,7 +432,6 @@ export default function ClientsPage() {
         onClientUpdated={handleUpdateClient}
     />
 
-    {/* Delete Confirmation Dialog */}
     <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
         <AlertDialogContent>
             <AlertDialogHeader>

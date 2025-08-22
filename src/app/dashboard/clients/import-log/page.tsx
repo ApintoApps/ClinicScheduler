@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -25,6 +25,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { useClientManager } from '@/hooks/use-client-manager';
 
 export default function ImportLogPage() {
     const [importLog, setImportLog] = useState<ImportLogEntry[]>([]);
@@ -34,12 +35,11 @@ export default function ImportLogPage() {
     const { toast } = useToast();
     const [logToDelete, setLogToDelete] = useState<ImportLogEntry | null>(null);
     const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+    const { addClient } = useClientManager();
     
     useEffect(() => {
-        // Load log from localStorage on mount
         const savedLog = localStorage.getItem('importLog');
         if (savedLog) {
-            // Need to parse dates back to Date objects
             const parsedLog = JSON.parse(savedLog).map((entry: ImportLogEntry) => ({
                 ...entry,
                 date: new Date(entry.date),
@@ -62,10 +62,11 @@ export default function ImportLogPage() {
         }
     };
 
-    const handleReviewComplete = (newlyValidClients: Client[], remainingIncomplete: IncompleteClient[]) => {
+    const handleReviewComplete = useCallback((newlyValidClients: Client[], remainingIncomplete: IncompleteClient[]) => {
         if (!selectedLog) return;
         
-        // Update the log entry
+        newlyValidClients.forEach(client => addClient(client));
+        
         const updatedLog = importLog.map(log => {
             if (log.id === selectedLog.id) {
                 return {
@@ -78,7 +79,7 @@ export default function ImportLogPage() {
         });
 
         localStorage.setItem('importLog', JSON.stringify(updatedLog));
-        setImportLog(updatedLog);
+        setImportLog(updatedLog.map(entry => ({...entry, date: new Date(entry.date)})));
 
         if (remainingIncomplete.length > 0) {
             localStorage.setItem(`incomplete-import-${selectedLog.id}`, JSON.stringify(remainingIncomplete));
@@ -96,7 +97,7 @@ export default function ImportLogPage() {
                 variant: 'success'
             });
         }
-    };
+    }, [selectedLog, importLog, toast, addClient]);
 
     const openDeleteDialog = (log: ImportLogEntry) => {
         setLogToDelete(log);
@@ -116,7 +117,7 @@ export default function ImportLogPage() {
             toast({
                 title: "Log Deleted",
                 description: `The import log for ${logToDelete.fileName} has been removed.`,
-                variant: 'success' // or 'destructive' if you prefer red for delete actions
+                variant: 'success'
             });
         }
     };
@@ -156,7 +157,7 @@ export default function ImportLogPage() {
                         {importLog.length > 0 ? (
                             importLog.map(log => (
                                 <TableRow key={log.id}>
-                                    <TableCell>{format(log.date, 'PPP p')}</TableCell>
+                                    <TableCell>{format(new Date(log.date), 'PPP p')}</TableCell>
                                     <TableCell className="font-medium">{log.fileName}</TableCell>
                                     <TableCell>
                                         {log.incompleteRecords > 0 ? (
@@ -165,7 +166,7 @@ export default function ImportLogPage() {
                                                 Needs Review
                                             </Badge>
                                         ) : (
-                                            <Badge variant="success" className="gap-1 bg-green-100 text-green-800">
+                                            <Badge className="gap-1 bg-green-100 text-green-800">
                                                 <CheckCircle2 className="h-3.5 w-3.5" />
                                                 Completed
                                             </Badge>

@@ -1,0 +1,109 @@
+
+'use client';
+
+import React from 'react';
+import { Clock, Eye, MoreHorizontal } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { format } from 'date-fns';
+import { cn, getStatusBadgeClass } from '@/lib/utils';
+import type { Appointment } from '@/lib/data';
+
+interface AppointmentsListProps {
+  appointments: Appointment[];
+  onEdit: (appointment: Appointment) => void;
+  onDelete: (appointment: Appointment) => void;
+  onSendReminder: (appointment: Appointment) => void;
+  onViewClient: (appointment: Appointment) => void;
+}
+
+const groupAppointmentsByTime = (appointments: Appointment[]) => {
+  return appointments.reduce((acc, appointment) => {
+    const { time } = appointment;
+    if (!acc[time]) {
+      acc[time] = [];
+    }
+    acc[time].push(appointment);
+    return acc;
+  }, {} as Record<string, Appointment[]>);
+};
+
+export const AppointmentsList = React.memo(({
+  appointments,
+  onEdit,
+  onDelete,
+  onSendReminder,
+  onViewClient
+}: AppointmentsListProps) => {
+  const groupedAppointments = React.useMemo(() => groupAppointmentsByTime(appointments), [appointments]);
+
+  if (appointments.length === 0) {
+    return (
+      <div className="text-center py-10">
+        <p className="text-muted-foreground">No appointments found for the selected criteria.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {Object.entries(groupedAppointments).map(([time, appointmentsInGroup]) => (
+        <div key={time}>
+          <div className="flex items-center gap-4 mb-4">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Clock className="h-4 w-4" />
+              <span className="font-semibold">{time}</span>
+            </div>
+            <Badge variant="outline">{appointmentsInGroup.length} appointments</Badge>
+          </div>
+          <div className="space-y-3">
+            {appointmentsInGroup.map((appointment) => (
+              <Card key={appointment.id} className="bg-card hover:bg-muted transition-colors rounded-lg">
+                <CardContent className="p-4 flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div>
+                      <p className="font-bold text-card-foreground">{appointment.client}</p>
+                      <p className="text-sm text-muted-foreground">{appointment.phone}</p>
+                      <p className="text-sm text-muted-foreground">{format(new Date(appointment.date), "PPP")}</p>
+                    </div>
+                    <Badge variant="secondary">{appointment.type}</Badge>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className={cn(getStatusBadgeClass(appointment.status))}>
+                      {appointment.status}
+                    </Badge>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">More actions</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem onSelect={() => onEdit(appointment)}>Reschedule</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => onViewClient(appointment)}>Client Details</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => onSendReminder(appointment)}>Send Reminder</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => onDelete(appointment)} className="text-destructive">Cancel Appointment</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+});
+
+AppointmentsList.displayName = 'AppointmentsList';

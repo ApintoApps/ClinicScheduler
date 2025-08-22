@@ -1,9 +1,9 @@
 
-
 export type Appointment = {
+    id: string;
     client: string;
     phone: string;
-    date: Date;
+    date: string; // Using ISO string for date serialization
     time: string;
     type: string;
     status: 'due' | 'completed' | 'pending' | 'overdue';
@@ -20,49 +20,55 @@ twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
 
 export const appointmentsData: Appointment[] = [
   {
+    id: "appt-1",
     client: "Afi Mawuli",
     phone: "024 123 4567",
-    date: today,
+    date: today.toISOString(),
     time: "8:00 AM - 9:00 AM",
     type: "Review",
     status: "due",
   },
   {
+    id: "appt-2",
     client: "Grace Osei",
     phone: "233244567890",
-    date: today,
+    date: today.toISOString(),
     time: "8:00 AM - 9:00 AM",
     type: "Immunization",
     status: "pending",
   },
   {
+    id: "appt-3",
     client: "Chidinma Okoro",
     phone: "050 555 1212",
-    date: twoDaysAgo,
+    date: twoDaysAgo.toISOString(),
     time: "10:00 AM - 11:00 AM",
     type: "Check-up",
     status: "overdue",
   },
   {
+    id: "appt-4",
     client: "Akosua Mensah",
     phone: "233201112233",
-    date: yesterday,
+    date: yesterday.toISOString(),
     time: "9:00 AM - 10:00 AM",
     type: "Scan",
     status: "completed",
   },
   {
+    id: "appt-5",
     client: "Ama Boateng",
     phone: "233207654321",
-    date: today,
+    date: today.toISOString(),
     time: "9:00 AM - 10:00 AM",
     type: "Check-up",
     status: "due",
   },
   {
+    id: "appt-6",
     client: "Efua Asare",
     phone: "233209876543",
-    date: tomorrow,
+    date: tomorrow.toISOString(),
     time: "9:00 AM - 10:00 AM",
     type: "Review",
     status: "pending",
@@ -171,7 +177,7 @@ export const usersData: User[] = [
 
 export type ImportLogEntry = {
     id: string;
-    date: Date;
+    date: string; // Using ISO string for date serialization
     fileName: string;
     successfulImports: number;
     incompleteRecords: number;

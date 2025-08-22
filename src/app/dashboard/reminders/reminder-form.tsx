@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -12,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, Wand2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import type { Client } from '@/lib/data';
 
 const FormSchema = z.object({
   clientName: z.string().min(2, 'Client name must be at least 2 characters.'),
@@ -19,15 +21,6 @@ const FormSchema = z.object({
 });
 
 type FormValues = z.infer<typeof FormSchema>;
-
-type Client = {
-    name: string;
-    phone: string;
-    address: string;
-    gestationalAge: string;
-    status: string;
-    avatar: string;
-};
 
 interface ReminderFormProps {
     selectedClient: Client | null;
@@ -45,19 +38,26 @@ export function ReminderForm({ selectedClient, appointmentDetails, onReminderSen
     register,
     handleSubmit,
     setValue,
+    reset,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
+    defaultValues: {
+      clientName: '',
+      appointmentDetails: ''
+    }
   });
 
   useEffect(() => {
     if (selectedClient) {
         setValue('clientName', selectedClient.name);
+    } else {
+        reset({ clientName: '', appointmentDetails: appointmentDetails || '' });
     }
     if (appointmentDetails) {
         setValue('appointmentDetails', appointmentDetails);
     }
-  }, [selectedClient, appointmentDetails, setValue]);
+  }, [selectedClient, appointmentDetails, setValue, reset]);
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setIsLoading(true);

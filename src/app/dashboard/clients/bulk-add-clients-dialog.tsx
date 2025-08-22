@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
 import Papa from "papaparse";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +19,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FileUp, UploadCloud, Download } from "lucide-react";
 import { CsvReviewDialog } from "./csv-review-dialog";
 import { cn } from "@/lib/utils";
+import { useClientManager } from "@/hooks/use-client-manager";
 
 interface BulkAddClientsDialogProps {
   onClientsAdded: (clients: Client[], fileName: string, incompleteCount: number, importId: string) => void;
@@ -37,6 +38,8 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
   const { toast } = useToast();
   const [dragActive, setDragActive] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const { addClient } = useClientManager();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
@@ -168,22 +171,18 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
     });
   };
 
-  const handleReviewComplete = (newlyValidClients: Client[], remainingIncomplete: IncompleteClient[]) => {
-      // Logic to add clients from review is now handled in the Clients page itself
-      // This function's role is primarily to close the dialog
+  const handleReviewComplete = useCallback((newlyValidClients: Client[]) => {
+      newlyValidClients.forEach(client => addClient(client));
       setReviewDialogOpen(false);
 
-      const allClients = JSON.parse(localStorage.getItem('allClients') || '[]');
-      const updatedClients = [...allClients, ...newlyValidClients];
-      localStorage.setItem('allClients', JSON.stringify(updatedClients));
-      window.dispatchEvent(new Event('storage'));
-
-      toast({
-          title: "Clients Added",
-          description: `${newlyValidClients.length} clients were added after review.`,
-          variant: 'success'
-      });
-  }
+      if (newlyValidClients.length > 0) {
+        toast({
+            title: "Clients Added",
+            description: `${newlyValidClients.length} clients were added after review.`,
+            variant: 'success'
+        });
+      }
+  }, [addClient, toast]);
 
   return (
     <>
