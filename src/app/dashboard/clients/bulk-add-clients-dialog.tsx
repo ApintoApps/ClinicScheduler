@@ -1,11 +1,10 @@
 
 'use client';
 
-import { useState, useRef, useTransition } from "react";
+import { useState, useRef } from "react";
 import Papa from "papaparse";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -22,7 +21,7 @@ import { CsvReviewDialog } from "./csv-review-dialog";
 import { cn } from "@/lib/utils";
 
 interface BulkAddClientsDialogProps {
-  onClientsAdded: (clients: Client[], fileName: string, incompleteCount: number) => void;
+  onClientsAdded: (clients: Client[], fileName: string, incompleteCount: number, importId: string) => void;
   onDialogClose: () => void;
 }
 
@@ -95,6 +94,7 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
     }
 
     const currentFile = file;
+    const importId = `import-${Date.now()}`;
     setIsParsing(true);
 
     Papa.parse<Omit<Client, 'avatar' | 'status'>>(currentFile, {
@@ -120,7 +120,8 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
         results.data.forEach((row, index) => {
             const errors: string[] = [];
             requiredHeaders.forEach(header => {
-                if (!row[header as keyof typeof row] || (row[header as keyof typeof row] as string).trim() === '') {
+                const value = row[header as keyof typeof row];
+                if (!value || String(value).trim() === '') {
                     errors.push(header);
                 }
             });
@@ -136,14 +137,10 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
             }
         });
 
-        if (validClients.length > 0) {
-            onClientsAdded(validClients, currentFile.name, invalidClients.length);
-        }
+        onClientsAdded(validClients, currentFile.name, invalidClients.length, importId);
 
         if (invalidClients.length > 0) {
-            // In a real app, you might save this to a DB or local storage
-            // associated with the import log ID
-            sessionStorage.setItem(`incomplete-import-${currentFile.name}`, JSON.stringify(invalidClients));
+            localStorage.setItem(`incomplete-import-${importId}`, JSON.stringify(invalidClients));
 
             setIncompleteClients(invalidClients);
             setReviewDialogOpen(true);
@@ -171,10 +168,16 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
     });
   };
 
-  const handleReviewComplete = (newlyValidClients: Client[]) => {
-      // In a real app, this would be tied to the import log
-      onClientsAdded(newlyValidClients, "Reviewed Data", 0);
+  const handleReviewComplete = (newlyValidClients: Client[], remainingIncomplete: IncompleteClient[]) => {
+      // Logic to add clients from review is now handled in the Clients page itself
+      // This function's role is primarily to close the dialog
       setReviewDialogOpen(false);
+
+      const allClients = JSON.parse(localStorage.getItem('allClients') || '[]');
+      const updatedClients = [...allClients, ...newlyValidClients];
+      localStorage.setItem('allClients', JSON.stringify(updatedClients));
+      window.dispatchEvent(new Event('storage'));
+
       toast({
           title: "Clients Added",
           description: `${newlyValidClients.length} clients were added after review.`,
@@ -229,6 +232,7 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
             incompleteClients={incompleteClients}
             onOpenChange={setReviewDialogOpen}
             onReviewComplete={handleReviewComplete}
+            onDialogClose={() => setReviewDialogOpen(false)}
           />
       )}
     </>

@@ -1,42 +1,131 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { FileWarning, CheckCircle2, ChevronLeft } from 'lucide-react';
+import { FileWarning, CheckCircle2, ChevronLeft, MoreVertical, Trash2 } from 'lucide-react';
 import { type ImportLogEntry } from '@/lib/data';
 import { format } from 'date-fns';
-
-// This would typically come from a state management solution or API call
-// We'll use a simple local state for this example.
-const initialImportLog: ImportLogEntry[] = [
-    // Example data
-    // { id: 'import-1672531200000', date: new Date('2023-01-01T12:00:00Z'), fileName: 'old_clients.csv', successfulImports: 45, incompleteRecords: 5 },
-    // { id: 'import-1675209600000', date: new Date('2023-02-01T12:00:00Z'), fileName: 'new_leads.csv', successfulImports: 100, incompleteRecords: 0 },
-];
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { CsvReviewDialog } from '../csv-review-dialog';
+import type { IncompleteClient } from '../bulk-add-clients-dialog';
+import { useToast } from '@/hooks/use-toast';
+import type { Client } from '@/lib/data';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 export default function ImportLogPage() {
-    const [importLog, setImportLog] = useState<ImportLogEntry[]>(initialImportLog);
+    const [importLog, setImportLog] = useState<ImportLogEntry[]>([]);
+    const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
+    const [incompleteClients, setIncompleteClients] = useState<IncompleteClient[]>([]);
+    const [selectedLog, setSelectedLog] = useState<ImportLogEntry | null>(null);
+    const { toast } = useToast();
+    const [logToDelete, setLogToDelete] = useState<ImportLogEntry | null>(null);
+    const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+    
+    useEffect(() => {
+        // Load log from localStorage on mount
+        const savedLog = localStorage.getItem('importLog');
+        if (savedLog) {
+            // Need to parse dates back to Date objects
+            const parsedLog = JSON.parse(savedLog).map((entry: ImportLogEntry) => ({
+                ...entry,
+                date: new Date(entry.date),
+            }));
+            setImportLog(parsedLog);
+        }
+    }, []);
 
     const handleReview = (logEntry: ImportLogEntry) => {
-        // In a real app, you would retrieve the stored incomplete records
-        // using the logEntry.id or fileName as a key and open the review dialog.
-        alert(`Reviewing incomplete records for ${logEntry.fileName}. In a real app, this would open the review dialog.`);
-        const incompleteData = sessionStorage.getItem(`incomplete-import-${logEntry.fileName}`);
+        const incompleteData = localStorage.getItem(`incomplete-import-${logEntry.id}`);
         if (incompleteData) {
-            // Here you would open the CsvReviewDialog and pass the parsed data
-            console.log(JSON.parse(incompleteData));
+            setSelectedLog(logEntry);
+            setIncompleteClients(JSON.parse(incompleteData));
+            setReviewDialogOpen(true);
+        } else {
+            toast({
+                title: "No Incomplete Records",
+                description: `There are no incomplete records for the file ${logEntry.fileName} to review.`,
+            });
+        }
+    };
+
+    const handleReviewComplete = (newlyValidClients: Client[], remainingIncomplete: IncompleteClient[]) => {
+        if (!selectedLog) return;
+        
+        // Update the log entry
+        const updatedLog = importLog.map(log => {
+            if (log.id === selectedLog.id) {
+                return {
+                    ...log,
+                    successfulImports: log.successfulImports + newlyValidClients.length,
+                    incompleteRecords: remainingIncomplete.length,
+                }
+            }
+            return log;
+        });
+
+        localStorage.setItem('importLog', JSON.stringify(updatedLog));
+        setImportLog(updatedLog);
+
+        if (remainingIncomplete.length > 0) {
+            localStorage.setItem(`incomplete-import-${selectedLog.id}`, JSON.stringify(remainingIncomplete));
+        } else {
+            localStorage.removeItem(`incomplete-import-${selectedLog.id}`);
+        }
+
+        setReviewDialogOpen(false);
+        setSelectedLog(null);
+        
+        if (newlyValidClients.length > 0) {
+            toast({
+                title: "Clients Added",
+                description: `${newlyValidClients.length} clients were added after review.`,
+                variant: 'success'
+            });
+        }
+    };
+
+    const openDeleteDialog = (log: ImportLogEntry) => {
+        setLogToDelete(log);
+        setDeleteConfirmOpen(true);
+    };
+
+    const handleDeleteLog = () => {
+        if (logToDelete) {
+            const updatedLog = importLog.filter(log => log.id !== logToDelete.id);
+            localStorage.setItem('importLog', JSON.stringify(updatedLog));
+            localStorage.removeItem(`incomplete-import-${logToDelete.id}`);
+            setImportLog(updatedLog);
+
+            setDeleteConfirmOpen(false);
+            setLogToDelete(null);
+
+            toast({
+                title: "Log Deleted",
+                description: `The import log for ${logToDelete.fileName} has been removed.`,
+                variant: 'success' // or 'destructive' if you prefer red for delete actions
+            });
         }
     };
     
     return (
+        <>
         <Card>
             <CardHeader>
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between">
                     <div>
                         <CardTitle>Client Import Log</CardTitle>
                         <CardDescription>
@@ -85,11 +174,24 @@ export default function ImportLogPage() {
                                     <TableCell>{log.successfulImports}</TableCell>
                                     <TableCell>{log.incompleteRecords}</TableCell>
                                     <TableCell className="text-right">
-                                        {log.incompleteRecords > 0 && (
-                                            <Button variant="outline" size="sm" onClick={() => handleReview(log)}>
-                                                Review
-                                            </Button>
-                                        )}
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" size="icon">
+                                                    <MoreVertical className="h-4 w-4" />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                {log.incompleteRecords > 0 && (
+                                                    <DropdownMenuItem onSelect={() => handleReview(log)}>
+                                                        Review
+                                                    </DropdownMenuItem>
+                                                )}
+                                                <DropdownMenuItem onSelect={() => openDeleteDialog(log)} className="text-destructive">
+                                                    <Trash2 className="mr-2 h-4 w-4" />
+                                                    Delete
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
                                     </TableCell>
                                 </TableRow>
                             ))
@@ -103,6 +205,36 @@ export default function ImportLogPage() {
                     </TableBody>
                 </Table>
             </CardContent>
+             <CardFooter>
+                <div className="text-xs text-muted-foreground">
+                    Showing <strong>{importLog.length}</strong> of <strong>{importLog.length}</strong> log entries.
+                </div>
+            </CardFooter>
         </Card>
+        
+        {reviewDialogOpen && selectedLog && (
+          <CsvReviewDialog
+            incompleteClients={incompleteClients}
+            onOpenChange={setReviewDialogOpen}
+            onReviewComplete={handleReviewComplete}
+            onDialogClose={() => setReviewDialogOpen(false)}
+          />
+        )}
+
+        <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This will permanently delete the import log for <strong>{logToDelete?.fileName}</strong>. This action cannot be undone.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setLogToDelete(null)}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDeleteLog}>Delete</AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+        </>
     );
 }

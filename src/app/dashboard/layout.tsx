@@ -256,6 +256,8 @@ export default function DashboardLayout({
         return { title: "Today's Appointments", description: `Schedule overview for ${format(new Date(), 'EEEE, MMMM d, yyyy')}` };
       case '/dashboard/clients':
         return { title: 'Clients', description: 'Manage your clients and their information.' };
+      case '/dashboard/clients/import-log':
+        return { title: 'Clients', description: 'History of all bulk client imports from CSV files.' };
       case '/dashboard/reminders':
         return { title: 'SMS Reminders', description: 'Generate and send SMS reminders to clients.' };
       case '/dashboard/reporting':
@@ -285,7 +287,7 @@ export default function DashboardLayout({
                   href={item.href}
                   className={cn(
                     'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
-                    { 'bg-muted text-primary': pathname === item.href }
+                    { 'bg-muted text-primary': pathname === item.href || pathname.startsWith(`${item.href}/`) }
                   )}
                 >
                   <item.icon className="h-4 w-4" />

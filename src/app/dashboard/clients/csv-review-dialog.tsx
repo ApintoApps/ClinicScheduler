@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import type { Client } from "@/lib/data";
 import type { IncompleteClient } from "./bulk-add-clients-dialog";
 import { Button } from "@/components/ui/button";
@@ -17,12 +17,13 @@ import { useToast } from "@/hooks/use-toast";
 interface CsvReviewDialogProps {
     incompleteClients: IncompleteClient[];
     onOpenChange: (open: boolean) => void;
-    onReviewComplete: (newlyValidClients: Client[]) => void;
+    onDialogClose: () => void;
+    onReviewComplete: (newlyValidClients: Client[], remainingIncomplete: IncompleteClient[]) => void;
 }
 
 const requiredHeaders = ['name', 'phone', 'address', 'gestationalAge'] as const;
 
-export function CsvReviewDialog({ incompleteClients, onOpenChange, onReviewComplete }: CsvReviewDialogProps) {
+export function CsvReviewDialog({ incompleteClients, onOpenChange, onDialogClose, onReviewComplete }: CsvReviewDialogProps) {
     const [editingClients, setEditingClients] = useState<IncompleteClient[]>(incompleteClients);
     const { toast } = useToast();
 
@@ -33,7 +34,8 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onReviewCompl
         // Re-validate the row
         const errors: string[] = [];
         requiredHeaders.forEach(header => {
-            if (!clientToUpdate[header] || String(clientToUpdate[header]).trim() === '') {
+            const headerValue = clientToUpdate[header];
+            if (!headerValue || String(headerValue).trim() === '') {
                 errors.push(header);
             }
         });
@@ -49,13 +51,14 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onReviewCompl
 
         editingClients.forEach(client => {
             if (client.errors.length === 0) {
+                const avatarText = client.name?.split(' ').map(n => n[0]).join('').toUpperCase() || '';
                 newlyValidClients.push({
                     name: client.name!,
                     phone: client.phone!,
                     address: client.address!,
                     gestationalAge: client.gestationalAge!,
                     status: 'Active',
-                    avatar: ''
+                    avatar: `https://placehold.co/40x40.png?text=${avatarText}`
                 });
             } else {
                 remainingIncompleteClients.push(client);
@@ -63,7 +66,7 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onReviewCompl
         });
 
         if (newlyValidClients.length > 0) {
-            onReviewComplete(newlyValidClients);
+            onReviewComplete(newlyValidClients, remainingIncompleteClients);
         }
 
         setEditingClients(remainingIncompleteClients);
@@ -74,11 +77,17 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onReviewCompl
                 description: "All incomplete records have been processed.",
                 variant: 'success'
             });
-            onOpenChange(false);
-        } else {
+            onDialogClose();
+        } else if (newlyValidClients.length > 0) {
             toast({
                 title: `${newlyValidClients.length} Client(s) Saved`,
                 description: `${remainingIncompleteClients.length} records still need review.`,
+            });
+        } else {
+             toast({
+                title: "No Changes Saved",
+                description: "No records were complete. Please fill in the missing fields.",
+                variant: "destructive"
             });
         }
     };
@@ -99,7 +108,7 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onReviewCompl
                         <AlertTitle>How to proceed:</AlertTitle>
                         <AlertDescription>
                             Fill in the missing data for each client. Click "Save Validated Clients" to add the completed records.
-                            Any rows that are still incomplete will remain for further editing.
+                            Any rows that are still incomplete will remain for further editing. You can close this window and come back later via the Import Log.
                         </AlertDescription>
                     </Alert>
                     <ScrollArea className="h-[50vh] border rounded-md">
@@ -118,7 +127,7 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onReviewCompl
                                         {requiredHeaders.map(header => (
                                             <TableCell key={header}>
                                                 <Input
-                                                    value={client[header] || ''}
+                                                    value={client[header as keyof IncompleteClient] || ''}
                                                     onChange={(e) => handleInputChange(index, header, e.target.value)}
                                                     className={cn(client.errors.includes(header) && "border-destructive ring-destructive ring-1")}
                                                     placeholder={`Missing ${header}`}
@@ -132,7 +141,7 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onReviewCompl
                     </ScrollArea>
                 </div>
                 <DialogFooter>
-                    <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
+                    <Button variant="outline" onClick={onDialogClose}>Close</Button>
                     <Button onClick={handleProcessAndSave}>Save Validated Clients</Button>
                 </DialogFooter>
             </DialogContent>

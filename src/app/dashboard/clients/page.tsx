@@ -2,7 +2,7 @@
 'use client';
 
 import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle, Upload, UploadCloud, Download, ChevronDown, History } from "lucide-react"
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge"
@@ -93,45 +93,79 @@ export default function ClientsPage() {
   const [addClientDialogOpen, setAddClientDialogOpen] = useState(false);
   const [bulkAddDialogOpen, setBulkAddDialogOpen] = useState(false);
   const { toast } = useToast();
-  const [importLog, setImportLog] = useState<ImportLogEntry[]>([]);
+
+  useEffect(() => {
+    // This is a way to listen for updates from other components like the review dialog
+    const handleStorageChange = () => {
+      const allClients = localStorage.getItem('allClients');
+      if (allClients) {
+        setClients(JSON.parse(allClients));
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    // Initial load
+    const allClients = localStorage.getItem('allClients');
+    if (allClients) {
+        setClients(JSON.parse(allClients));
+    } else {
+        localStorage.setItem('allClients', JSON.stringify(initialClientsData));
+    }
+
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
+  const updateClientsInStorage = (updatedClients: Client[]) => {
+      setClients(updatedClients);
+      localStorage.setItem('allClients', JSON.stringify(updatedClients));
+      // Dispatch a custom event to notify other components if needed
+      window.dispatchEvent(new Event('storage'));
+  }
 
 
   const handleAddClient = (newClient: Client) => {
-    setClients(prev => [...prev, newClient]);
+    const updatedClients = [...clients, newClient];
+    updateClientsInStorage(updatedClients);
     setAddClientDialogOpen(false);
   }
 
-  const handleBulkAddClients = (newClients: Client[], fileName: string, incompleteCount: number) => {
+  const handleBulkAddClients = (newClients: Client[], fileName: string, incompleteCount: number, importId: string) => {
     const newClientsWithAvatars = newClients.map(client => {
         if (!client.name) return { ...client, avatar: 'https://placehold.co/40x40.png' };
         const avatarText = client.name.split(' ').map(n => n[0]).join('').toUpperCase();
         return { ...client, avatar: `https://placehold.co/40x40.png?text=${avatarText}` };
     });
-    setClients(prev => [...prev, ...newClientsWithAvatars]);
+    
+    if (newClientsWithAvatars.length > 0) {
+        const updatedClients = [...clients, ...newClientsWithAvatars];
+        updateClientsInStorage(updatedClients);
+    }
     
     // Create a new log entry
     const logEntry: ImportLogEntry = {
-        id: `import-${Date.now()}`,
+        id: importId,
         date: new Date(),
         fileName,
         successfulImports: newClients.length,
         incompleteRecords: incompleteCount,
     };
-    setImportLog(prev => [logEntry, ...prev]);
-
-    // The toast is now handled in the dialog itself based on the outcome
-    // to provide more specific feedback.
+    
+    const currentLog = JSON.parse(localStorage.getItem('importLog') || '[]');
+    const newLog = [logEntry, ...currentLog];
+    localStorage.setItem('importLog', JSON.stringify(newLog));
   }
 
   const handleUpdateClient = (updatedClient: Client) => {
-    setClients(prev => prev.map(client => client.phone === updatedClient.phone ? updatedClient : client));
+    const updatedClients = clients.map(client => client.phone === updatedClient.phone ? updatedClient : client)
+    updateClientsInStorage(updatedClients);
     setEditOpen(false);
     setEditingClient(null);
   }
 
   const handleDeleteClient = () => {
     if (clientToDelete) {
-        setClients(prev => prev.filter(client => client.phone !== clientToDelete.phone));
+        const updatedClients = clients.filter(client => client.phone !== clientToDelete.phone);
+        updateClientsInStorage(updatedClients);
         setDeleteConfirmOpen(false);
         setClientToDelete(null);
     }
