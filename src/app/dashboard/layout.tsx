@@ -147,7 +147,7 @@ export default function DashboardLayout({
           </div>
         </div>
       </div>
-      <div className="flex flex-col max-h-screen overflow-hidden">
+      <div className="flex flex-col h-screen">
         <header className="flex h-auto shrink-0 items-center gap-4 border-b bg-card px-4 py-2 lg:h-auto lg:px-6">
           <Sheet>
             <SheetTrigger asChild>
