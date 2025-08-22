@@ -13,6 +13,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter
 } from "@/components/ui/card"
 import {
   DropdownMenu,
@@ -127,67 +128,71 @@ export default function SettingsPage() {
           </Card>
         </TabsContent>
         <TabsContent value="scheduling">
-          <div className="grid gap-6">
-              <Card>
-                  <CardHeader>
-                      <CardTitle>Scheduling Limits</CardTitle>
-                      <CardDescription>
-                      Set the maximum number of appointments per day and hour.
-                      </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                      <form className="grid md:grid-cols-2 gap-4">
-                          <div className="grid gap-2">
-                              <Label htmlFor="daily-limit">Daily Limit</Label>
-                              <Input id="daily-limit" type="number" defaultValue="20" />
-                          </div>
-                          <div className="grid gap-2">
-                              <Label htmlFor="hourly-limit">Hourly Limit</Label>
-                              <Input id="hourly-limit" type="number" defaultValue="2" />
-                          </div>
-                      </form>
-                  </CardContent>
-                  <CardContent>
-                      <Button>Save Changes</Button>
-                  </CardContent>
-              </Card>
-              <Card>
-                  <CardHeader>
-                      <CardTitle>Appointment Types</CardTitle>
-                      <CardDescription>
-                      Manage the types of appointments available for scheduling.
-                      </CardDescription>
-                  </CardHeader>
-                   <CardContent>
-                      <Table>
-                          <TableHeader>
-                              <TableRow>
-                                  <TableHead>Type Name</TableHead>
-                                  <TableHead>Duration</TableHead>
-                                  <TableHead><span className="sr-only">Actions</span></TableHead>
-                              </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                              {appointmentTypes.map(type => (
-                              <TableRow key={type.name}>
-                                  <TableCell className="font-medium">{type.name}</TableCell>
-                                  <TableCell>{type.duration}</TableCell>
-                                  <TableCell className="text-right">
-                                      <Button variant="ghost" size="icon">
-                                          <MoreHorizontal className="h-4 w-4" />
-                                      </Button>
-                                  </TableCell>
-                              </TableRow>
-                              ))}
-                          </TableBody>
-                      </Table>
-                      <Button size="sm" variant="outline" className="mt-4 gap-1">
-                          <PlusCircle className="h-3.5 w-3.5" />
-                          Add New Type
-                      </Button>
-                  </CardContent>
-              </Card>
-          </div>
+          <Card>
+            <CardContent className="pt-6">
+              <div className="space-y-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Scheduling Limits</CardTitle>
+                        <CardDescription>
+                        Set the maximum number of appointments per day and hour.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form className="grid md:grid-cols-2 gap-4">
+                            <div className="grid gap-2">
+                                <Label htmlFor="daily-limit">Daily Limit</Label>
+                                <Input id="daily-limit" type="number" defaultValue="20" />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="hourly-limit">Hourly Limit</Label>
+                                <Input id="hourly-limit" type="number" defaultValue="2" />
+                            </div>
+                        </form>
+                    </CardContent>
+                    <CardFooter>
+                        <Button>Save Changes</Button>
+                    </CardFooter>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Appointment Types</CardTitle>
+                        <CardDescription>
+                        Manage the types of appointments available for scheduling.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Type Name</TableHead>
+                                    <TableHead>Duration</TableHead>
+                                    <TableHead><span className="sr-only">Actions</span></TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {appointmentTypes.map(type => (
+                                <TableRow key={type.name}>
+                                    <TableCell className="font-medium">{type.name}</TableCell>
+                                    <TableCell>{type.duration}</TableCell>
+                                    <TableCell className="text-right">
+                                        <Button variant="ghost" size="icon">
+                                            <MoreHorizontal className="h-4 w-4" />
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                        <Button size="sm" variant="outline" className="mt-4 gap-1">
+                            <PlusCircle className="h-3.5 w-3.5" />
+                            Add New Type
+                        </Button>
+                    </CardContent>
+                </Card>
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
         <TabsContent value="client-status">
           <Card>
