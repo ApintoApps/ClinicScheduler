@@ -16,6 +16,7 @@ import {
 import { cn, getStatusBadgeClass } from '@/lib/utils';
 import type { Appointment } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
+import { format } from 'date-fns';
 
 interface AppointmentsListProps {
   appointments: Appointment[];
@@ -27,15 +28,20 @@ interface AppointmentsListProps {
   onViewClient: (appointment: Appointment) => void;
 }
 
-const groupAppointmentsByTime = (appointments: Appointment[]) => {
+const groupAppointmentsByDateAndTime = (appointments: Appointment[]) => {
   return appointments.reduce((acc, appointment) => {
-    const { time } = appointment;
-    if (!acc[time]) {
-      acc[time] = [];
+    const date = format(new Date(appointment.date), 'yyyy-MM-dd');
+    const time = appointment.time;
+
+    if (!acc[date]) {
+      acc[date] = {};
     }
-    acc[time].push(appointment);
+    if (!acc[date][time]) {
+      acc[date][time] = [];
+    }
+    acc[date][time].push(appointment);
     return acc;
-  }, {} as Record<string, Appointment[]>);
+  }, {} as Record<string, Record<string, Appointment[]>>);
 };
 
 export const AppointmentsList = React.memo(({
@@ -47,8 +53,13 @@ export const AppointmentsList = React.memo(({
   onSendReminder,
   onViewClient
 }: AppointmentsListProps) => {
-  const groupedAppointments = React.useMemo(() => groupAppointmentsByTime(appointments), [appointments]);
+  const groupedAppointments = React.useMemo(() => groupAppointmentsByDateAndTime(appointments), [appointments]);
   const isSelected = (appointmentId: string) => selectedAppointments.includes(appointmentId);
+  
+  const formatDateWithOrdinal = (date: Date) => {
+    const day = format(date, 'do');
+    return format(date, `E, ${day} MMMM, yyyy`);
+  };
 
   if (appointments.length === 0) {
     return (
@@ -60,62 +71,69 @@ export const AppointmentsList = React.memo(({
 
   return (
     <div className="space-y-6">
-      {Object.entries(groupedAppointments).map(([time, appointmentsInGroup]) => (
-        <div key={time}>
-          <div className="flex items-center gap-4 mb-4">
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <Clock className="h-4 w-4" />
-              <span className="font-semibold">{time}</span>
-            </div>
-            <Badge variant="outline">{appointmentsInGroup.length} appointments</Badge>
-          </div>
-          <div className="space-y-3">
-            {appointmentsInGroup.map((appointment) => (
-              <Card 
-                key={appointment.id} 
-                className={cn(
-                  "bg-card hover:bg-muted transition-colors rounded-lg",
-                  isSelected(appointment.id) && "bg-blue-50 border-primary"
-                )}
-              >
-                <CardContent className="p-4 flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <Checkbox
-                      id={`select-${appointment.id}`}
-                      checked={isSelected(appointment.id)}
-                      onCheckedChange={() => onSelectAppointment(appointment.id)}
-                      aria-label={`Select appointment for ${appointment.client}`}
-                    />
-                    <div>
-                      <p className="font-bold text-card-foreground">{appointment.client}</p>
-                      <p className="text-sm text-muted-foreground">{appointment.phone}</p>
+      {Object.entries(groupedAppointments).map(([date, times]) => (
+        <div key={date}>
+            <h2 className="text-lg font-semibold text-primary mb-4 pb-2 border-b">
+                {formatDateWithOrdinal(new Date(date))}
+            </h2>
+            {Object.entries(times).map(([time, appointmentsInGroup]) => (
+                 <div key={time} className="mb-6">
+                    <div className="flex items-center gap-4 mb-4">
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                        <Clock className="h-4 w-4" />
+                        <span className="font-semibold">{time}</span>
+                        </div>
+                        <Badge variant="outline">{appointmentsInGroup.length} appointments</Badge>
                     </div>
-                    <Badge variant="secondary">{appointment.type}</Badge>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className={cn(getStatusBadgeClass(appointment.status))}>
-                      {appointment.status}
-                    </Badge>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">More actions</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onSelect={() => onEdit(appointment)}>Reschedule</DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => onViewClient(appointment)}>Client Details</DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => onSendReminder(appointment)}>Send Reminder</DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => onDelete(appointment)} className="text-destructive">Cancel Appointment</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </CardContent>
-              </Card>
+                    <div className="space-y-3">
+                        {appointmentsInGroup.map((appointment) => (
+                        <Card 
+                            key={appointment.id} 
+                            className={cn(
+                            "bg-card hover:bg-muted transition-colors rounded-lg",
+                            isSelected(appointment.id) && "bg-blue-50 border-primary"
+                            )}
+                        >
+                            <CardContent className="p-4 flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                                <Checkbox
+                                id={`select-${appointment.id}`}
+                                checked={isSelected(appointment.id)}
+                                onCheckedChange={() => onSelectAppointment(appointment.id)}
+                                aria-label={`Select appointment for ${appointment.client}`}
+                                />
+                                <div>
+                                <p className="font-bold text-card-foreground">{appointment.client}</p>
+                                <p className="text-sm text-muted-foreground">{appointment.phone}</p>
+                                </div>
+                                <Badge variant="secondary">{appointment.type}</Badge>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Badge variant="outline" className={cn(getStatusBadgeClass(appointment.status))}>
+                                {appointment.status}
+                                </Badge>
+                                <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="icon">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                    <span className="sr-only">More actions</span>
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                    <DropdownMenuItem onSelect={() => onEdit(appointment)}>Reschedule</DropdownMenuItem>
+                                    <DropdownMenuItem onSelect={() => onViewClient(appointment)}>Client Details</DropdownMenuItem>
+                                    <DropdownMenuItem onSelect={() => onSendReminder(appointment)}>Send Reminder</DropdownMenuItem>
+                                    <DropdownMenuItem onSelect={() => onDelete(appointment)} className="text-destructive">Cancel Appointment</DropdownMenuItem>
+                                </DropdownMenuContent>
+                                </DropdownMenu>
+                            </div>
+                            </CardContent>
+                        </Card>
+                        ))}
+                    </div>
+                 </div>
             ))}
-          </div>
         </div>
       ))}
     </div>
