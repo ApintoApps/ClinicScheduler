@@ -22,6 +22,7 @@ export default function RegisterPage() {
     toast({
       title: "Registration Successful",
       description: "Your account has been created and is pending admin approval.",
+      variant: 'success',
     });
     router.push('/login');
   };

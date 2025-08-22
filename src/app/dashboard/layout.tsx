@@ -172,6 +172,7 @@ export default function DashboardLayout({
         toast({
           title: "Appointment Booked!",
           description: `${clientData.name}'s ${appointmentType} is scheduled for ${selectedTime} on ${format(date, "PPP")}.`,
+          variant: 'success',
         });
 
         // Reset form and close dialog
@@ -234,6 +235,7 @@ export default function DashboardLayout({
     toast({
       title: "Support Request Sent!",
       description: "Our team will get back to you shortly.",
+      variant: 'success',
     });
   };
 
@@ -563,11 +565,11 @@ export default function DashboardLayout({
           </Dialog>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="secondary" size="icon" className="rounded-full">
+              <Button variant="ghost" className="flex items-center gap-2 rounded-full p-1 pr-3">
                 <Avatar>
                     <AvatarFallback>{userAvatarText || 'U'}</AvatarFallback>
                 </Avatar>
-                <span className="sr-only">Toggle user menu</span>
+                <span className="sr-only sm:not-sr-only">Welcome, {userFirstName}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">

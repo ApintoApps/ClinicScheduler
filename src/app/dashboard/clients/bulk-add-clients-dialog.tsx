@@ -144,7 +144,8 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
         } else {
             toast({
                 title: "Import Successful",
-                description: `${validClients.length} clients were imported.`
+                description: `${validClients.length} clients were imported.`,
+                variant: 'success'
             });
             onDialogClose();
         }
@@ -167,7 +168,8 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
       setReviewDialogOpen(false);
       toast({
           title: "Clients Added",
-          description: `${newlyValidClients.length} clients were added after review.`
+          description: `${newlyValidClients.length} clients were added after review.`,
+          variant: 'success'
       });
   }
 

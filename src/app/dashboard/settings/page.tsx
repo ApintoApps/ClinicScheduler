@@ -130,6 +130,7 @@ export default function SettingsPage() {
     toast({
         title: "Settings Saved",
         description: "Scheduling limits have been updated.",
+        variant: 'success',
     });
   }
 
@@ -149,6 +150,7 @@ export default function SettingsPage() {
         toast({
             title: "Appointment Type Added",
             description: `"${newAppointmentType.name}" has been added.`,
+            variant: 'success',
         });
     }
   }
@@ -179,6 +181,7 @@ export default function SettingsPage() {
           toast({
               title: "Client Status Added",
               description: `"${newStatus.name}" has been added.`,
+              variant: 'success',
           });
       }
   }
@@ -195,7 +198,8 @@ export default function SettingsPage() {
           setEditingType(null);
           toast({
               title: "Appointment Type Updated",
-              description: `"${editingType.name}" has been updated.`
+              description: `"${editingType.name}" has been updated.`,
+              variant: 'success'
           });
       }
   }
