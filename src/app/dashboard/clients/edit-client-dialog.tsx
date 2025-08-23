@@ -27,7 +27,7 @@ interface EditClientDialogProps {
   client: Client | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onClientUpdated: (client: Client) => void;
+  onClientUpdated: (originalPhone: string, client: Client) => void;
 }
 
 export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }: EditClientDialogProps) {
@@ -59,8 +59,8 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
   }
 
   const handleUpdateClient = () => {
-    if (editingClient) {
-      if (!editingClient.name || !editingClient.address || !gestAgeValue) {
+    if (editingClient && client) {
+      if (!editingClient.name || !editingClient.phone || !editingClient.address || !gestAgeValue) {
           toast({
               title: "Missing Information",
               description: "Please ensure all fields are filled correctly.",
@@ -68,7 +68,7 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
           });
           return;
       }
-      onClientUpdated({
+      onClientUpdated(client.phone, {
         ...editingClient,
         gestationalAge: `${gestAgeValue} weeks`,
       });
@@ -93,7 +93,7 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="phone" className="text-right">Phone</Label>
-              <Input id="phone" className="col-span-3" value={editingClient.phone} onChange={handleInputChange} disabled />
+              <Input id="phone" className="col-span-3" value={editingClient.phone} onChange={handleInputChange} />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="address" className="text-right">Address</Label>

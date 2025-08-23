@@ -53,8 +53,8 @@ export function useClientManager() {
 
     }, [addBulkClientsDirectly, addLogEntry]);
     
-    const updateClient = useCallback((updatedClient: Client) => {
-        updateClientDirectly((client) => client.phone === updatedClient.phone, updatedClient);
+    const updateClient = useCallback((originalPhone: string, updatedClient: Client) => {
+        updateClientDirectly((client) => client.phone === originalPhone, updatedClient);
         toast({
             title: "Client Updated",
             description: `${updatedClient.name}'s information has been updated.`,

@@ -114,8 +114,8 @@ export default function ClientsPage() {
     setAddClientDialogOpen(false);
   }
 
-  const handleUpdateClient = (updatedClient: Client) => {
-    updateClient(updatedClient);
+  const handleUpdateClient = (originalPhone: string, updatedClient: Client) => {
+    updateClient(originalPhone, updatedClient);
     setEditOpen(false);
     setEditingClient(null);
   }
