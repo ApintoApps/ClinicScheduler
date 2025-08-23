@@ -59,6 +59,7 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const [supportDialogOpen, setSupportDialogOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
   // Hardcoded current user for demonstration purposes
   const currentUser = useMemo(() => usersData.find(u => u.email.toLowerCase() === 'jakjoejoe@gmail.com'), []);
@@ -101,6 +102,10 @@ export default function DashboardLayout({
       return pathname === href;
     }
     return pathname.startsWith(href);
+  };
+
+  const handleMobileLinkClick = () => {
+    setMobileMenuOpen(false);
   };
 
   return (
@@ -149,7 +154,7 @@ export default function DashboardLayout({
       </div>
       <div className="flex flex-col h-screen">
         <header className="flex h-14 shrink-0 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
-          <Sheet>
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="shrink-0 md:hidden">
                 <Menu className="h-5 w-5" />
@@ -172,6 +177,7 @@ export default function DashboardLayout({
                       'mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground',
                       { 'bg-muted text-foreground': getIsActive(item.href) }
                     )}
+                    onClick={handleMobileLinkClick}
                   >
                     <item.icon className="h-5 w-5" />
                     {item.label}
@@ -187,7 +193,7 @@ export default function DashboardLayout({
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <Button size="sm" className="w-full" onClick={() => setSupportDialogOpen(true)}>
+                      <Button size="sm" className="w-full" onClick={() => { setSupportDialogOpen(true); handleMobileLinkClick(); }}>
                         Contact Support
                       </Button>
                     </CardContent>
@@ -198,7 +204,7 @@ export default function DashboardLayout({
           <div className="w-full flex-1">
              <div>
                 <h1 className="text-lg sm:text-2xl font-bold tracking-tight">{pageInfo.title}</h1>
-                <p className="text-sm text-muted-foreground">{pageInfo.description}</p>
+                <p className="text-sm text-muted-foreground hidden sm:block">{pageInfo.description}</p>
              </div>
           </div>
           <div className="flex items-center gap-4">
