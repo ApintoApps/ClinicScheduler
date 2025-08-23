@@ -103,8 +103,8 @@ export const AppointmentsList = React.memo(({
                                 onCheckedChange={() => onSelectAppointment(appointment.id)}
                                 aria-label={`Select appointment for ${appointment.client}`}
                                 />
-                                <div>
-                                <p className="font-bold text-card-foreground">{appointment.client}</p>
+                                <div className="w-40">
+                                <p className="font-bold text-card-foreground truncate">{appointment.client}</p>
                                 <p className="text-sm text-muted-foreground">{appointment.phone}</p>
                                 </div>
                                 <Badge variant="secondary">{appointment.type}</Badge>
