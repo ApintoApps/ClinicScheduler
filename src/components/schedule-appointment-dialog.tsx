@@ -19,8 +19,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Users, Clock, Search, Calendar as CalendarIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { format, isSameDay } from 'date-fns';
+import { cn, isSameDayInUTC, utcToZonedTime } from '@/lib/utils';
+import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { useClientManager } from '@/hooks/use-client-manager';
 import { useAppointmentManager } from '@/hooks/use-appointment-manager';
@@ -70,7 +70,7 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
 
     const availableTimeSlots = useMemo(() => {
         if (!date) return [];
-        const appointmentsOnDate = appointments.filter(appt => isSameDay(new Date(appt.date), date));
+        const appointmentsOnDate = appointments.filter(appt => isSameDayInUTC(utcToZonedTime(appt.date), date));
         const appointmentsByTime = appointmentsOnDate.reduce((acc, appt) => {
             acc[appt.time] = (acc[appt.time] || 0) + 1;
             return acc;

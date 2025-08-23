@@ -18,8 +18,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Users, Clock, Search, Calendar as CalendarIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { format, isSameDay } from 'date-fns';
+import { cn, isSameDayInUTC, utcToZonedTime } from '@/lib/utils';
+import { format } from 'date-fns';
 import type { Appointment, Client } from '@/lib/data';
 import { CardContent } from '@/components/ui/card';
 import { useAppointmentManager } from '@/hooks/use-appointment-manager';
@@ -49,13 +49,14 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
     }, [settings.availableTimeSlots]);
 
     useEffect(() => {
-        if (appointment) {
+        if (appointment && open) {
             setSelectedClientName(appointment.client);
             setSelectedTime(appointment.time);
             setAppointmentType(appointment.type);
-            setDate(new Date(appointment.date));
+            // Parse the date as UTC to avoid timezone shift
+            setDate(utcToZonedTime(appointment.date));
         }
-    }, [appointment]);
+    }, [appointment, open]);
     
     useEffect(() => {
       // Reset selected time if the available slots change and the current selection is no longer valid
@@ -69,7 +70,7 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
         if (!date) return [];
         
         const appointmentsOnDate = appointments.filter(appt => 
-            isSameDay(new Date(appt.date), date) && appt.id !== appointment?.id
+            isSameDayInUTC(utcToZonedTime(appt.date), date) && appt.id !== appointment?.id
         );
 
         const appointmentsByTime = appointmentsOnDate.reduce((acc, appt) => {
@@ -119,7 +120,7 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
                         </div>
                         <div className="relative">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input placeholder="Search client..." className="pl-8" defaultValue={appointment.client} />
+                            <Input placeholder="Search client..." className="pl-8" defaultValue={appointment.client} disabled />
                         </div>
                         <ScrollArea className="h-60 md:h-[calc(100%-140px)] flex-grow rounded-md border">
                             <div className="p-2">
@@ -159,7 +160,7 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
                                         </Button>
                                     </PopoverTrigger>
                                     <PopoverContent className="w-auto p-0" align="start">
-                                        <Calendar mode="single" selected={date} onSelect={(d) => d && setDate(d)} />
+                                        <Calendar mode="single" selected={date} onSelect={(d) => { if (d) { setDate(d); setSelectedTime(null); } }} />
                                     </PopoverContent>
                                 </Popover>
                             </div>

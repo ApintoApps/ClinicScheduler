@@ -13,10 +13,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { cn, getStatusBadgeClass } from '@/lib/utils';
+import { cn, getStatusBadgeClass, utcToZonedTime } from '@/lib/utils';
 import type { Appointment } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { format } from 'date-fns';
+import { formatInTimeZone } from 'date-fns-tz';
 
 interface AppointmentsListProps {
   appointments: Appointment[];
@@ -30,7 +31,8 @@ interface AppointmentsListProps {
 
 const groupAppointmentsByDateAndTime = (appointments: Appointment[]) => {
   return appointments.reduce((acc, appointment) => {
-    const date = format(new Date(appointment.date), 'yyyy-MM-dd');
+    // Group by UTC date to prevent timezone mismatches
+    const date = formatInTimeZone(utcToZonedTime(appointment.date), 'UTC', 'yyyy-MM-dd');
     const time = appointment.time;
 
     if (!acc[date]) {
@@ -56,10 +58,12 @@ export const AppointmentsList = React.memo(({
   const groupedAppointments = React.useMemo(() => groupAppointmentsByDateAndTime(appointments), [appointments]);
   const isSelected = (appointmentId: string) => selectedAppointments.includes(appointmentId);
   
-  const formatDateWithOrdinal = (date: Date) => {
+  const formatDateWithOrdinal = (dateString: string) => {
+    // Expects a 'yyyy-MM-dd' string and treats it as UTC
+    const date = utcToZonedTime(dateString);
     const day = format(date, 'do');
-    // We need to construct the string this way because `date-fns` format string doesn't support template literals.
-    return `${format(date, 'E')}, ${day} ${format(date, 'MMMM, yyyy')}`;
+    // Format in UTC to ensure consistency between server and client
+    return formatInTimeZone(date, 'UTC', `E, '${day}' MMMM, yyyy`);
   };
 
   if (appointments.length === 0) {
@@ -75,7 +79,7 @@ export const AppointmentsList = React.memo(({
       {Object.entries(groupedAppointments).map(([date, times]) => (
         <div key={date}>
             <h2 className="text-lg font-semibold text-primary mb-4 pb-2 border-b">
-                {formatDateWithOrdinal(new Date(date))}
+                {formatDateWithOrdinal(date)}
             </h2>
             {Object.entries(times).map(([time, appointmentsInGroup]) => (
                  <div key={time} className="mb-6">

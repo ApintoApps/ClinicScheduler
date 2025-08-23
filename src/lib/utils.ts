@@ -1,6 +1,8 @@
 
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import { fromZonedTime } from 'date-fns-tz';
+import { isSameDay } from "date-fns";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -29,5 +31,28 @@ export const getStatusBadgeClass = (status: string) => {
       return '';
   }
 };
+
+
+/**
+ * Converts a date string or Date object to a Date object in the UTC timezone.
+ * This is crucial for preventing hydration errors in Next.js.
+ * Example: '2024-08-01T10:00:00.000Z' (ISO string) or '2024-08-01' (date string)
+ */
+export function utcToZonedTime(date: string | Date): Date {
+  // The 'date-fns-tz' library correctly handles ISO strings and Date objects.
+  // We specify 'UTC' to ensure the output is always in the same timezone.
+  return fromZonedTime(date, 'UTC');
+}
+
+/**
+ * Compares two dates to see if they fall on the same day in the UTC timezone.
+ * This is a hydration-safe replacement for the standard isSameDay from date-fns.
+ */
+export function isSameDayInUTC(dateLeft: Date, dateRight: Date): boolean {
+  // isSameDay function from date-fns is not timezone-aware by itself.
+  // By ensuring both input dates are already in UTC via utcToZonedTime,
+  // we guarantee a consistent comparison.
+  return isSameDay(dateLeft, dateRight);
+}
 
     

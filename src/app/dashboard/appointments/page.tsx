@@ -37,8 +37,8 @@ import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useState, useMemo, useEffect, useCallback } from "react"
 import { useSearchParams } from "next/navigation"
-import { cn, getStatusBadgeClass } from "@/lib/utils"
-import { format, isSameDay } from "date-fns"
+import { cn, getStatusBadgeClass, isSameDayInUTC, utcToZonedTime } from "@/lib/utils"
+import { format } from "date-fns"
 import type { Client, Appointment as AppointmentType } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast"
 import { ReminderDialog } from "./reminder-dialog";
@@ -88,7 +88,7 @@ export default function AppointmentsPage() {
       setStatusFilter(status);
     }
     if (dateParam) {
-        const today = new Date(dateParam);
+        const today = utcToZonedTime(dateParam);
         setDateRange({ from: today, to: today });
     }
   }, [searchParams]);
@@ -148,14 +148,14 @@ export default function AppointmentsPage() {
       const statusMatch = statusFilter === 'All' || appointment.status === statusFilter;
 
       let dateMatch = true;
-      const appointmentDate = new Date(appointment.date);
+      const appointmentDate = utcToZonedTime(appointment.date);
       if (dateRange?.from && !dateRange.to) { // Single day selected
-        dateMatch = isSameDay(appointmentDate, dateRange.from);
+        dateMatch = isSameDayInUTC(appointmentDate, dateRange.from);
       } else if (dateRange?.from && dateRange?.to) { // Date range selected
         const from = new Date(dateRange.from);
-        from.setHours(0, 0, 0, 0); // Start of the day
+        from.setUTCHours(0, 0, 0, 0); // Start of the day in UTC
         const to = new Date(dateRange.to);
-        to.setHours(23, 59, 59, 999); // End of the day
+        to.setUTCHours(23, 59, 59, 999); // End of the day in UTC
         dateMatch = appointmentDate >= from && appointmentDate <= to;
       }
       
@@ -187,7 +187,7 @@ export default function AppointmentsPage() {
         ...data.map(row => headers.map(header => {
             let cell: any;
             if (header === 'date') {
-                cell = format(new Date(row[header as keyof AppointmentType] as Date), 'yyyy-MM-dd');
+                cell = format(utcToZonedTime(row[header as keyof AppointmentType] as string), 'yyyy-MM-dd');
             } else {
                 cell = row[header as keyof AppointmentType];
             }
@@ -417,7 +417,7 @@ export default function AppointmentsPage() {
             <AlertDialogHeader>
                 <AlertDialogTitle>Are you sure you want to cancel this appointment?</AlertDialogTitle>
                 <AlertDialogDescription>
-                    This action cannot be undone. This will permanently remove the appointment for <strong>{appointmentToDelete?.client}</strong> on {appointmentToDelete && format(new Date(appointmentToDelete.date), 'PPP')} at {appointmentToDelete?.time}.
+                    This action cannot be undone. This will permanently remove the appointment for <strong>{appointmentToDelete?.client}</strong> on {appointmentToDelete && format(utcToZonedTime(appointmentToDelete.date), 'PPP')} at {appointmentToDelete?.time}.
                 </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
