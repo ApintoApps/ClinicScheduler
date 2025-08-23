@@ -34,9 +34,9 @@ export function AppointmentFilters({
     return (
         <Popover>
             <PopoverTrigger asChild>
-                <Button variant="outline" className="gap-2">
+                <Button variant="outline" size="icon" className="h-9 w-9 sm:h-auto sm:w-auto sm:px-4 sm:py-2">
                     <ListFilter className="h-4 w-4" />
-                    Filter
+                    <span className="sr-only sm:not-sr-only sm:ml-2">Filter</span>
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-4 space-y-4" align="start">
@@ -112,3 +112,5 @@ export function AppointmentFilters({
         </Popover>
     );
 }
+
+    

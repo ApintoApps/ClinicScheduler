@@ -293,7 +293,7 @@ export default function AppointmentsPage() {
             <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search appointments..." className="pl-8 w-full sm:w-64 h-9" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                    <Input placeholder="Search appointments..." className="pl-8 w-full sm:w-64" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 </div>
                  <AppointmentFilters 
                     typeFilter={typeFilter}
@@ -303,7 +303,10 @@ export default function AppointmentsPage() {
                     dateRange={dateRange}
                     setDateRange={setDateRange}
                  />
-                 <Button variant="outline" onClick={resetFilters} className="h-9">Clear Filter</Button>
+                 <Button variant="outline" onClick={resetFilters} size="icon" className="h-9 w-9 sm:h-auto sm:w-auto sm:px-4 sm:py-2">
+                    <X className="h-4 w-4" />
+                    <span className="sr-only sm:not-sr-only sm:ml-2">Clear</span>
+                 </Button>
             </div>
             <div className="flex items-center gap-2 self-end sm:self-center">
               <Button size="sm" variant="outline" onClick={() => downloadAsCSV(filteredAppointments, 'appointments_export')}>
@@ -432,5 +435,7 @@ export default function AppointmentsPage() {
     </>
   )
 }
+
+    
 
     
