@@ -197,8 +197,8 @@ export default function DashboardLayout({
           </Sheet>
           <div className="w-full flex-1">
              <div>
-                <h1 className="text-2xl font-bold tracking-tight">{pageInfo.title}</h1>
-                <p className="text-muted-foreground">{pageInfo.description}</p>
+                <h1 className="text-lg sm:text-2xl font-bold tracking-tight">{pageInfo.title}</h1>
+                <p className="text-sm text-muted-foreground">{pageInfo.description}</p>
              </div>
           </div>
           <div className="flex items-center gap-4">
@@ -261,5 +261,3 @@ export default function DashboardLayout({
     </>
   );
 }
-
-    
