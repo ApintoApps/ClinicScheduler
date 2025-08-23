@@ -69,6 +69,7 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
     }, [settings.availableTimeSlots]);
 
     const availableTimeSlots = useMemo(() => {
+        if (!date) return [];
         const appointmentsOnDate = appointments.filter(appt => isSameDay(new Date(appt.date), date));
         const appointmentsByTime = appointmentsOnDate.reduce((acc, appt) => {
             acc[appt.time] = (acc[appt.time] || 0) + 1;
@@ -170,7 +171,7 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
                                           <p className="text-sm text-muted-foreground">{client.phone}</p>
                                           <p className="text-sm text-muted-foreground">{client.address}</p>
                                       </div>
-                                      {index < clients.length - 1 && <Separator />}
+                                      {index < filteredClients.length - 1 && <Separator />}
                                   </div>
                               ))}
                           </div>
