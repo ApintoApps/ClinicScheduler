@@ -33,7 +33,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ListFilter, FileDown, Search, Calendar as CalendarIcon } from 'lucide-react';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import type { Client, Appointment, User } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -67,10 +68,13 @@ type UserReportFilters = {
 
 export default function ReportingPage() {
   const { toast } = useToast();
+  const searchParams = useSearchParams();
   const { clients } = useClientManager();
   const { appointments } = useAppointmentManager();
   const { users } = useUserManager();
   const { settings } = useSettingsManager();
+
+  const [activeTab, setActiveTab] = useState('clients');
 
   const [clientFilters, setClientFilters] = useState<ClientReportFilters>({
     searchTerm: '',
@@ -78,7 +82,7 @@ export default function ReportingPage() {
   });
   const [appointmentFilters, setAppointmentFilters] = useState<AppointmentReportFilters>({
       searchTerm: '',
-      status: ['due', 'completed', 'pending'],
+      status: ['due', 'completed', 'pending', 'overdue'],
       type: settings.appointmentTypes.map(t => t.name),
       dateRange: {},
   });
@@ -87,6 +91,20 @@ export default function ReportingPage() {
     role: ['Admin', 'Staff'],
     status: ['Approved', 'Pending'],
   });
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    const clientName = searchParams.get('client');
+    if (tab === 'appointments' && clientName) {
+      setActiveTab('appointments');
+      setAppointmentFilters(prev => ({
+        ...prev,
+        searchTerm: clientName,
+        status: ['due', 'completed', 'pending', 'overdue'],
+        type: settings.appointmentTypes.map(t => t.name)
+      }));
+    }
+  }, [searchParams, settings.appointmentTypes]);
 
   const filteredClients = useMemo(() => {
     return clients.filter(client => {
@@ -222,7 +240,7 @@ export default function ReportingPage() {
 
 
   return (
-    <Tabs defaultValue="clients">
+    <Tabs value={activeTab} onValueChange={setActiveTab}>
         <Card>
         <CardHeader>
             <CardTitle>Reports</CardTitle>

@@ -455,7 +455,9 @@ export default function ClientsPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuItem onSelect={() => openEditDialog(client)}>Edit</DropdownMenuItem>
-                        <DropdownMenuItem>View Appointments</DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                           <Link href={`/dashboard/reporting?tab=appointments&client=${encodeURIComponent(client.name)}`}>View Appointments</Link>
+                        </DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => openDeleteDialog(client)} className="text-destructive">Delete</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -504,5 +506,3 @@ export default function ClientsPage() {
     </>
   );
 }
-
-    
