@@ -125,7 +125,7 @@ export const AppointmentsList = React.memo(({
                                     <DropdownMenuItem onSelect={() => onEdit(appointment)}>Reschedule</DropdownMenuItem>
                                     <DropdownMenuItem onSelect={() => onViewClient(appointment)}>Client Details</DropdownMenuItem>
                                     <DropdownMenuItem onSelect={() => onSendReminder(appointment)}>Send Reminder</DropdownMenuItem>
-                                    <DropdownMenuItem onSelect={() => onDelete(appointment)} className="text-destructive">Cancel Appointment</DropdownMenuItem>
+                                    <DropdownMenuItem onSelect={() => onDelete(appointment)} destructive>Cancel Appointment</DropdownMenuItem>
                                 </DropdownMenuContent>
                                 </DropdownMenu>
                             </div>
@@ -142,3 +142,5 @@ export const AppointmentsList = React.memo(({
 });
 
 AppointmentsList.displayName = 'AppointmentsList';
+
+    

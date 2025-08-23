@@ -66,6 +66,7 @@ export function AppointmentFilters({
                             <SelectItem value="completed">Completed</SelectItem>
                             <SelectItem value="pending">Pending</SelectItem>
                             <SelectItem value="overdue">Overdue</SelectItem>
+                            <SelectItem value="cancelled">Cancelled</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>

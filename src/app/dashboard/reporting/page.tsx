@@ -40,7 +40,7 @@ import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
-import { cn } from '@/lib/utils';
+import { cn, getStatusBadgeClass } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useClientManager } from '@/hooks/use-client-manager';
 import { useAppointmentManager } from '@/hooks/use-appointment-manager';
@@ -82,7 +82,7 @@ export default function ReportingPage() {
   });
   const [appointmentFilters, setAppointmentFilters] = useState<AppointmentReportFilters>({
       searchTerm: '',
-      status: ['due', 'completed', 'pending', 'overdue'],
+      status: ['due', 'completed', 'pending', 'overdue', 'cancelled'],
       type: settings.appointmentTypes.map(t => t.name),
       dateRange: {},
   });
@@ -95,14 +95,16 @@ export default function ReportingPage() {
   useEffect(() => {
     const tab = searchParams.get('tab');
     const clientName = searchParams.get('client');
-    if (tab === 'appointments' && clientName) {
-      setActiveTab('appointments');
-      setAppointmentFilters(prev => ({
-        ...prev,
-        searchTerm: clientName,
-        status: ['due', 'completed', 'pending', 'overdue'],
-        type: settings.appointmentTypes.map(t => t.name)
-      }));
+    if (tab) {
+      setActiveTab(tab);
+      if (tab === 'appointments' && clientName) {
+        setAppointmentFilters(prev => ({
+          ...prev,
+          searchTerm: clientName,
+          status: ['due', 'completed', 'pending', 'overdue', 'cancelled'],
+          type: settings.appointmentTypes.map(t => t.name)
+        }));
+      }
     }
   }, [searchParams, settings.appointmentTypes]);
 
@@ -192,7 +194,7 @@ export default function ReportingPage() {
     };
 
   const clientStatusOptions = ['Active', 'Due', 'Overdue'];
-  const appointmentStatusOptions = ['due', 'completed', 'pending', 'overdue'];
+  const appointmentStatusOptions = ['due', 'completed', 'pending', 'overdue', 'cancelled'];
   const appointmentTypeOptions = useMemo(() => settings.appointmentTypes.map(t => t.name), [settings.appointmentTypes]);
   const userRoleOptions = ['Admin', 'Staff'];
   const userStatusOptions = ['Approved', 'Pending'];
@@ -208,7 +210,7 @@ export default function ReportingPage() {
     }
     const headers = Object.keys(data[0]);
     // The 'avatar' column is not useful in CSV, so we remove it
-    const filteredHeaders = headers.filter(h => h !== 'avatar');
+    const filteredHeaders = headers.filter(h => h !== 'avatar' && h !== 'id');
 
     const csvContent = [
         filteredHeaders.join(','),
@@ -216,6 +218,8 @@ export default function ReportingPage() {
             let cell = row[header];
             if (cell instanceof Date) {
               cell = format(cell, 'yyyy-MM-dd');
+            } else if (header === 'date') {
+              cell = format(new Date(cell), 'yyyy-MM-dd');
             }
             if (typeof cell === 'string' && cell.includes(',')) {
                 cell = `"${cell}"`;
@@ -273,7 +277,7 @@ export default function ReportingPage() {
                     <div className="flex items-center gap-2">
                         <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm" className="gap-1 w-full sm:w-auto">
+                            <Button variant="outline" size="sm" className="h-9 gap-1 w-full sm:w-auto">
                             <ListFilter className="h-3.5 w-3.5" />
                             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                                 Filter
@@ -295,7 +299,7 @@ export default function ReportingPage() {
                             ))}
                         </DropdownMenuContent>
                         </DropdownMenu>
-                        <Button size="sm" variant="outline" className="gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredClients, 'client_report')}>
+                        <Button size="sm" variant="outline" className="h-9 gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredClients, 'client_report')}>
                             <FileDown className="h-3.5 w-3.5" />
                             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                         </Button>
@@ -322,15 +326,8 @@ export default function ReportingPage() {
                             <TableCell className="hidden md:table-cell">{client.address}</TableCell>
                             <TableCell className="hidden lg:table-cell">{client.gestationalAge}</TableCell>
                             <TableCell>
-                            <Badge variant={
-                                    client.status === "Active" ? "secondary" :
-                                    client.status === "Due" ? "default" :
-                                    "destructive"
-                                } className={
-                                    client.status === "Active" ? 'bg-green-100 text-green-800' :
-                                    client.status === "Due" ? 'bg-yellow-100 text-yellow-800' :
-                                    'bg-red-100 text-red-800'
-                                }>{client.status}
+                            <Badge variant="outline" className={getStatusBadgeClass(client.status)}>
+                                {client.status}
                             </Badge>
                             </TableCell>
                         </TableRow>
@@ -363,7 +360,7 @@ export default function ReportingPage() {
                                             variant={"outline"}
                                             size="sm"
                                             className={cn(
-                                            "w-full sm:w-auto justify-start text-left font-normal",
+                                            "w-full sm:w-auto justify-start text-left font-normal h-9",
                                             !appointmentFilters.dateRange.from && "text-muted-foreground"
                                             )}
                                         >
@@ -395,7 +392,7 @@ export default function ReportingPage() {
                                 </Popover>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                        <Button variant="outline" size="sm" className="gap-1 w-full sm:w-auto">
+                                        <Button variant="outline" size="sm" className="h-9 gap-1 w-full sm:w-auto">
                                         <ListFilter className="h-3.5 w-3.5" />
                                         <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                                             Filter
@@ -430,7 +427,7 @@ export default function ReportingPage() {
                                         ))}
                                     </DropdownMenuContent>
                                 </DropdownMenu>
-                                <Button size="sm" variant="outline" className="gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredAppointments, 'appointment_report')}>
+                                <Button size="sm" variant="outline" className="h-9 gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredAppointments, 'appointment_report')}>
                                     <FileDown className="h-3.5 w-3.5" />
                                     <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                                 </Button>
@@ -451,20 +448,13 @@ export default function ReportingPage() {
                             </TableHeader>
                             <TableBody>
                                 {filteredAppointments.map((appt, i) => (
-                                    <TableRow key={`${appt.phone}-${i}`}>
+                                    <TableRow key={`${appt.id}-${i}`}>
                                         <TableCell className="font-medium">{appt.client}</TableCell>
                                         <TableCell className="hidden sm:table-cell">{format(new Date(appt.date), 'PPP')}</TableCell>
                                         <TableCell className="hidden md:table-cell">{appt.time}</TableCell>
                                         <TableCell className="hidden lg:table-cell">{appt.type}</TableCell>
                                         <TableCell>
-                                            <Badge
-                                                className={cn(
-                                                    appt.status === 'due' && 'bg-green-500 text-primary-foreground',
-                                                    appt.status === 'completed' && 'bg-blue-500 text-primary-foreground',
-                                                    appt.status === 'pending' && 'bg-gray-200 text-gray-800'
-                                                )}
-                                                variant={appt.status === 'pending' ? 'secondary' : 'default'}
-                                            >
+                                            <Badge variant={'outline'} className={cn(getStatusBadgeClass(appt.status))}>
                                                 {appt.status}
                                             </Badge>
                                         </TableCell>
@@ -494,7 +484,7 @@ export default function ReportingPage() {
                         <div className="flex items-center gap-2">
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" size="sm" className="gap-1 w-full sm:w-auto">
+                                    <Button variant="outline" size="sm" className="h-9 gap-1 w-full sm:w-auto">
                                     <ListFilter className="h-3.5 w-3.5" />
                                     <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                                         Filter
@@ -529,7 +519,7 @@ export default function ReportingPage() {
                                     ))}
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <Button size="sm" variant="outline" className="gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredUsers, 'user_report')}>
+                            <Button size="sm" variant="outline" className="h-9 gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredUsers, 'user_report')}>
                                 <FileDown className="h-3.5 w-3.5" />
                                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                             </Button>
@@ -573,3 +563,5 @@ export default function ReportingPage() {
     </Tabs>
   );
 }
+
+    

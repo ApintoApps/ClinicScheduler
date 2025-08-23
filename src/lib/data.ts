@@ -6,7 +6,7 @@ export type Appointment = {
     date: string; // Using ISO string for date serialization
     time: string;
     type: string;
-    status: 'due' | 'completed' | 'pending' | 'overdue';
+    status: 'due' | 'completed' | 'pending' | 'overdue' | 'cancelled';
 };
 
 const today = new Date('2024-08-01T12:00:00Z');
@@ -179,3 +179,5 @@ export type ImportLogEntry = {
     successfulImports: number;
     incompleteRecords: number;
 };
+
+    
