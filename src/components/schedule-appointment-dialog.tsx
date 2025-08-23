@@ -25,7 +25,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useClientManager } from '@/hooks/use-client-manager';
 import { useAppointmentManager } from '@/hooks/use-appointment-manager';
 import type { Client } from '@/lib/data';
-import { CardContent } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { AddClientDialog } from '@/app/dashboard/clients/add-client-dialog';
 import { useSettingsManager } from '@/hooks/use-settings-manager';
 
@@ -144,109 +144,113 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
                     <DialogTitle>Schedule New Appointment</DialogTitle>
                 </DialogHeader>
                 <ScrollArea className="flex-1 min-h-0">
-                 <CardContent className="grid md:grid-cols-2 gap-8 p-6 pt-0">
-                  <div className="flex flex-col gap-4">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                            <Users className="h-5 w-5 text-primary" />
-                            <h3 className="text-lg font-semibold">Client</h3>
+                 <div className="grid md:grid-cols-2 gap-8 p-6 pt-0">
+                  <Card className="flex flex-col">
+                    <CardContent className="p-4 flex flex-col gap-4">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <Users className="h-5 w-5 text-primary" />
+                                <h3 className="text-lg font-semibold">Client</h3>
+                            </div>
+                            <Button variant="outline" size="sm" onClick={() => { setOpen(false); setAddClientDialogOpen(true); }}>Add New Client</Button>
                         </div>
-                        <Button variant="outline" size="sm" onClick={() => { setOpen(false); setAddClientDialogOpen(true); }}>Add New Client</Button>
-                    </div>
-                    <div className="relative">
-                      <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                      <Input placeholder="Search client..." className="pl-8" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-                    </div>
-                    <ScrollArea className="h-60 md:h-[calc(100%-140px)] flex-grow rounded-md border">
-                      <div className="p-2">
-                          {filteredClients.map((client, index) => (
-                              <div key={client.phone}>
-                                  <div
-                                      className={cn("p-3 rounded-md cursor-pointer hover:bg-muted", selectedClientName === client.name && "bg-muted border border-primary")}
-                                      onClick={() => setSelectedClientName(client.name)}
-                                  >
-                                      <p className="font-semibold">{client.name}</p>
-                                      <p className="text-sm text-muted-foreground">{client.phone}</p>
-                                      <p className="text-sm text-muted-foreground">{client.address}</p>
+                        <div className="relative">
+                          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <Input placeholder="Search client..." className="pl-8" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                        </div>
+                        <ScrollArea className="h-60 md:h-[calc(100%-140px)] flex-grow rounded-md border">
+                          <div className="p-2">
+                              {filteredClients.map((client, index) => (
+                                  <div key={client.phone}>
+                                      <div
+                                          className={cn("p-3 rounded-md cursor-pointer hover:bg-muted", selectedClientName === client.name && "bg-muted border border-primary")}
+                                          onClick={() => setSelectedClientName(client.name)}
+                                      >
+                                          <p className="font-semibold">{client.name}</p>
+                                          <p className="text-sm text-muted-foreground">{client.phone}</p>
+                                          <p className="text-sm text-muted-foreground">{client.address}</p>
+                                      </div>
+                                      {index < clients.length - 1 && <Separator />}
                                   </div>
-                                  {index < clients.length - 1 && <Separator />}
-                              </div>
-                          ))}
-                      </div>
-                    </ScrollArea>
-                  </div>
-
-                  <div className="space-y-4 flex flex-col">
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-5 w-5 text-primary" />
-                      <h3 className="text-lg font-semibold">Appointment Details</h3>
-                    </div>
-                    <div className="grid gap-4 flex-grow">
-                      <div className="space-y-2">
-                        <Label>Date</Label>
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <Button
-                                variant={"outline"}
-                                className={cn(
-                                  "w-full justify-start text-left font-normal",
-                                  !date && "text-muted-foreground"
-                                )}
-                              >
-                                <CalendarIcon className="mr-2 h-4 w-4" />
-                                {date ? format(date, "PPP") : <span>Pick a date</span>}
-                              </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                              <Calendar
-                                mode="single"
-                                selected={date}
-                                onSelect={(d) => d && setDate(d)}
-                              />
-                            </PopoverContent>
-                          </Popover>
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Appointment Type</Label>
-                        <Select onValueChange={setAppointmentType} value={appointmentType || ''}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select appointment type" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {(settings.appointmentTypes || []).map(type => (
-                                <SelectItem key={type.name} value={type.name}>{type.name}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2 flex flex-col flex-grow">
-                        <Label>Available Time Slots</Label>
-                        <ScrollArea className="flex-grow h-48 md:h-auto">
-                          <div className="flex flex-col gap-2 pr-4">
-                            {availableTimeSlots.map((slot) => (
-                              <div
-                                key={slot.time}
-                                className={cn(
-                                  "rounded-md border p-3 cursor-pointer flex justify-between items-center",
-                                  selectedTime === slot.time && "border-primary ring-2 ring-primary",
-                                  slot.available <= 0 ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
-                                )}
-                                onClick={() => slot.available > 0 && setSelectedTime(slot.time)}
-                              >
-                                <span className="font-semibold">{slot.time}</span>
-                                {slot.available > 0 ? (
-                                  <span className="text-sm text-green-600 font-semibold">{slot.available} slots available</span>
-                                ) : (
-                                  <span className="text-sm text-red-500 font-semibold">Full</span>
-                                )}
-                              </div>
-                            ))}
+                              ))}
                           </div>
                         </ScrollArea>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="flex flex-col">
+                    <CardContent className="p-4 space-y-4 flex flex-col">
+                        <div className="flex items-center gap-2">
+                          <Clock className="h-5 w-5 text-primary" />
+                          <h3 className="text-lg font-semibold">Appointment Details</h3>
+                        </div>
+                        <div className="grid gap-4 flex-grow">
+                          <div className="space-y-2">
+                            <Label>Date</Label>
+                              <Popover>
+                                <PopoverTrigger asChild>
+                                  <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                      "w-full justify-start text-left font-normal",
+                                      !date && "text-muted-foreground"
+                                    )}
+                                  >
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {date ? format(date, "PPP") : <span>Pick a date</span>}
+                                  </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                  <Calendar
+                                    mode="single"
+                                    selected={date}
+                                    onSelect={(d) => d && setDate(d)}
+                                  />
+                                </PopoverContent>
+                              </Popover>
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Appointment Type</Label>
+                            <Select onValueChange={setAppointmentType} value={appointmentType || ''}>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select appointment type" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {(settings.appointmentTypes || []).map(type => (
+                                    <SelectItem key={type.name} value={type.name}>{type.name}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2 flex flex-col flex-grow">
+                            <Label>Available Time Slots</Label>
+                            <ScrollArea className="flex-grow h-48 md:h-auto">
+                              <div className="flex flex-col gap-2 pr-4">
+                                {availableTimeSlots.map((slot) => (
+                                  <div
+                                    key={slot.time}
+                                    className={cn(
+                                      "rounded-md border p-3 cursor-pointer flex justify-between items-center",
+                                      selectedTime === slot.time && "border-primary ring-2 ring-primary",
+                                      slot.available <= 0 ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
+                                    )}
+                                    onClick={() => slot.available > 0 && setSelectedTime(slot.time)}
+                                  >
+                                    <span className="font-semibold">{slot.time}</span>
+                                    {slot.available > 0 ? (
+                                      <span className="text-sm text-green-600 font-semibold">{slot.available} slots available</span>
+                                    ) : (
+                                      <span className="text-sm text-red-500 font-semibold">Full</span>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </ScrollArea>
+                          </div>
+                        </div>
+                    </CardContent>
+                  </Card>
+                </div>
               </ScrollArea>
               <DialogFooter className="p-6 pt-4 border-t flex-col sm:flex-row sm:justify-end gap-2">
                   <Button variant="outline" onClick={() => setOpen(false)} className="w-full sm:w-auto">Cancel</Button>
