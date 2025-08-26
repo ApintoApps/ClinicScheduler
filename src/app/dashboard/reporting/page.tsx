@@ -46,6 +46,7 @@ import { useClientManager } from '@/hooks/use-client-manager';
 import { useAppointmentManager } from '@/hooks/use-appointment-manager';
 import { useUserManager } from '@/hooks/use-user-manager';
 import { useSettingsManager } from '@/hooks/use-settings-manager';
+import { DownloadReportDialog } from './download-report-dialog';
 
 
 type ClientReportFilters = {
@@ -91,6 +92,9 @@ export default function ReportingPage() {
     role: ['Admin', 'Staff'],
     status: ['Approved', 'Pending'],
   });
+
+  const [downloadDialogOpen, setDownloadDialogOpen] = useState(false);
+  const [reportData, setReportData] = useState<{data: any[], suggestedFilename: string} | null>(null);
 
   useEffect(() => {
     const tab = searchParams.get('tab');
@@ -199,6 +203,20 @@ export default function ReportingPage() {
   const userRoleOptions = ['Admin', 'Staff'];
   const userStatusOptions = ['Approved', 'Pending'];
 
+  const openDownloadDialog = (data: any[], suggestedFilename: string) => {
+    if (data.length === 0) {
+      toast({
+        title: "No data to download",
+        description: "The current filter has no results.",
+        variant: "destructive"
+      });
+      return;
+    }
+    setReportData({ data, suggestedFilename });
+    setDownloadDialogOpen(true);
+  };
+
+
   const downloadAsCSV = (data: any[], filename: string) => {
     if (data.length === 0) {
       toast({
@@ -209,7 +227,6 @@ export default function ReportingPage() {
       return;
     }
     const headers = Object.keys(data[0]);
-    // The 'avatar' column is not useful in CSV, so we remove it
     const filteredHeaders = headers.filter(h => h !== 'avatar' && h !== 'id');
 
     const csvContent = [
@@ -244,6 +261,7 @@ export default function ReportingPage() {
 
 
   return (
+    <>
     <Tabs value={activeTab} onValueChange={setActiveTab}>
         <Card>
         <CardHeader>
@@ -299,7 +317,7 @@ export default function ReportingPage() {
                             ))}
                         </DropdownMenuContent>
                         </DropdownMenu>
-                        <Button size="sm" variant="outline" className="h-9 gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredClients, 'client_report')}>
+                        <Button size="sm" variant="outline" className="h-9 gap-1 w-full sm:w-auto" onClick={() => openDownloadDialog(filteredClients, 'client_report')}>
                             <FileDown className="h-3.5 w-3.5" />
                             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                         </Button>
@@ -427,7 +445,7 @@ export default function ReportingPage() {
                                         ))}
                                     </DropdownMenuContent>
                                 </DropdownMenu>
-                                <Button size="sm" variant="outline" className="h-9 gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredAppointments, 'appointment_report')}>
+                                <Button size="sm" variant="outline" className="h-9 gap-1 w-full sm:w-auto" onClick={() => openDownloadDialog(filteredAppointments, 'appointment_report')}>
                                     <FileDown className="h-3.5 w-3.5" />
                                     <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                                 </Button>
@@ -519,7 +537,7 @@ export default function ReportingPage() {
                                     ))}
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <Button size="sm" variant="outline" className="h-9 gap-1 w-full sm:w-auto" onClick={() => downloadAsCSV(filteredUsers, 'user_report')}>
+                            <Button size="sm" variant="outline" className="h-9 gap-1 w-full sm:w-auto" onClick={() => openDownloadDialog(filteredUsers, 'user_report')}>
                                 <FileDown className="h-3.5 w-3.5" />
                                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Download</span>
                             </Button>
@@ -561,7 +579,18 @@ export default function ReportingPage() {
         </CardContent>
         </Card>
     </Tabs>
+
+    {reportData && (
+        <DownloadReportDialog
+            open={downloadDialogOpen}
+            onOpenChange={setDownloadDialogOpen}
+            suggestedFilename={reportData.suggestedFilename}
+            onConfirm={(filename) => {
+                downloadAsCSV(reportData.data, filename);
+                setDownloadDialogOpen(false);
+            }}
+        />
+    )}
+    </>
   );
 }
-
-    
