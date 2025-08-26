@@ -400,7 +400,6 @@ export default function AppointmentsPage() {
 
     <RescheduleDialog
         appointment={editingAppointment}
-        clients={clients}
         open={editDialogOpen}
         onOpenChange={setEditDialogOpen}
         onUpdateAppointment={handleUpdateAppointment}
@@ -435,9 +434,5 @@ export default function AppointmentsPage() {
     </>
   )
 }
-
-    
-
-    
 
     

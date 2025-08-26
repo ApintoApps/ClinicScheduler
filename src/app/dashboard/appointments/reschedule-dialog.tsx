@@ -7,37 +7,33 @@ import {
     DialogContent,
     DialogHeader,
     DialogTitle,
+    DialogDescription,
     DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Users, Clock, Search, Calendar as CalendarIcon } from 'lucide-react';
+import { Clock, Calendar as CalendarIcon, User } from 'lucide-react';
 import { cn, isSameDayInUTC, utcToZonedTime } from '@/lib/utils';
 import { format } from 'date-fns';
-import type { Appointment, Client } from '@/lib/data';
-import { CardContent } from '@/components/ui/card';
+import type { Appointment } from '@/lib/data';
 import { useAppointmentManager } from '@/hooks/use-appointment-manager';
 import { useSettingsManager } from '@/hooks/use-settings-manager';
 
 interface RescheduleDialogProps {
     appointment: Appointment | null;
-    clients: Client[];
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onUpdateAppointment: (appointment: Appointment) => void;
 }
 
 
-export function RescheduleDialog({ appointment, clients, open, onOpenChange, onUpdateAppointment }: RescheduleDialogProps) {
+export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppointment }: RescheduleDialogProps) {
     const { appointments } = useAppointmentManager();
     const { settings } = useSettingsManager();
-    const [selectedClientName, setSelectedClientName] = useState<string | null>(null);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
     const [date, setDate] = useState<Date | undefined>(undefined);
     const [appointmentType, setAppointmentType] = useState<string | null>(null);
@@ -50,7 +46,6 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
 
     useEffect(() => {
         if (appointment && open) {
-            setSelectedClientName(appointment.client);
             setSelectedTime(appointment.time);
             setAppointmentType(appointment.type);
             // Parse the date as UTC to avoid timezone shift
@@ -58,6 +53,11 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
         }
     }, [appointment, open]);
     
+    useEffect(() => {
+        // Reset selected time if the date changes
+        setSelectedTime(null);
+    }, [date]);
+
     useEffect(() => {
       // Reset selected time if the available slots change and the current selection is no longer valid
       if (appointment && selectedTime && !allTimeSlots.includes(selectedTime) && selectedTime !== appointment.time) {
@@ -92,12 +92,9 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
     if (!appointment) return null;
 
     const handleSaveChanges = () => {
-        if (selectedClientName && selectedTime && appointmentType && date) {
-            const clientData = clients.find(c => c.name === selectedClientName);
+        if (selectedTime && appointmentType && date) {
             onUpdateAppointment({
                 ...appointment,
-                client: selectedClientName,
-                phone: clientData?.phone || appointment.phone,
                 time: selectedTime,
                 type: appointmentType,
                 date: date.toISOString(),
@@ -107,108 +104,93 @@ export function RescheduleDialog({ appointment, clients, open, onOpenChange, onU
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-4xl p-0 flex flex-col max-h-[90vh]">
-                <DialogHeader className="p-6 pb-4">
+            <DialogContent className="max-w-lg p-0 flex flex-col max-h-[90vh]">
+                <DialogHeader className="p-6 pb-4 border-b">
                     <DialogTitle>Reschedule Appointment</DialogTitle>
+                    <DialogDescription>
+                        Update the date, time, or type for this appointment.
+                    </DialogDescription>
                 </DialogHeader>
-                <ScrollArea className="flex-1 min-h-0">
-                <CardContent className="grid md:grid-cols-2 gap-8 p-6 pt-0">
-                    <div className="flex flex-col gap-4">
-                        <div className="flex items-center gap-2">
-                            <Users className="h-5 w-5 text-primary" />
-                            <h3 className="text-lg font-semibold">Client</h3>
+                <div className="flex-1 p-6 space-y-6">
+                    <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
+                        <div className="p-3 bg-background rounded-full border">
+                            <User className="h-6 w-6 text-primary" />
                         </div>
-                        <div className="relative">
-                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input placeholder="Search client..." className="pl-8" defaultValue={appointment.client} disabled />
+                        <div>
+                            <p className="font-bold text-lg">{appointment.client}</p>
+                            <p className="text-sm text-muted-foreground">{appointment.phone}</p>
                         </div>
-                        <ScrollArea className="h-60 md:h-[calc(100%-140px)] flex-grow rounded-md border">
-                            <div className="p-2">
-                                {clients.map((client, index) => (
-                                    <div key={client.phone}>
+                    </div>
+                    
+                    <div className="space-y-4">
+                        <div className="space-y-2">
+                            <Label>Date</Label>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        variant={"outline"}
+                                        className={cn("w-full justify-start text-left font-normal", !date && "text-muted-foreground")}
+                                    >
+                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                        {date ? format(date, "PPP") : <span>Pick a date</span>}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                    <Calendar mode="single" selected={date} onSelect={(d) => { if (d) { setDate(d); } }} />
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Appointment Type</Label>
+                            <Select onValueChange={setAppointmentType} value={appointmentType || ''}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select appointment type" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {settings.appointmentTypes.map(type => (
+                                        <SelectItem key={type.name} value={type.name}>{type.name}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Available Time Slots</Label>
+                            <ScrollArea className="h-48 border rounded-md">
+                                <div className="p-2 space-y-2">
+                                    {availableTimeSlots.map((slot) => (
                                         <div
-                                            className={cn("p-3 rounded-md cursor-pointer hover:bg-muted", selectedClientName === client.name && "bg-muted border border-primary")}
-                                            onClick={() => setSelectedClientName(client.name)}
+                                            key={slot.time}
+                                            className={cn(
+                                                "rounded-md border p-3 cursor-pointer flex justify-between items-center",
+                                                selectedTime === slot.time && "border-primary ring-2 ring-primary",
+                                                slot.available <= 0 && slot.time !== appointment.time ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
+                                            )}
+                                            onClick={() => (slot.available > 0 || slot.time === appointment.time) && setSelectedTime(slot.time)}
                                         >
-                                            <p className="font-semibold">{client.name}</p>
-                                            <p className="text-sm text-muted-foreground">{client.phone}</p>
-                                            <p className="text-sm text-muted-foreground">{client.address}</p>
-                                        </div>
-                                        {index < clients.length - 1 && <Separator />}
-                                    </div>
-                                ))}
-                            </div>
-                        </ScrollArea>
-                    </div>
-
-                    <div className="space-y-4 flex flex-col">
-                        <div className="flex items-center gap-2">
-                            <Clock className="h-5 w-5 text-primary" />
-                            <h3 className="text-lg font-semibold">Appointment Details</h3>
-                        </div>
-                        <div className="grid gap-4 flex-grow">
-                            <div className="space-y-2">
-                                <Label>Date</Label>
-                                <Popover>
-                                    <PopoverTrigger asChild>
-                                        <Button
-                                            variant={"outline"}
-                                            className={cn("w-full justify-start text-left font-normal", !date && "text-muted-foreground")}
-                                        >
-                                            <CalendarIcon className="mr-2 h-4 w-4" />
-                                            {date ? format(date, "PPP") : <span>Pick a date</span>}
-                                        </Button>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-auto p-0" align="start">
-                                        <Calendar mode="single" selected={date} onSelect={(d) => { if (d) { setDate(d); setSelectedTime(null); } }} />
-                                    </PopoverContent>
-                                </Popover>
-                            </div>
-                            <div className="space-y-2">
-                                <Label>Appointment Type</Label>
-                                <Select onValueChange={setAppointmentType} value={appointmentType || ''}>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select appointment type" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {settings.appointmentTypes.map(type => (
-                                            <SelectItem key={type.name} value={type.name}>{type.name}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="space-y-2 flex flex-col flex-grow">
-                                <Label>Available Time Slots</Label>
-                                <ScrollArea className="flex-grow h-48 md:h-auto">
-                                    <div className="flex flex-col gap-2 pr-4">
-                                        {availableTimeSlots.map((slot) => (
-                                            <div
-                                                key={slot.time}
-                                                className={cn(
-                                                    "rounded-md border p-3 cursor-pointer flex justify-between items-center",
-                                                    selectedTime === slot.time && "border-primary ring-2 ring-primary",
-                                                    slot.available <= 0 && slot.time !== appointment.time ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
-                                                )}
-                                                onClick={() => (slot.available > 0 || slot.time === appointment.time) && setSelectedTime(slot.time)}
-                                            >
+                                            <div className='flex items-center gap-2'>
+                                                <Clock className="h-4 w-4 text-muted-foreground" />
                                                 <span className="font-semibold">{slot.time}</span>
-                                                {slot.available > 0 || slot.time === appointment.time ? (
-                                                    <span className="text-sm text-green-600 font-semibold">{slot.available} slots available</span>
-                                                ) : (
-                                                    <span className="text-sm text-red-500 font-semibold">Full</span>
-                                                )}
                                             </div>
-                                        ))}
-                                    </div>
-                                </ScrollArea>
-                            </div>
+                                            {slot.available > 0 || slot.time === appointment.time ? (
+                                                <span className="text-sm text-green-600 font-semibold">{slot.available} slots left</span>
+                                            ) : (
+                                                <span className="text-sm text-red-500 font-semibold">Full</span>
+                                            )}
+                                        </div>
+                                    ))}
+                                    {availableTimeSlots.length === 0 && (
+                                        <div className="text-center text-muted-foreground p-4">
+                                            No available slots for this day.
+                                        </div>
+                                    )}
+                                </div>
+                            </ScrollArea>
                         </div>
                     </div>
-                </CardContent>
-                </ScrollArea>
+                </div>
                 <DialogFooter className="p-6 pt-4 border-t flex-col sm:flex-row sm:justify-end gap-2">
                     <Button variant="outline" onClick={() => onOpenChange(false)} className="w-full sm:w-auto">Cancel</Button>
-                    <Button onClick={handleSaveChanges} className="w-full sm:w-auto">Save Changes</Button>
+                    <Button onClick={handleSaveChanges} disabled={!selectedTime || !date || !appointmentType} className="w-full sm:w-auto">Save Changes</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
