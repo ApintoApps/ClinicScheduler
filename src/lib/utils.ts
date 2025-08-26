@@ -20,6 +20,13 @@ export const getStatusBadgeClass = (status: string) => {
       return 'bg-red-500 hover:bg-red-600 text-primary-foreground';
     case 'cancelled':
         return 'bg-destructive text-destructive-foreground';
+    default:
+      return '';
+  }
+};
+
+export const getClientStatusBadgeClass = (status: string) => {
+  switch (status.toLowerCase()) {
     case 'active':
       return 'bg-green-100 text-green-800';
     case 'transferred': 
@@ -27,7 +34,7 @@ export const getStatusBadgeClass = (status: string) => {
     case 'inactive':
       return 'bg-red-100 text-red-800';
     default:
-      return '';
+      return 'bg-gray-100 text-gray-800';
   }
 };
 

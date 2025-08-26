@@ -60,7 +60,7 @@ import { AddClientDialog } from "./add-client-dialog";
 import { BulkAddClientsDialog } from "./bulk-add-clients-dialog";
 import { useClientManager } from "@/hooks/use-client-manager";
 import { ClientDetailsDialog } from "@/components/client-details-dialog";
-import { getStatusBadgeClass } from "@/lib/utils";
+import { getClientStatusBadgeClass } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 
@@ -435,7 +435,7 @@ export default function ClientsPage() {
                 <TableCell className="hidden md:table-cell">{client.address}</TableCell>
                 <TableCell className="hidden md:table-cell">{client.gestationalAge}</TableCell>
                 <TableCell>
-                  <Badge variant="outline" className={getStatusBadgeClass(client.status)}>
+                  <Badge variant="outline" className={getClientStatusBadgeClass(client.status)}>
                     {client.status}
                   </Badge>
                 </TableCell>

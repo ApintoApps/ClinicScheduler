@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import type { Client } from '@/lib/data';
-import { getStatusBadgeClass } from '@/lib/utils';
+import { getClientStatusBadgeClass } from '@/lib/utils';
 
 interface ClientDetailsDialogProps {
   client: Client | null;
@@ -42,7 +42,7 @@ export function ClientDetailsDialog({ client, open, onOpenChange }: ClientDetail
                         </div>
                     </div>
                     <div className="space-y-2">
-                        <p><strong>Status:</strong> <Badge variant="outline" className={getStatusBadgeClass(client.status)}>
+                        <p><strong>Status:</strong> <Badge variant="outline" className={getClientStatusBadgeClass(client.status)}>
                             {client.status}
                         </Badge>
                         </p>
