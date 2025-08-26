@@ -114,9 +114,9 @@ export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppo
                         Update the date, time, or type for this appointment.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="flex-1 p-6 space-y-6">
-                    <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
-                        <div className="p-3 bg-background rounded-full border">
+                <div className="flex-1 p-6 space-y-6 overflow-y-auto">
+                    <div className="flex items-center gap-4 p-4 bg-background rounded-lg border">
+                        <div className="p-3 bg-muted rounded-full border">
                             <User className="h-6 w-6 text-primary" />
                         </div>
                         <div>
