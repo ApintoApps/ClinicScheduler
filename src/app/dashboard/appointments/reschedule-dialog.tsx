@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
+import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Clock, Calendar as CalendarIcon, User } from 'lucide-react';
 import { cn, isSameDayInUTC, utcToZonedTime } from '@/lib/utils';
@@ -55,8 +56,10 @@ export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppo
     
     useEffect(() => {
         // Reset selected time if the date changes
-        setSelectedTime(null);
-    }, [date]);
+        if(appointment && date && !isSameDayInUTC(utcToZonedTime(appointment.date), date)) {
+            setSelectedTime(null);
+        }
+    }, [date, appointment]);
 
     useEffect(() => {
       // Reset selected time if the available slots change and the current selection is no longer valid
@@ -122,7 +125,8 @@ export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppo
                         </div>
                     </div>
                     
-                    <div className="space-y-4">
+                    <Card>
+                      <CardContent className="p-4 space-y-4">
                         <div className="space-y-2">
                             <Label>Date</Label>
                             <Popover>
@@ -186,7 +190,8 @@ export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppo
                                 </div>
                             </ScrollArea>
                         </div>
-                    </div>
+                       </CardContent>
+                    </Card>
                 </div>
                 <DialogFooter className="p-6 pt-4 border-t flex-col sm:flex-row sm:justify-end gap-2">
                     <Button variant="outline" onClick={() => onOpenChange(false)} className="w-full sm:w-auto">Cancel</Button>
@@ -196,5 +201,3 @@ export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppo
         </Dialog>
     );
 }
-
-    
