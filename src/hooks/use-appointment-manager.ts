@@ -6,6 +6,7 @@ import { useLocalStorageManager } from './use-local-storage-manager';
 import { appointmentsData, type Appointment } from '@/lib/data';
 import { useToast } from './use-toast';
 import { utcToZonedTime, isSameDayInUTC } from '@/lib/utils';
+import { isFuture, isPast } from 'date-fns';
 
 export function useAppointmentManager() {
     const { toast } = useToast();
@@ -25,18 +26,20 @@ export function useAppointmentManager() {
                 const appointmentDate = utcToZonedTime(appointment.date);
                 const a = { ...appointment };
 
-                if (a.status === 'pending' || a.status === 'due') {
-                    if (appointmentDate < today && !isSameDayInUTC(appointmentDate, today)) {
+                // Only update statuses that are not manually set to a final state
+                if (a.status !== 'completed' && a.status !== 'cancelled') {
+                    if (isPast(appointmentDate) && !isSameDayInUTC(appointmentDate, today)) {
                         a.status = 'overdue';
                     } else if (isSameDayInUTC(appointmentDate, today)) {
                         a.status = 'due';
+                    } else if (isFuture(appointmentDate)) {
+                        a.status = 'pending';
                     }
                 }
                 return a;
             });
-            // Using a functional update to avoid stale state issues if multiple updates are batched
+            
             setAppointments(prev => {
-                // A simple check to avoid unnecessary re-renders if nothing changed
                 if (JSON.stringify(prev) !== JSON.stringify(updatedAppointments)) {
                     return updatedAppointments;
                 }
