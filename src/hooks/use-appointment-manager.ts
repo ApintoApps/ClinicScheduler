@@ -60,7 +60,22 @@ export function useAppointmentManager() {
         const appointmentToUpdate = appointments.find(a => a.id === appointmentId);
         if (!appointmentToUpdate) return;
         
-        const finalUpdatedData = { ...appointmentToUpdate, ...updatedAppointmentData };
+        let finalUpdatedData = { ...appointmentToUpdate, ...updatedAppointmentData };
+
+        // If the date was changed, automatically update the status
+        if (updatedAppointmentData.date && updatedAppointmentData.date !== appointmentToUpdate.date) {
+            const today = utcToZonedTime(new Date());
+            const newAppointmentDate = utcToZonedTime(finalUpdatedData.date);
+
+            if (isPast(newAppointmentDate) && !isSameDayInUTC(newAppointmentDate, today)) {
+                finalUpdatedData.status = 'overdue';
+            } else if (isSameDayInUTC(newAppointmentDate, today)) {
+                finalUpdatedData.status = 'due';
+            } else if (isFuture(newAppointmentDate)) {
+                finalUpdatedData.status = 'pending';
+            }
+        }
+
 
         updateAppointmentDirectly((appointment) => appointment.id === appointmentId, finalUpdatedData);
         toast({
