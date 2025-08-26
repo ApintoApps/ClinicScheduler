@@ -82,8 +82,8 @@ type ClientStatus = {
 
 const initialClientStatuses: ClientStatus[] = [
     { name: 'Active', color: 'bg-green-100 text-green-800' },
-    { name: 'Due', color: 'bg-yellow-100 text-yellow-800' },
-    { name: 'Overdue', color: 'bg-red-100 text-red-800' },
+    { name: 'Transferred', color: 'bg-yellow-100 text-yellow-800' },
+    { name: 'Inactive', color: 'bg-red-100 text-red-800' },
 ];
 
 const statusColorClasses = [
@@ -755,5 +755,3 @@ export default function SettingsPage() {
     </>
   )
 }
-
-    
