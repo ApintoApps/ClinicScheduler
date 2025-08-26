@@ -96,7 +96,7 @@ export const initialClientsData: Client[] = [
     phone: "055 987 6543",
     address: "456 Baobab Ave, Kumasi",
     gestationalAge: "28 weeks",
-    status: "Due",
+    status: "Active",
     avatar: "https://placehold.co/40x40.png?text=BA"
   },
   {
@@ -104,7 +104,7 @@ export const initialClientsData: Client[] = [
     phone: "050 555 1212",
     address: "789 Hibiscus Ln, Takoradi",
     gestationalAge: "36 weeks",
-    status: "Overdue",
+    status: "Transferred",
     avatar: "https://placehold.co/40x40.png?text=CO"
   },
   {
@@ -120,7 +120,7 @@ export const initialClientsData: Client[] = [
     phone: "027 333 4455",
     address: "212 Mango Blvd, Tamale",
     gestationalAge: "25 weeks",
-    status: "Active",
+    status: "Inactive",
     avatar: "https://placehold.co/40x40.png?text=EA"
   },
   {
@@ -144,7 +144,7 @@ export const initialClientsData: Client[] = [
     phone: "233207654321",
     address: "Tema, Greater Accra",
     gestationalAge: "31 weeks",
-    status: "Due",
+    status: "Transferred",
     avatar: "https://placehold.co/40x40.png?text=AB"
   },
   {
@@ -179,5 +179,3 @@ export type ImportLogEntry = {
     successfulImports: number;
     incompleteRecords: number;
 };
-
-    

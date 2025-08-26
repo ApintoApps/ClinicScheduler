@@ -79,7 +79,7 @@ export default function ReportingPage() {
 
   const [clientFilters, setClientFilters] = useState<ClientReportFilters>({
     searchTerm: '',
-    status: ['Active', 'Due', 'Overdue'],
+    status: ['Active', 'Transferred', 'Inactive'],
   });
   const [appointmentFilters, setAppointmentFilters] = useState<AppointmentReportFilters>({
       searchTerm: '',
@@ -197,7 +197,7 @@ export default function ReportingPage() {
         });
     };
 
-  const clientStatusOptions = ['Active', 'Due', 'Overdue'];
+  const clientStatusOptions = ['Active', 'Transferred', 'Inactive'];
   const appointmentStatusOptions = ['due', 'completed', 'pending', 'overdue', 'cancelled'];
   const appointmentTypeOptions = useMemo(() => settings.appointmentTypes.map(t => t.name), [settings.appointmentTypes]);
   const userRoleOptions = ['Admin', 'Staff'];

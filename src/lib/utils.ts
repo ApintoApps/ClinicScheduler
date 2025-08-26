@@ -22,10 +22,9 @@ export const getStatusBadgeClass = (status: string) => {
         return 'bg-destructive text-destructive-foreground';
     case 'active':
       return 'bg-green-100 text-green-800';
-    // The 'Due' and 'Overdue' for clients have different colors than appointments.
-    case 'due': 
+    case 'transferred': 
       return 'bg-yellow-100 text-yellow-800';
-    case 'overdue':
+    case 'inactive':
       return 'bg-red-100 text-red-800';
     default:
       return '';
@@ -54,5 +53,3 @@ export function isSameDayInUTC(dateLeft: Date, dateRight: Date): boolean {
   // we guarantee a consistent comparison.
   return isSameDay(dateLeft, dateRight);
 }
-
-    

@@ -264,8 +264,8 @@ export default function ClientsPage() {
                 <SelectContent>
                     <SelectItem value="All">All Statuses</SelectItem>
                     <SelectItem value="Active">Active</SelectItem>
-                    <SelectItem value="Due">Due</SelectItem>
-                    <SelectItem value="Overdue">Overdue</SelectItem>
+                    <SelectItem value="Transferred">Transferred</SelectItem>
+                    <SelectItem value="Inactive">Inactive</SelectItem>
                 </SelectContent>
               </Select>
                <Popover>
