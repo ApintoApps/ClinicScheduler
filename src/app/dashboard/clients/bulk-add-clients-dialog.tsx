@@ -39,7 +39,7 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
   const [dragActive, setDragActive] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const { addClient } = useClientManager();
+  const { addClient, clientStatuses } = useClientManager();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
@@ -119,7 +119,7 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
 
         const validClients: Client[] = [];
         const invalidClients: IncompleteClient[] = [];
-        const { clientStatuses } = useClientManager();
+        
         const activeStatusId = clientStatuses.find(cs => cs.name === 'Active')?.id;
 
         results.data.forEach((row, index) => {
