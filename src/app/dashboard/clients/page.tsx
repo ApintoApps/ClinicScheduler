@@ -104,7 +104,7 @@ export default function ClientsPage() {
 
   useEffect(() => {
     const status = searchParams.get('status');
-    if (status) {
+    if (status && ['Active', 'Transferred', 'Inactive'].includes(status)) {
       setStatusFilter(status);
     }
   }, [searchParams]);
