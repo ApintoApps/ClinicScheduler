@@ -161,7 +161,7 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
                           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                           <Input placeholder="Search client..." className="pl-8" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                         </div>
-                        <ScrollArea className="h-60 md:h-[calc(100%-140px)] flex-grow rounded-md border">
+                        <ScrollArea className="h-60 md:h-auto flex-grow rounded-md border">
                           <div className="p-2">
                               {filteredClients.map((client, index) => (
                                   <div key={client.id}>
