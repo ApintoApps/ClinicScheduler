@@ -152,7 +152,7 @@ export default function ClientsPage() {
     return clients.map(client => ({
         ...client,
         status: clientStatuses.find(s => s.id === client.clientStatusId)
-    }))
+    }));
   }, [clients, clientStatuses]);
 
   const sortedClients = useMemo(() => {
@@ -459,7 +459,7 @@ export default function ClientsPage() {
                 <TableCell className="hidden md:table-cell">{client.address}</TableCell>
                 <TableCell className="hidden md:table-cell">{calculateCurrentGestationalAge(client.gestationalAge, client.lastUpdatedAt)}</TableCell>
                 <TableCell>
-                  <Badge variant="outline" className={getClientStatusBadgeClass(client.status?.name)}>
+                  <Badge variant="outline" className={getClientStatusBadgeClass(client.status?.name || '')}>
                     {client.status?.name}
                   </Badge>
                 </TableCell>

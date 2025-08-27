@@ -35,7 +35,7 @@ interface EditClientDialogProps {
 }
 
 export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }: EditClientDialogProps) {
-  const [editingClient, setEditingClient] = useState<Omit<Client, 'lastUpdatedAt'> | null>(null);
+  const [editingClient, setEditingClient] = useState<Omit<EnrichedClient, 'lastUpdatedAt' | 'status'> | null>(null);
   const [gestAgeValue, setGestAgeValue] = useState<number | string>('');
   const { toast } = useToast();
   const { clientStatuses } = useClientManager();
