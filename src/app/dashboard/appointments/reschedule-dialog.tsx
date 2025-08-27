@@ -167,36 +167,34 @@ export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppo
                         </div>
                         <div className="space-y-2">
                             <Label>Available Time Slots</Label>
-                            <ScrollArea className="h-48 border rounded-md">
-                                <div className="p-2 space-y-2">
-                                    {availableTimeSlots.map((slot) => (
-                                        <div
-                                            key={slot.time}
-                                            className={cn(
-                                                "rounded-md border p-3 cursor-pointer flex justify-between items-center",
-                                                selectedTime === slot.time && "border-primary ring-2 ring-primary",
-                                                slot.available <= 0 && slot.time !== appointment.time ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
-                                            )}
-                                            onClick={() => (slot.available > 0 || slot.time === appointment.time) && setSelectedTime(slot.time)}
-                                        >
-                                            <div className='flex items-center gap-2'>
-                                                <Clock className="h-4 w-4 text-muted-foreground" />
-                                                <span className="font-semibold">{slot.time}</span>
-                                            </div>
-                                            {slot.available > 0 || slot.time === appointment.time ? (
-                                                <span className="text-sm text-green-600 font-semibold">{slot.available} slots left</span>
-                                            ) : (
-                                                <span className="text-sm text-red-500 font-semibold">Full</span>
-                                            )}
+                            <div className="p-2 space-y-2 border rounded-md">
+                                {availableTimeSlots.map((slot) => (
+                                    <div
+                                        key={slot.time}
+                                        className={cn(
+                                            "rounded-md border p-3 cursor-pointer flex justify-between items-center",
+                                            selectedTime === slot.time && "border-primary ring-2 ring-primary",
+                                            slot.available <= 0 && slot.time !== appointment.time ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
+                                        )}
+                                        onClick={() => (slot.available > 0 || slot.time === appointment.time) && setSelectedTime(slot.time)}
+                                    >
+                                        <div className='flex items-center gap-2'>
+                                            <Clock className="h-4 w-4 text-muted-foreground" />
+                                            <span className="font-semibold">{slot.time}</span>
                                         </div>
-                                    ))}
-                                    {availableTimeSlots.length === 0 && (
-                                        <div className="text-center text-muted-foreground p-4">
-                                            No available slots for this day.
-                                        </div>
-                                    )}
-                                </div>
-                            </ScrollArea>
+                                        {slot.available > 0 || slot.time === appointment.time ? (
+                                            <span className="text-sm text-green-600 font-semibold">{slot.available} slots left</span>
+                                        ) : (
+                                            <span className="text-sm text-red-500 font-semibold">Full</span>
+                                        )}
+                                    </div>
+                                ))}
+                                {availableTimeSlots.length === 0 && (
+                                    <div className="text-center text-muted-foreground p-4">
+                                        No available slots for this day.
+                                    </div>
+                                )}
+                            </div>
                         </div>
                        </CardContent>
                     </Card>

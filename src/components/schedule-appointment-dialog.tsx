@@ -225,30 +225,31 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
                               </SelectContent>
                             </Select>
                           </div>
-                          <div className="space-y-2 flex flex-col flex-grow">
+                          <div className="space-y-2 flex flex-col">
                             <Label>Available Time Slots</Label>
-                            <ScrollArea className="flex-grow h-48 md:h-auto">
-                              <div className="flex flex-col gap-2 pr-4">
+                            <div className="flex flex-col gap-2">
                                 {availableTimeSlots.map((slot) => (
-                                  <div
+                                <div
                                     key={slot.time}
                                     className={cn(
-                                      "rounded-md border p-3 cursor-pointer flex justify-between items-center",
-                                      selectedTime === slot.time && "border-primary ring-2 ring-primary",
-                                      slot.available <= 0 ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
+                                    "rounded-md border p-3 cursor-pointer flex justify-between items-center",
+                                    selectedTime === slot.time && "border-primary ring-2 ring-primary",
+                                    slot.available <= 0 ? "opacity-50 cursor-not-allowed bg-muted" : "hover:bg-muted"
                                     )}
                                     onClick={() => slot.available > 0 && setSelectedTime(slot.time)}
-                                  >
-                                    <span className="font-semibold">{slot.time}</span>
+                                >
+                                    <div className='flex items-center gap-2'>
+                                        <Clock className="h-4 w-4 text-muted-foreground" />
+                                        <span className="font-semibold">{slot.time}</span>
+                                    </div>
                                     {slot.available > 0 ? (
-                                      <span className="text-sm text-green-600 font-semibold">{slot.available} slots available</span>
+                                    <span className="text-sm text-green-600 font-semibold">{slot.available} slots left</span>
                                     ) : (
-                                      <span className="text-sm text-red-500 font-semibold">Full</span>
+                                    <span className="text-sm text-red-500 font-semibold">Full</span>
                                     )}
-                                  </div>
+                                </div>
                                 ))}
-                              </div>
-                            </ScrollArea>
+                            </div>
                           </div>
                         </div>
                     </CardContent>
