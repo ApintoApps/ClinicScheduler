@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn, getStatusBadgeClass, utcToZonedTime } from '@/lib/utils';
-import type { Appointment, Client, AppointmentStatus } from '@/lib/data';
+import type { Appointment, Client, AppointmentStatus, AppointmentType } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { format } from 'date-fns';
 import { formatInTimeZone } from 'date-fns-tz';
@@ -24,6 +24,7 @@ import { useAppointmentManager } from '@/hooks/use-appointment-manager';
 type EnrichedAppointment = Appointment & {
     client: Client | undefined;
     status: AppointmentStatus | undefined;
+    type: AppointmentType | undefined;
 }
 
 interface AppointmentsListProps {
@@ -118,7 +119,7 @@ export const AppointmentsList = React.memo(({
                                 <p className="font-bold text-card-foreground truncate">{appointment.client?.name}</p>
                                 <p className="text-sm text-muted-foreground">{appointment.client?.phone}</p>
                                 </div>
-                                <Badge variant="secondary">{appointment.type}</Badge>
+                                <Badge variant="secondary">{appointment.type?.name}</Badge>
                             </div>
                             <div className="flex items-center gap-2">
                                 <Badge variant="outline" className={cn(getStatusBadgeClass(appointment.status?.name))}>

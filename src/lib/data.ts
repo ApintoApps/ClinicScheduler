@@ -34,6 +34,11 @@ export const userStatusData: UserStatus[] = [
     { id: 'us-2', name: 'Pending' },
 ];
 
+export type AppointmentType = {
+    id: string;
+    name: string;
+    duration: string;
+};
 
 export type Appointment = {
     id: string;
@@ -41,7 +46,7 @@ export type Appointment = {
     appointmentStatusId: string;
     date: string; // Using ISO string for date serialization
     time: string;
-    type: string;
+    appointmentTypeId: string;
 };
 
 export const appointmentsData: Appointment[] = [
@@ -51,7 +56,7 @@ export const appointmentsData: Appointment[] = [
     appointmentStatusId: "status-2", // Due
     date: '2024-08-01T12:00:00Z',
     time: "8:00 AM - 9:00 AM",
-    type: "Review",
+    appointmentTypeId: "at-1",
   },
   {
     id: "appt-2",
@@ -59,7 +64,7 @@ export const appointmentsData: Appointment[] = [
     appointmentStatusId: "status-1", // Pending
     date: '2024-08-01T12:00:00Z',
     time: "8:00 AM - 9:00 AM",
-    type: "Immunization",
+    appointmentTypeId: "at-5",
   },
   {
     id: "appt-3",
@@ -67,7 +72,7 @@ export const appointmentsData: Appointment[] = [
     appointmentStatusId: "status-3", // Overdue
     date: '2024-07-30T12:00:00Z',
     time: "10:00 AM - 11:00 AM",
-    type: "Check-up",
+    appointmentTypeId: "at-4",
   },
   {
     id: "appt-4",
@@ -75,7 +80,7 @@ export const appointmentsData: Appointment[] = [
     appointmentStatusId: "status-4", // Completed
     date: '2024-07-31T12:00:00Z',
     time: "9:00 AM - 10:00 AM",
-    type: "Scan",
+    appointmentTypeId: "at-6",
   },
   {
     id: "appt-5",
@@ -83,7 +88,7 @@ export const appointmentsData: Appointment[] = [
     appointmentStatusId: "status-2", // Due
     date: '2024-08-01T12:00:00Z',
     time: "9:00 AM - 10:00 AM",
-    type: "Check-up",
+    appointmentTypeId: "at-4",
   },
   {
     id: "appt-6",
@@ -91,7 +96,7 @@ export const appointmentsData: Appointment[] = [
     appointmentStatusId: "status-1", // Pending
     date: '2024-08-02T12:00:00Z',
     time: "9:00 AM - 10:00 AM",
-    type: "Review",
+    appointmentTypeId: "at-1",
   },
 ];
 
@@ -144,7 +149,7 @@ export const initialClientsData: Client[] = [
     phone: "020 888 9900",
     address: "101 Neem Rd, Cape Coast",
     gestationalAge: 18,
-    lastUpdatedAt: "2024-05-05T14:00:00Z",
+    lastUpdatedAt: "2024-08-05T14:00:00Z",
     clientStatusId: "cs-1", // Active
     avatar: "https://placehold.co/40x40.png?text=DA"
   },
@@ -154,7 +159,7 @@ export const initialClientsData: Client[] = [
     phone: "027 333 4455",
     address: "212 Mango Blvd, Tamale",
     gestationalAge: 12,
-    lastUpdatedAt: "2024-04-01T16:00:00Z",
+    lastUpdatedAt: "2024-08-01T16:00:00Z",
     clientStatusId: "cs-3", // Inactive
     avatar: "https://placehold.co/40x40.png?text=EA"
   },
@@ -164,7 +169,7 @@ export const initialClientsData: Client[] = [
     phone: "233244567890",
     address: "Accra, Greater Accra",
     gestationalAge: 15,
-    lastUpdatedAt: "2024-04-25T08:45:00Z",
+    lastUpdatedAt: "2024-08-25T08:45:00Z",
     clientStatusId: "cs-1", // Active
     avatar: "https://placehold.co/40x40.png?text=GO"
   },
@@ -174,7 +179,7 @@ export const initialClientsData: Client[] = [
     phone: "233201112233",
     address: "Takoradi, Western Region",
     gestationalAge: 24,
-    lastUpdatedAt: "2024-05-10T13:00:00Z",
+    lastUpdatedAt: "2024-08-10T13:00:00Z",
     clientStatusId: "cs-1", // Active
     avatar: "https://placehold.co/40x40.png?text=AM"
   },
@@ -184,7 +189,7 @@ export const initialClientsData: Client[] = [
     phone: "233207654321",
     address: "Tema, Greater Accra",
     gestationalAge: 19,
-    lastUpdatedAt: "2024-04-12T15:10:00Z",
+    lastUpdatedAt: "2024-08-12T15:10:00Z",
     clientStatusId: "cs-2", // Transferred
     avatar: "https://placehold.co/40x40.png?text=AB"
   },
@@ -194,7 +199,7 @@ export const initialClientsData: Client[] = [
     phone: "233209876543",
     address: "Ho, Volta Region",
     gestationalAge: 17,
-    lastUpdatedAt: "2024-04-28T11:00:00Z",
+    lastUpdatedAt: "2024-08-28T11:00:00Z",
     clientStatusId: "cs-1", // Active
     avatar: "https://placehold.co/40x40.png?text=EA"
   }

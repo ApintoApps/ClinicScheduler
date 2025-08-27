@@ -9,13 +9,14 @@ import {
     DialogDescription,
 } from '@/components/ui/dialog';
 import { ReminderForm } from '../reminders/reminder-form';
-import type { Appointment, Client, AppointmentStatus } from '@/lib/data';
+import type { Appointment, Client, AppointmentStatus, AppointmentType } from '@/lib/data';
 import { format } from 'date-fns';
 import { useClientManager } from '@/hooks/use-client-manager';
 
 type EnrichedAppointment = Appointment & {
     client: Client | undefined;
     status: AppointmentStatus | undefined;
+    type: AppointmentType | undefined;
 }
 
 interface ReminderDialogProps {
@@ -27,7 +28,7 @@ interface ReminderDialogProps {
 export function ReminderDialog({ appointment, open, onOpenChange }: ReminderDialogProps) {
     if (!appointment || !appointment.client) return null;
 
-    const appointmentDetails = `Your ${appointment.type} appointment is on ${format(new Date(appointment.date), 'PPPP')} at ${appointment.time}.`;
+    const appointmentDetails = `Your ${appointment.type?.name} appointment is on ${format(new Date(appointment.date), 'PPPP')} at ${appointment.time}.`;
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>

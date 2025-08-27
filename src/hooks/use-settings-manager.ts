@@ -16,6 +16,7 @@ export const allTimeSlots = [
 ];
 
 export type AppointmentType = {
+    id: string;
     name: string;
     duration: string;
 };
@@ -36,12 +37,12 @@ const initialSettings: Settings = {
     },
     availableTimeSlots: allTimeSlots.reduce((acc, slot) => ({ ...acc, [slot]: true }), {}),
     appointmentTypes: [
-        { name: 'Review', duration: '15 mins' },
-        { name: 'Laboratory', duration: '15 mins' },
-        { name: 'Ultrasound', duration: '15 mins' },
-        { name: 'Check-up', duration: '20 mins' },
-        { name: 'Immunization', duration: '10 mins' },
-        { name: 'Scan', duration: '30 mins' },
+        { id: 'at-1', name: 'Review', duration: '15 mins' },
+        { id: 'at-2', name: 'Laboratory', duration: '15 mins' },
+        { id: 'at-3', name: 'Ultrasound', duration: '15 mins' },
+        { id: 'at-4', name: 'Check-up', duration: '20 mins' },
+        { id: 'at-5', name: 'Immunization', duration: '10 mins' },
+        { id: 'at-6', name: 'Scan', duration: '30 mins' },
     ]
 };
 
@@ -66,5 +67,3 @@ export function useSettingsManager() {
         setSettings,
     };
 }
-
-    

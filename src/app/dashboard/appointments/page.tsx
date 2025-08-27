@@ -39,7 +39,7 @@ import { useState, useMemo, useEffect, useCallback } from "react"
 import { useSearchParams } from "next/navigation"
 import { cn, getStatusBadgeClass, isSameDayInUTC, utcToZonedTime } from "@/lib/utils"
 import { format } from "date-fns"
-import type { Client, Appointment as AppointmentType, AppointmentStatus } from "@/lib/data";
+import type { Client, Appointment as AppointmentType, AppointmentStatus, AppointmentType as ApptType } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast"
 import { ReminderDialog } from "./reminder-dialog";
 import { AppointmentsList } from "./appointments-list";
@@ -52,12 +52,14 @@ import type { DateRange } from "react-day-picker";
 import { ScheduleAppointmentDialog } from "@/components/schedule-appointment-dialog"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { useSettingsManager } from "@/hooks/use-settings-manager";
 
 const ITEMS_PER_PAGE = 10;
 
 type EnrichedAppointment = AppointmentType & {
     client: Client | undefined;
     status: AppointmentStatus | undefined;
+    type: ApptType | undefined;
 }
 
 export default function AppointmentsPage() {
@@ -66,6 +68,7 @@ export default function AppointmentsPage() {
 
   const { appointments, updateAppointment, deleteAppointment, appointmentStatuses } = useAppointmentManager();
   const { clients, getClientById } = useClientManager();
+  const { settings } = useSettingsManager();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
@@ -147,17 +150,19 @@ export default function AppointmentsPage() {
     return appointments.map(appt => ({
         ...appt,
         client: getClientById(appt.clientId),
-        status: appointmentStatuses.find(s => s.id === appt.appointmentStatusId)
+        status: appointmentStatuses.find(s => s.id === appt.appointmentStatusId),
+        type: settings.appointmentTypes.find(t => t.id === appt.appointmentTypeId)
     }));
-  }, [appointments, getClientById, appointmentStatuses]);
+  }, [appointments, getClientById, appointmentStatuses, settings.appointmentTypes]);
 
   const filteredAppointments = useMemo(() => {
     const statusId = appointmentStatuses.find(s => s.name.toLowerCase() === statusFilter.toLowerCase())?.id;
+    const typeId = settings.appointmentTypes.find(t => t.name === typeFilter)?.id;
 
     return enrichedAppointments.filter(appointment => {
       const lowercasedSearchTerm = searchTerm.toLowerCase();
       const clientMatch = appointment.client?.name.toLowerCase().includes(lowercasedSearchTerm);
-      const typeMatch = typeFilter === 'All' || appointment.type === typeFilter;
+      const typeMatch = typeFilter === 'All' || appointment.appointmentTypeId === typeId;
       const statusMatch = statusFilter === 'All' || appointment.appointmentStatusId === statusId;
 
       let dateMatch = true;
@@ -174,7 +179,7 @@ export default function AppointmentsPage() {
       
       return clientMatch && typeMatch && statusMatch && dateMatch;
     });
-  }, [enrichedAppointments, searchTerm, typeFilter, statusFilter, dateRange, appointmentStatuses]);
+  }, [enrichedAppointments, searchTerm, typeFilter, statusFilter, dateRange, appointmentStatuses, settings.appointmentTypes]);
   
   const totalPages = Math.ceil(filteredAppointments.length / ITEMS_PER_PAGE);
 
@@ -204,7 +209,7 @@ export default function AppointmentsPage() {
                 client?.phone,
                 format(utcToZonedTime(row.date), 'yyyy-MM-dd'),
                 row.time,
-                row.type,
+                row.type?.name,
                 row.status?.name
             ].join(',');
         })

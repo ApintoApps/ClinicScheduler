@@ -20,13 +20,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Clock, Calendar as CalendarIcon, User } from 'lucide-react';
 import { cn, isSameDayInUTC, utcToZonedTime } from '@/lib/utils';
 import { format } from 'date-fns';
-import type { Appointment, Client, AppointmentStatus } from '@/lib/data';
+import type { Appointment, Client, AppointmentStatus, AppointmentType } from '@/lib/data';
 import { useAppointmentManager } from '@/hooks/use-appointment-manager';
 import { useSettingsManager } from '@/hooks/use-settings-manager';
 
 type EnrichedAppointment = Appointment & {
     client: Client | undefined;
     status: AppointmentStatus | undefined;
+    type: AppointmentType | undefined;
 }
 
 interface RescheduleDialogProps {
@@ -42,7 +43,7 @@ export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppo
     const { settings } = useSettingsManager();
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
     const [date, setDate] = useState<Date | undefined>(undefined);
-    const [appointmentType, setAppointmentType] = useState<string | null>(null);
+    const [appointmentTypeId, setAppointmentTypeId] = useState<string | null>(null);
 
     const allTimeSlots = useMemo(() => {
         return Object.entries(settings.availableTimeSlots)
@@ -53,7 +54,7 @@ export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppo
     useEffect(() => {
         if (appointment && open) {
             setSelectedTime(appointment.time);
-            setAppointmentType(appointment.type);
+            setAppointmentTypeId(appointment.appointmentTypeId);
             // Parse the date as UTC to avoid timezone shift
             setDate(utcToZonedTime(appointment.date));
         }
@@ -100,13 +101,13 @@ export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppo
     if (!appointment || !appointment.client) return null;
 
     const handleSaveChanges = () => {
-        if (selectedTime && appointmentType && date) {
+        if (selectedTime && appointmentTypeId && date) {
             onUpdateAppointment({
                 id: appointment.id,
                 clientId: appointment.clientId,
                 appointmentStatusId: appointment.appointmentStatusId,
                 time: selectedTime,
-                type: appointmentType,
+                appointmentTypeId: appointmentTypeId,
                 date: date.toISOString(),
             });
         }
@@ -153,13 +154,13 @@ export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppo
                         </div>
                         <div className="space-y-2">
                             <Label>Appointment Type</Label>
-                            <Select onValueChange={setAppointmentType} value={appointmentType || ''}>
+                            <Select onValueChange={setAppointmentTypeId} value={appointmentTypeId || ''}>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Select appointment type" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {settings.appointmentTypes.map(type => (
-                                        <SelectItem key={type.name} value={type.name}>{type.name}</SelectItem>
+                                        <SelectItem key={type.id} value={type.id}>{type.name}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
@@ -202,7 +203,7 @@ export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppo
                 </div>
                 <DialogFooter className="p-6 pt-4 border-t flex-col sm:flex-row sm:justify-end gap-2">
                     <Button variant="outline" onClick={() => onOpenChange(false)} className="w-full sm:w-auto">Cancel</Button>
-                    <Button onClick={handleSaveChanges} disabled={!selectedTime || !date || !appointmentType} className="w-full sm:w-auto">Save Changes</Button>
+                    <Button onClick={handleSaveChanges} disabled={!selectedTime || !date || !appointmentTypeId} className="w-full sm:w-auto">Save Changes</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

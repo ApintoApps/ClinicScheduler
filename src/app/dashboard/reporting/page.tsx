@@ -35,7 +35,7 @@ import {
 import { ListFilter, FileDown, Search, Calendar as CalendarIcon } from 'lucide-react';
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import type { Client, Appointment, User, ClientStatus, AppointmentStatus, UserStatus } from '@/lib/data';
+import type { Client, Appointment, User, ClientStatus, AppointmentStatus, UserStatus, AppointmentType } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
@@ -49,7 +49,7 @@ import { useSettingsManager } from '@/hooks/use-settings-manager';
 import { DownloadReportDialog } from './download-report-dialog';
 
 type EnrichedClient = Client & { status: ClientStatus | undefined };
-type EnrichedAppointment = Appointment & { client: Client | undefined; status: AppointmentStatus | undefined; };
+type EnrichedAppointment = Appointment & { client: Client | undefined; status: AppointmentStatus | undefined; type: AppointmentType | undefined; };
 type EnrichedUser = User & { status: UserStatus | undefined };
 
 type ClientReportFilters = {
@@ -137,16 +137,17 @@ export default function ReportingPage() {
         return appointments.map(appt => ({
             ...appt,
             client: clients.find(c => c.id === appt.clientId),
-            status: appointmentStatuses.find(s => s.id === appt.appointmentStatusId)
+            status: appointmentStatuses.find(s => s.id === appt.appointmentStatusId),
+            type: settings.appointmentTypes.find(t => t.id === appt.appointmentTypeId)
         }));
-    }, [appointments, clients, appointmentStatuses]);
+    }, [appointments, clients, appointmentStatuses, settings.appointmentTypes]);
 
 
   const filteredAppointments = useMemo(() => {
       return enrichedAppointments.filter(appt => {
           const searchMatch = appt.client?.name.toLowerCase().includes(appointmentFilters.searchTerm.toLowerCase()) ?? false;
           const statusMatch = appointmentFilters.status.length === 0 || (appt.status && appointmentFilters.status.includes(appt.status.name.toLowerCase()));
-          const typeMatch = appointmentFilters.type.length === 0 || appointmentFilters.type.includes(appt.type);
+          const typeMatch = appointmentFilters.type.length === 0 || (appt.type && appointmentFilters.type.includes(appt.type.name));
           
           let dateMatch = true;
           const apptDate = utcToZonedTime(appt.date);
@@ -252,13 +253,13 @@ export default function ReportingPage() {
       });
       return;
     }
-    const headers = Object.keys(data[0]).filter(h => !['id', 'clientId', 'clientStatusId', 'appointmentStatusId', 'userStatusId', 'avatar'].includes(h));
+    const headers = Object.keys(data[0]).filter(h => !['id', 'clientId', 'clientStatusId', 'appointmentStatusId', 'userStatusId', 'avatar', 'appointmentTypeId'].includes(h));
     
     const csvContent = [
         headers.join(','),
         ...data.map(row => headers.map(header => {
             let cell = row[header];
-            if (header === 'status' || header === 'client') {
+            if (header === 'status' || header === 'client' || header === 'type') {
               cell = cell?.name || '';
             } else if (header === 'date') {
               cell = format(utcToZonedTime(cell), 'yyyy-MM-dd');
@@ -494,7 +495,7 @@ export default function ReportingPage() {
                                         <TableCell className="font-medium">{appt.client?.name}</TableCell>
                                         <TableCell className="hidden sm:table-cell">{format(utcToZonedTime(appt.date), 'PPP')}</TableCell>
                                         <TableCell className="hidden md:table-cell">{appt.time}</TableCell>
-                                        <TableCell className="hidden lg:table-cell">{appt.type}</TableCell>
+                                        <TableCell className="hidden lg:table-cell">{appt.type?.name}</TableCell>
                                         <TableCell>
                                             <Badge variant={'outline'} className={cn(getStatusBadgeClass(appt.status?.name))}>
                                                 {appt.status?.name}

@@ -40,13 +40,13 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
 
     const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
-    const [appointmentType, setAppointmentType] = useState<string | null>(null);
+    const [appointmentTypeId, setAppointmentTypeId] = useState<string | null>(null);
     const [date, setDate] = useState<Date>(new Date());
     const [searchTerm, setSearchTerm] = useState('');
 
     useEffect(() => {
         if (settings.appointmentTypes && settings.appointmentTypes.length > 0) {
-            setAppointmentType(settings.appointmentTypes[0].name);
+            setAppointmentTypeId(settings.appointmentTypes[0].id);
         }
     }, [settings.appointmentTypes]);
 
@@ -101,24 +101,25 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
     
     const handleBookAppointment = () => {
         const clientData = clients.find(c => c.id === selectedClientId);
+        const apptType = settings.appointmentTypes.find(t => t.id === appointmentTypeId);
 
-        if (clientData && selectedTime && appointmentType && date) {
+        if (clientData && selectedTime && appointmentTypeId && date && apptType) {
                 addAppointment({
                     clientId: clientData.id,
                     time: selectedTime,
-                    type: appointmentType,
+                    appointmentTypeId: appointmentTypeId,
                     date: date.toISOString(),
                 });
                 
                 toast({
                     title: "Appointment Booked!",
-                    description: `${clientData.name}'s ${appointmentType} is scheduled for ${selectedTime} on ${format(date, "PPP")}.`,
+                    description: `${clientData.name}'s ${apptType.name} is scheduled for ${selectedTime} on ${format(date, "PPP")}.`,
                     variant: 'success',
                 });
 
                 setSelectedClientId(null);
                 setSelectedTime(null);
-                setAppointmentType(settings.appointmentTypes?.[0]?.name || null);
+                setAppointmentTypeId(settings.appointmentTypes?.[0]?.id || null);
                 setDate(new Date());
                 setOpen(false);
         } else {
@@ -213,13 +214,13 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
                           </div>
                           <div className="space-y-2">
                             <Label>Appointment Type</Label>
-                            <Select onValueChange={setAppointmentType} value={appointmentType || ''}>
+                            <Select onValueChange={setAppointmentTypeId} value={appointmentTypeId || ''}>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select appointment type" />
                               </SelectTrigger>
                               <SelectContent>
                                 {(settings.appointmentTypes || []).map(type => (
-                                    <SelectItem key={type.name} value={type.name}>{type.name}</SelectItem>
+                                    <SelectItem key={type.id} value={type.id}>{type.name}</SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>
