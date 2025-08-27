@@ -23,13 +23,14 @@ import { useClientManager } from "@/hooks/use-client-manager";
 
 interface BulkAddClientsDialogProps {
   onDialogClose: () => void;
+  onImportComplete: () => void;
 }
 
 export type IncompleteClient = Partial<Omit<Client, 'gestationalAge' | 'id' | 'clientStatusId'>> & { gestationalAge?: string | number, errors: string[], originalIndex: number };
 
 const requiredHeaders = ['name', 'phone', 'address', 'gestationalAge'];
 
-export function BulkAddClientsDialog({ onDialogClose }: BulkAddClientsDialogProps) {
+export function BulkAddClientsDialog({ onDialogClose, onImportComplete }: BulkAddClientsDialogProps) {
   const [file, setFile] = useState<File | null>(null);
   const [isParsing, setIsParsing] = useState(false);
   const [incompleteClients, setIncompleteClients] = useState<IncompleteClient[]>([]);
@@ -157,7 +158,7 @@ export function BulkAddClientsDialog({ onDialogClose }: BulkAddClientsDialogProp
                 description: `${validClients.length} clients were imported.`,
                 variant: 'success'
             });
-            onDialogClose();
+            onImportComplete();
         }
         
         setIsParsing(false);
@@ -176,8 +177,8 @@ export function BulkAddClientsDialog({ onDialogClose }: BulkAddClientsDialogProp
 
   const handleReviewComplete = useCallback(() => {
       setReviewDialogOpen(false);
-      // The parent component (ClientsPage) will handle the refresh now
-  }, []);
+      onImportComplete();
+  }, [onImportComplete]);
 
   return (
     <>

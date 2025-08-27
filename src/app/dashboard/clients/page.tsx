@@ -2,7 +2,7 @@
 'use client';
 
 import { MoreVertical, Search, Eye, ArrowUpDown, Filter, PlusCircle, Upload, UploadCloud, ChevronDown, History, FileDown } from "lucide-react"
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -86,7 +86,8 @@ export default function ClientsPage() {
     addClient, 
     updateClient, 
     deleteClient,
-    clientStatuses 
+    clientStatuses,
+    forceUpdate
   } = useClientManager();
   const searchParams = useSearchParams();
   const { toast } = useToast();
@@ -112,6 +113,11 @@ export default function ClientsPage() {
       setStatusFilter(statusParam as "Active" | "Transferred" | "Inactive");
     }
   }, [searchParams]);
+  
+  const handleImportComplete = useCallback(() => {
+    forceUpdate();
+    setBulkAddDialogOpen(false);
+  },[forceUpdate]);
 
   const handleAddClient = (newClientData: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt' | 'clientStatusId'>) => {
     addClient(newClientData);
@@ -386,7 +392,7 @@ export default function ClientsPage() {
                 </DropdownMenu>
 
                 <Dialog open={bulkAddDialogOpen} onOpenChange={setBulkAddDialogOpen}>
-                    <BulkAddClientsDialog onDialogClose={() => setBulkAddDialogOpen(false)} />
+                    <BulkAddClientsDialog onDialogClose={() => setBulkAddDialogOpen(false)} onImportComplete={handleImportComplete} />
                 </Dialog>
 
                 <Dialog open={addClientDialogOpen} onOpenChange={setAddClientDialogOpen}>

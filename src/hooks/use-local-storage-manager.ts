@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 // This is a generic hook to manage any kind of data in localStorage.
 export function useLocalStorageManager<T>(key: string, initialData: T[]) {
     const initialDataRef = useRef(initialData);
+    const [updateCount, setUpdateCount] = useState(0);
 
     const [data, setData] = useState<T[]>(() => {
         // This function now only runs on the client, preventing SSR issues.
@@ -20,6 +21,12 @@ export function useLocalStorageManager<T>(key: string, initialData: T[]) {
             return initialDataRef.current;
         }
     });
+
+    const forceUpdate = useCallback(() => {
+        const item = window.localStorage.getItem(key);
+        setData(item ? JSON.parse(item) : initialDataRef.current);
+        setUpdateCount(count => count + 1); // Force re-render on components using this hook
+    }, [key]);
 
     // Effect to initialize data from localStorage on mount (client-side only)
     useEffect(() => {
@@ -84,7 +91,6 @@ export function useLocalStorageManager<T>(key: string, initialData: T[]) {
         addBulkItems,
         updateItem,
         deleteItem,
+        forceUpdate,
     };
 }
-
-    

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useLocalStorageManager } from './use-local-storage-manager';
 import { initialClientsData, type Client, type ImportLogEntry, clientStatusData, type ClientStatus } from '@/lib/data';
 import { useToast } from './use-toast';
@@ -9,22 +9,37 @@ import type { IncompleteClient } from '@/app/dashboard/clients/bulk-add-clients-
 
 export function useClientManager() {
     const { toast } = useToast();
+    const [_, setUpdateSignal] = useState(0);
+
     const { 
         data: clients, 
         addItem: addClientDirectly, 
         addBulkItems: addBulkClientsDirectly,
         updateItem: updateClientDirectly,
         deleteItem: deleteClientDirectly,
+        forceUpdate: forceClientUpdate,
     } = useLocalStorageManager<Client>('allClients', initialClientsData);
 
-    const { data: clientStatuses } = useLocalStorageManager<ClientStatus>('clientStatuses', clientStatusData);
+    const { 
+        data: clientStatuses,
+        forceUpdate: forceClientStatusUpdate,
+    } = useLocalStorageManager<ClientStatus>('clientStatuses', clientStatusData);
 
     const {
         data: importLog,
         setData: setImportLog,
         addItem: addLogEntryDirectly,
         updateItem: updateLogEntry,
+        forceUpdate: forceImportLogUpdate,
     } = useLocalStorageManager<ImportLogEntry>('importLog', []);
+    
+    const forceUpdate = useCallback(() => {
+        forceClientUpdate();
+        forceClientStatusUpdate();
+        forceImportLogUpdate();
+        setUpdateSignal(s => s + 1); // Also trigger a re-render in this hook's consumers
+    }, [forceClientUpdate, forceClientStatusUpdate, forceImportLogUpdate]);
+
 
     const addClient = useCallback((newClientData: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt' | 'clientStatusId'>): Client | undefined => {
         const avatarText = newClientData.name.split(' ').map(n => n[0]).join('').toUpperCase();
@@ -78,18 +93,25 @@ export function useClientManager() {
         const existingLogEntry = importLog.find(log => log.id === importId);
         
         if (existingLogEntry) {
-            // This is a review session, update the existing log
-            const updatedLogEntry = {
+            const updatedSuccessfulImports = existingLogEntry.successfulImports + newClients.length;
+            const isNowComplete = incompleteRecords.length === 0;
+
+            const updatedLogEntry: ImportLogEntry = {
                 ...existingLogEntry,
-                successfulImports: existingLogEntry.successfulImports + newClients.length,
+                successfulImports: updatedSuccessfulImports,
                 incompleteRecords: incompleteRecords.length,
             };
+
+            if (isNowComplete) {
+                updatedLogEntry.successfulImports = existingLogEntry.successfulImports + newClients.length;
+            }
+
             updateLogEntry(log => log.id === importId, updatedLogEntry);
 
-            if (incompleteRecords.length > 0) {
-                localStorage.setItem(`incomplete-import-${importId}`, JSON.stringify(incompleteRecords));
-            } else {
+            if (isNowComplete) {
                 localStorage.removeItem(`incomplete-import-${importId}`);
+            } else {
+                localStorage.setItem(`incomplete-import-${importId}`, JSON.stringify(incompleteRecords));
             }
 
         } else {
@@ -107,8 +129,9 @@ export function useClientManager() {
                 localStorage.setItem(`incomplete-import-${importId}`, JSON.stringify(incompleteRecords));
             }
         }
+        forceUpdate();
 
-    }, [addBulkClientsDirectly, addLogEntryDirectly, updateLogEntry, importLog]);
+    }, [addBulkClientsDirectly, addLogEntryDirectly, updateLogEntry, importLog, forceUpdate]);
     
     const updateClient = useCallback((originalPhone: string, updatedClient: Client) => {
         updateClientDirectly((client) => client.phone === originalPhone, updatedClient);
@@ -144,5 +167,6 @@ export function useClientManager() {
         deleteClient,
         getClientById,
         updateLogEntry,
+        forceUpdate,
     };
 }
