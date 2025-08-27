@@ -49,7 +49,7 @@ export function useUserManager() {
         });
     }, [users, addUserDirectly, toast, userStatuses]);
 
-    const updateUser = useCallback((updatedUser: User) => {
+    const updateUser = useCallback((updatedUser: Omit<User, 'status' | 'joined'> & { userStatusId: string }) => {
         updateUserDirectly(user => user.email === updatedUser.email, updatedUser);
         toast({
             title: "User Updated",

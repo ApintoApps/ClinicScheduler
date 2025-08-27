@@ -7,7 +7,8 @@ import {
   MoreHorizontal,
   PlusCircle,
   Palette,
-  Clock
+  Clock,
+  Trash2
 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -107,6 +108,7 @@ export default function SettingsPage() {
   const [newAppointmentType, setNewAppointmentType] = useState({ name: '', duration: '' });
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [clearCacheConfirmOpen, setClearCacheConfirmOpen] = useState(false);
 
   const [clientStatuses, setClientStatuses] = useState(initialClientStatuses);
   const [addStatusDialogOpen, setAddStatusDialogOpen] = useState(false);
@@ -147,7 +149,10 @@ export default function SettingsPage() {
   const handleUserStatusChange = (userEmail: string, status: 'Approved' | 'Pending') => {
     const userToUpdate = users.find(u => u.email === userEmail);
     if(userToUpdate) {
-        updateUser({ ...userToUpdate, status });
+        // This is a placeholder for a real API call
+        const { userStatusId, ...rest } = userToUpdate;
+        const newStatus = status === 'Approved' ? 'us-1' : 'us-2';
+        updateUser({ ...rest, userStatusId: newStatus });
     }
   };
 
@@ -176,6 +181,7 @@ export default function SettingsPage() {
         return;
     }
     const newType: AppointmentType = {
+        id: `at-${Date.now()}`,
         name: newAppointmentType.name,
         duration: `${newAppointmentType.duration} mins`
     };
@@ -277,12 +283,8 @@ export default function SettingsPage() {
     });
 };
 
-  const handleUserAdded = (newUser: Omit<User, 'joined' | 'status'>) => {
-      addUser({ 
-        ...newUser,
-        status: 'Pending',
-        joined: new Date().toISOString().split('T')[0]
-      });
+  const handleUserAdded = (newUser: Omit<User, 'id' | 'joined' | 'userStatusId'>) => {
+      addUser(newUser);
       setAddUserDialogOpen(false);
   }
 
@@ -313,15 +315,51 @@ export default function SettingsPage() {
     setPasswordChangeDialogOpen(true);
   };
 
+  const handleClearCache = () => {
+    setClearCacheConfirmOpen(false);
+    toast({
+        title: "Clearing Cache...",
+        description: "Please wait a moment.",
+    });
+
+    setTimeout(() => {
+        const keysToRemove = [
+            'allUsers', 'userStatuses',
+            'allClients', 'clientStatuses',
+            'allAppointments', 'appointmentStatuses',
+            'appSettings', 'importLog'
+        ];
+
+        // Remove standard keys
+        keysToRemove.forEach(key => localStorage.removeItem(key));
+        
+        // Remove wildcard keys for incomplete imports
+        Object.keys(localStorage).forEach(key => {
+            if (key.startsWith('incomplete-import-')) {
+                localStorage.removeItem(key);
+            }
+        });
+
+        toast({
+            title: "Cache Cleared",
+            description: "All application data has been removed. The page will now reload.",
+            variant: "success",
+        });
+
+        setTimeout(() => window.location.reload(), 1500);
+    }, 500);
+  }
+
   return (
     <>
     <Card>
       <Tabs defaultValue="users" className="w-full">
         <CardHeader>
-            <TabsList className="grid w-full grid-cols-1 sm:w-auto sm:grid-cols-3 h-auto">
+            <TabsList className="grid w-full grid-cols-1 sm:w-auto sm:grid-cols-4 h-auto">
                 <TabsTrigger value="users" className="py-2.5 text-base">User Management</TabsTrigger>
                 <TabsTrigger value="scheduling" className="py-2.5 text-base">Scheduling</TabsTrigger>
                 <TabsTrigger value="client-status" className="py-2.5 text-base">Client Status</TabsTrigger>
+                <TabsTrigger value="advanced" className="py-2.5 text-base">Advanced</TabsTrigger>
             </TabsList>
         </CardHeader>
         <TabsContent value="users">
@@ -370,7 +408,7 @@ export default function SettingsPage() {
                         <Badge variant={user.role === 'Admin' ? 'default' : 'secondary'}>{user.role}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={user.status === 'Approved' ? 'outline' : 'destructive'}>{user.status}</Badge>
+                         <Badge variant={user.userStatusId === 'us-1' ? 'outline' : 'destructive'}>{user.userStatusId === 'us-1' ? 'Approved' : 'Pending'}</Badge>
                       </TableCell>
                       <TableCell className="hidden md:table-cell">{user.joined}</TableCell>
                       <TableCell>
@@ -464,7 +502,7 @@ export default function SettingsPage() {
                             </TableHeader>
                             <TableBody>
                                 {(settings.appointmentTypes || []).map(type => (
-                                <TableRow key={type.name}>
+                                <TableRow key={type.id}>
                                     <TableCell className="font-medium">{type.name}</TableCell>
                                     <TableCell>{type.duration}</TableCell>
                                     <TableCell className="text-right">
@@ -642,6 +680,32 @@ export default function SettingsPage() {
               </CardContent>
           </Card>
         </TabsContent>
+        <TabsContent value="advanced">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Advanced Settings</CardTitle>
+                    <CardDescription>
+                        Use these settings with caution.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="p-6 border border-destructive/50 rounded-lg">
+                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                            <div>
+                                <h3 className="font-semibold text-base">Clear Local Cache</h3>
+                                <p className="text-sm text-muted-foreground">
+                                    This will permanently delete all application data from your browser, including users, clients, and appointments.
+                                </p>
+                            </div>
+                            <Button variant="destructive" onClick={() => setClearCacheConfirmOpen(true)}>
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Clear All Application Data
+                            </Button>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+        </TabsContent>
       </Tabs>
     </Card>
 
@@ -752,6 +816,22 @@ export default function SettingsPage() {
         onOpenChange={setPasswordChangeDialogOpen}
         onChangePassword={changePassword}
     />
+     <AlertDialog open={clearCacheConfirmOpen} onOpenChange={setClearCacheConfirmOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete all application data from your browser's local storage. This includes users, clients, appointments, and all settings.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setClearCacheConfirmOpen(false)}>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleClearCache} className="bg-destructive hover:bg-destructive/90">
+                    Yes, Clear Everything
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
     </>
   )
 }
