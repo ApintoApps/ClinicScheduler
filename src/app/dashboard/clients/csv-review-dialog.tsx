@@ -21,21 +21,28 @@ interface CsvReviewDialogProps {
     onReviewComplete: (newlyValidClients: Client[], remainingIncomplete: IncompleteClient[]) => void;
 }
 
-const requiredHeaders = ['name', 'phone', 'address', 'gestationalAge'] as const;
+type EditableClientKeys = 'name' | 'phone' | 'address' | 'gestationalAge';
+const requiredHeaders: EditableClientKeys[] = ['name', 'phone', 'address', 'gestationalAge'];
 
 export function CsvReviewDialog({ incompleteClients, onOpenChange, onDialogClose, onReviewComplete }: CsvReviewDialogProps) {
     const [editingClients, setEditingClients] = useState<IncompleteClient[]>(incompleteClients);
     const { toast } = useToast();
 
-    const handleInputChange = (index: number, field: keyof Client, value: string) => {
+    const handleInputChange = (index: number, field: EditableClientKeys, value: string) => {
         const updatedClients = [...editingClients];
-        const clientToUpdate = { ...updatedClients[index], [field]: value };
+        const clientToUpdate = { ...updatedClients[index]};
+        
+        if (field === 'gestationalAge') {
+            clientToUpdate[field] = value === '' ? '' : parseInt(value, 10);
+        } else {
+            clientToUpdate[field] = value;
+        }
         
         // Re-validate the row
         const errors: string[] = [];
         requiredHeaders.forEach(header => {
             const headerValue = clientToUpdate[header];
-            if (!headerValue || String(headerValue).trim() === '') {
+            if (headerValue === undefined || headerValue === null || String(headerValue).trim() === '') {
                 errors.push(header);
             }
         });
@@ -56,9 +63,10 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onDialogClose
                     name: client.name!,
                     phone: client.phone!,
                     address: client.address!,
-                    gestationalAge: client.gestationalAge!,
+                    gestationalAge: typeof client.gestationalAge === 'string' ? parseInt(client.gestationalAge, 10) : client.gestationalAge!,
                     status: 'Active',
-                    avatar: `https://placehold.co/40x40.png?text=${avatarText}`
+                    avatar: `https://placehold.co/40x40.png?text=${avatarText}`,
+                    lastUpdatedAt: new Date().toISOString()
                 });
             } else {
                 remainingIncompleteClients.push(client);
@@ -127,7 +135,8 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onDialogClose
                                         {requiredHeaders.map(header => (
                                             <TableCell key={header}>
                                                 <Input
-                                                    value={client[header as keyof IncompleteClient] || ''}
+                                                    type={header === 'gestationalAge' ? 'number' : 'text'}
+                                                    value={client[header] || ''}
                                                     onChange={(e) => handleInputChange(index, header, e.target.value)}
                                                     className={cn(client.errors.includes(header) && "border-destructive ring-destructive ring-1")}
                                                     placeholder={`Missing ${header}`}
@@ -148,5 +157,3 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onDialogClose
         </Dialog>
     );
 }
-
-    

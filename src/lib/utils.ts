@@ -63,23 +63,19 @@ export function isSameDayInUTC(dateLeft: Date, dateRight: Date): boolean {
 
 /**
  * Calculates the current gestational age based on a stored age and the last update date.
- * @param lastRecordedAge The gestational age string, e.g., "28 weeks".
+ * @param lastRecordedAge The gestational age in weeks (number).
  * @param lastUpdatedAt The ISO string date of the last update.
  * @returns The calculated current gestational age as a string, e.g., "30 weeks".
  */
-export function calculateCurrentGestationalAge(lastRecordedAge: string, lastUpdatedAt: string): string {
-    if (!lastRecordedAge || !lastUpdatedAt) {
+export function calculateCurrentGestationalAge(lastRecordedAge: number, lastUpdatedAt: string): string {
+    if (lastRecordedAge === undefined || lastRecordedAge === null || !lastUpdatedAt) {
         return 'N/A'; // Return a default value if data is missing
-    }
-    const baseAgeInWeeks = parseInt(lastRecordedAge.split(' ')[0], 10);
-    if (isNaN(baseAgeInWeeks)) {
-        return lastRecordedAge; // Return original if parsing fails
     }
     
     const lastUpdateDate = parseISO(lastUpdatedAt);
     const weeksPassed = differenceInWeeks(new Date(), lastUpdateDate);
     
-    const currentAge = baseAgeInWeeks + weeksPassed;
+    const currentAge = lastRecordedAge + weeksPassed;
     
     return `${currentAge} weeks`;
 }

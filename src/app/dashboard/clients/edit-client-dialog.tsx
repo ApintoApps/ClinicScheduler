@@ -32,15 +32,14 @@ interface EditClientDialogProps {
 
 export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }: EditClientDialogProps) {
   const [editingClient, setEditingClient] = useState<Omit<Client, 'lastUpdatedAt'> | null>(null);
-  const [gestAgeValue, setGestAgeValue] = useState('');
+  const [gestAgeValue, setGestAgeValue] = useState<number | string>('');
   const { toast } = useToast();
 
   useEffect(() => {
     if (client) {
         const { lastUpdatedAt, ...clientData } = client;
         setEditingClient(clientData);
-        // Extract number from "XX weeks"
-        setGestAgeValue(client.gestationalAge.split(' ')[0] || '');
+        setGestAgeValue(client.gestationalAge);
     }
   }, [client]);
 
@@ -53,15 +52,12 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
 
   const handleGestAgeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
-    if (value !== '' && !/^\d+$/.test(value)) {
-        return; // Allow only numbers
-    }
-    setGestAgeValue(value);
+    setGestAgeValue(value === '' ? '' : parseInt(value, 10));
   }
 
   const handleUpdateClient = () => {
-    if (editingClient && client) {
-      if (!editingClient.name || !editingClient.phone || !editingClient.address || !gestAgeValue) {
+    if (editingClient && client && gestAgeValue !== '') {
+      if (!editingClient.name || !editingClient.phone || !editingClient.address) {
           toast({
               title: "Missing Information",
               description: "Please ensure all fields are filled correctly.",
@@ -71,7 +67,7 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
       }
       onClientUpdated(client.phone, {
         ...editingClient,
-        gestationalAge: `${gestAgeValue} weeks`,
+        gestationalAge: typeof gestAgeValue === 'number' ? gestAgeValue : parseInt(gestAgeValue, 10),
         lastUpdatedAt: new Date().toISOString(),
       });
       onOpenChange(false);
@@ -103,7 +99,7 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="gestationalAge" className="text-right">Gest. Age (wks)</Label>
-              <Input id="gestationalAge" type="text" className="col-span-3" value={gestAgeValue} onChange={handleGestAgeChange} />
+              <Input id="gestationalAge" type="number" className="col-span-3" value={gestAgeValue} onChange={handleGestAgeChange} />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="status" className="text-right">Status</Label>

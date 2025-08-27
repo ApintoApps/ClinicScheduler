@@ -26,6 +26,7 @@ export function ClientDetailsDialog({ client, open, onOpenChange }: ClientDetail
     if (!client) return null;
 
     const currentGestationalAge = calculateCurrentGestationalAge(client.gestationalAge, client.lastUpdatedAt);
+    const baseGestationalAge = `${client.gestationalAge} weeks`;
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -51,7 +52,7 @@ export function ClientDetailsDialog({ client, open, onOpenChange }: ClientDetail
                         </p>
                         <p><strong>Address:</strong> {client.address}</p>
                         <p><strong>Current Gest. Age:</strong> {currentGestationalAge}</p>
-                        <p className="text-xs text-muted-foreground">Based on {client.gestationalAge} recorded on {format(new Date(client.lastUpdatedAt), 'PPP')}</p>
+                        <p className="text-xs text-muted-foreground">Based on {baseGestationalAge} recorded on {format(new Date(client.lastUpdatedAt), 'PPP')}</p>
                     </div>
                 </div>
                 <DialogFooter>

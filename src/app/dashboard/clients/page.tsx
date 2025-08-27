@@ -179,8 +179,8 @@ export default function ClientsPage() {
     // Sorting
     if (sortConfig !== null) {
       sortableClients.sort((a, b) => {
-        let valA = a[sortConfig.key];
-        let valB = b[sortConfig.key];
+        let valA: string | number = a[sortConfig.key];
+        let valB: string | number = b[sortConfig.key];
 
         if (sortConfig.key === 'gestationalAge') {
             valA = parseInt(calculateCurrentGestationalAge(a.gestationalAge, a.lastUpdatedAt).split(' ')[0]);
@@ -231,7 +231,7 @@ export default function ClientsPage() {
     const csvContent = [
         headers.join(','),
         ...data.map(row => headers.map(header => {
-            let cell = row[header as keyof Client];
+            let cell: string | number = row[header as keyof Client];
             
             if (header === 'gestationalAge') {
                 cell = calculateCurrentGestationalAge(row.gestationalAge, row.lastUpdatedAt);

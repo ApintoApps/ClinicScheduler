@@ -26,7 +26,7 @@ interface BulkAddClientsDialogProps {
   onDialogClose: () => void;
 }
 
-export type IncompleteClient = Partial<Client> & { errors: string[], originalIndex: number };
+export type IncompleteClient = Partial<Omit<Client, 'gestationalAge'>> & { gestationalAge?: string | number, errors: string[], originalIndex: number };
 
 const requiredHeaders = ['name', 'phone', 'address', 'gestationalAge'];
 
@@ -100,7 +100,7 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
     const importId = `import-${Date.now()}`;
     setIsParsing(true);
 
-    Papa.parse<Omit<Client, 'avatar' | 'status'>>(currentFile, {
+    Papa.parse<any>(currentFile, {
       header: true,
       skipEmptyLines: true,
       complete: (results) => {
@@ -134,6 +134,7 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
             } else {
                 validClients.push({
                     ...row,
+                    gestationalAge: parseInt(row.gestationalAge, 10),
                     status: 'Active',
                     avatar: '', 
                 } as Client);
@@ -237,5 +238,3 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
     </>
   );
 }
-
-    

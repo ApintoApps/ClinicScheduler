@@ -49,7 +49,7 @@ export function AddClientDialog({ onClientAdded, onDialogClose }: AddClientDialo
     const avatarText = newClient.name.split(' ').map(n => n[0]).join('').toUpperCase();
     const newClientWithAvatar: Client = { 
         ...newClient, 
-        gestationalAge: `${newClient.gestationalAge} weeks`,
+        gestationalAge: parseInt(newClient.gestationalAge, 10),
         lastUpdatedAt: new Date().toISOString(),
         status: 'Active',
         avatar: `https://placehold.co/40x40.png?text=${avatarText}` 
@@ -86,7 +86,7 @@ export function AddClientDialog({ onClientAdded, onDialogClose }: AddClientDialo
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="gestationalAge" className="text-right">Gest. Age (wks)</Label>
-            <Input id="gestationalAge" type="text" placeholder="e.g. 32" className="col-span-3" value={newClient.gestationalAge} onChange={handleInputChange} />
+            <Input id="gestationalAge" type="number" placeholder="e.g. 32" className="col-span-3" value={newClient.gestationalAge} onChange={handleInputChange} />
           </div>
         </div>
         <DialogFooter>
