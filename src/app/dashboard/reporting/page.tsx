@@ -40,7 +40,7 @@ import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
-import { cn, getStatusBadgeClass } from '@/lib/utils';
+import { cn, getClientStatusBadgeClass, getStatusBadgeClass } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useClientManager } from '@/hooks/use-client-manager';
 import { useAppointmentManager } from '@/hooks/use-appointment-manager';
@@ -269,7 +269,7 @@ export default function ReportingPage() {
             <CardDescription>
                 Generate detailed reports for clients, appointments, and users.
             </CardDescription>
-            <TabsList className="grid w-full grid-cols-1 sm:w-auto sm:grid-cols-3 h-auto">
+            <TabsList className="grid w-full grid-cols-1 sm:w-auto sm:grid-cols-3">
                 <TabsTrigger value="clients">Client List</TabsTrigger>
                 <TabsTrigger value="appointments">Appointment Schedules</TabsTrigger>
                 <TabsTrigger value="users">User List</TabsTrigger>
@@ -344,7 +344,7 @@ export default function ReportingPage() {
                             <TableCell className="hidden md:table-cell">{client.address}</TableCell>
                             <TableCell className="hidden lg:table-cell">{client.gestationalAge}</TableCell>
                             <TableCell>
-                            <Badge variant="outline" className={getStatusBadgeClass(client.status)}>
+                            <Badge variant="outline" className={getClientStatusBadgeClass(client.status)}>
                                 {client.status}
                             </Badge>
                             </TableCell>
