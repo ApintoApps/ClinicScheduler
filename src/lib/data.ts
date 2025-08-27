@@ -138,7 +138,7 @@ export const initialClientsData: Client[] = [
     name: "Chidinma Okoro",
     phone: "050 555 1212",
     address: "789 Hibiscus Ln, Takoradi",
-    gestationalAge: 22,
+    gestationalAge: 23,
     lastUpdatedGestAgeAt: "2024-04-20T09:00:00Z",
     clientStatusId: "cs-2", // Transferred
     avatar: "https://placehold.co/40x40.png?text=CO"
