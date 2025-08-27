@@ -1,3 +1,4 @@
+
 import {
   pgTable,
   varchar,
@@ -7,6 +8,8 @@ import {
   text,
   pgEnum,
   uniqueIndex,
+  boolean,
+  serial,
 } from "drizzle-orm/pg-core";
 
 // Define enums
@@ -77,7 +80,7 @@ export const appointments = pgTable("anc_scheduler_appointments", {
   id: varchar("id", { length: 255 }).primaryKey(),
   clientId: varchar("client_id", { length: 255 })
     .notNull()
-    .references(() => clients.id),
+    .references(() => clients.id, { onDelete: 'cascade' }),
   appointmentStatusId: varchar("appointment_status_id", { length: 255 })
     .notNull()
     .references(() => appointmentStatuses.id),
@@ -94,4 +97,16 @@ export const importLogs = pgTable("anc_scheduler_import_logs", {
   fileName: varchar("file_name", { length: 255 }).notNull(),
   successfulImports: integer("successful_imports").notNull(),
   incompleteRecords: integer("incomplete_records").notNull(),
+});
+
+export const settings = pgTable("anc_scheduler_settings", {
+    id: serial("id").primaryKey(),
+    dailySchedulingLimit: integer("daily_scheduling_limit").notNull().default(40),
+    hourlySchedulingLimit: integer("hourly_scheduling_limit").notNull().default(8),
+});
+
+export const availableTimeSlots = pgTable("anc_scheduler_available_time_slots", {
+    id: serial("id").primaryKey(),
+    slot: varchar("slot", { length: 50 }).notNull().unique(),
+    isEnabled: boolean("is_enabled").notNull().default(true),
 });
