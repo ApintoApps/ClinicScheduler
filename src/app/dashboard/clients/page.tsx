@@ -119,7 +119,7 @@ export default function ClientsPage() {
     setBulkAddDialogOpen(false);
   },[forceUpdate]);
 
-  const handleAddClient = (newClientData: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt' | 'clientStatusId'>) => {
+  const handleAddClient = (newClientData: Omit<Client, 'id' | 'avatar' | 'lastUpdatedGestAgeAt' | 'clientStatusId'>) => {
     addClient(newClientData);
     setAddClientDialogOpen(false);
   }
@@ -171,7 +171,7 @@ export default function ClientsPage() {
       const addressMatch = client.address.toLowerCase().includes(lowercasedSearchTerm);
       const statusMatch = statusFilter === 'All' || client.status?.name === statusFilter;
 
-      const currentGestationalAge = parseInt(calculateCurrentGestationalAge(client.gestationalAge, client.lastUpdatedAt).split(' ')[0]);
+      const currentGestationalAge = parseInt(calculateCurrentGestationalAge(client.gestationalAge, client.lastUpdatedGestAgeAt).split(' ')[0]);
       let gestAgeMatch = true;
       if (gestationalAgeFilter.value1 !== '') {
           switch (gestationalAgeFilter.condition) {
@@ -200,8 +200,8 @@ export default function ClientsPage() {
         let valB: string | number = b[sortConfig.key as keyof Client];
 
         if (sortConfig.key === 'gestationalAge') {
-            valA = parseInt(calculateCurrentGestationalAge(a.gestationalAge, a.lastUpdatedAt).split(' ')[0]);
-            valB = parseInt(calculateCurrentGestationalAge(b.gestationalAge, b.lastUpdatedAt).split(' ')[0]);
+            valA = parseInt(calculateCurrentGestationalAge(a.gestationalAge, a.lastUpdatedGestAgeAt).split(' ')[0]);
+            valB = parseInt(calculateCurrentGestationalAge(b.gestationalAge, b.lastUpdatedGestAgeAt).split(' ')[0]);
         }
         
         if (sortConfig.key === 'clientStatusId') {
@@ -256,7 +256,7 @@ export default function ClientsPage() {
             `"${row.name}"`,
             row.phone,
             `"${row.address}"`,
-            calculateCurrentGestationalAge(row.gestationalAge, row.lastUpdatedAt),
+            calculateCurrentGestationalAge(row.gestationalAge, row.lastUpdatedGestAgeAt),
             row.status?.name
         ].join(','))
     ].join('\n');
@@ -462,7 +462,7 @@ export default function ClientsPage() {
                 </TableCell>
                 <TableCell className="hidden md:table-cell">{client.phone}</TableCell>
                 <TableCell className="hidden md:table-cell">{client.address}</TableCell>
-                <TableCell className="hidden md:table-cell">{calculateCurrentGestationalAge(client.gestationalAge, client.lastUpdatedAt)}</TableCell>
+                <TableCell className="hidden md:table-cell">{calculateCurrentGestationalAge(client.gestationalAge, client.lastUpdatedGestAgeAt)}</TableCell>
                 <TableCell>
                   <Badge variant="outline" className={getClientStatusBadgeClass(client.status?.name || '')}>
                     {client.status?.name}

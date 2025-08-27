@@ -16,7 +16,7 @@ import type { Client } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 
 interface AddClientDialogProps {
-  onClientAdded: (client: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt' | 'clientStatusId'>) => void;
+  onClientAdded: (client: Omit<Client, 'id' | 'avatar' | 'lastUpdatedGestAgeAt' | 'clientStatusId'>) => void;
   onDialogClose: () => void;
 }
 

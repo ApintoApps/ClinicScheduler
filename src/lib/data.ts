@@ -107,7 +107,7 @@ export type Client = {
     phone: string;
     address: string;
     gestationalAge: number; // Stored as a number in weeks
-    lastUpdatedAt: string; // ISO string for date
+    lastUpdatedGestAgeAt: string; // ISO string for date
     clientStatusId: string;
     avatar: string;
 };
@@ -119,7 +119,7 @@ export const initialClientsData: Client[] = [
     phone: "024 123 4567",
     address: "123 Palm St, Accra",
     gestationalAge: 16,
-    lastUpdatedAt: "2024-05-01T10:00:00Z",
+    lastUpdatedGestAgeAt: "2024-05-01T10:00:00Z",
     clientStatusId: "cs-1", // Active
     avatar: "https://placehold.co/40x40.png?text=AM"
   },
@@ -129,7 +129,7 @@ export const initialClientsData: Client[] = [
     phone: "055 987 6543",
     address: "456 Baobab Ave, Kumasi",
     gestationalAge: 14,
-    lastUpdatedAt: "2024-04-15T11:30:00Z",
+    lastUpdatedGestAgeAt: "2024-04-15T11:30:00Z",
     clientStatusId: "cs-1", // Active
     avatar: "https://placehold.co/40x40.png?text=BA"
   },
@@ -139,7 +139,7 @@ export const initialClientsData: Client[] = [
     phone: "050 555 1212",
     address: "789 Hibiscus Ln, Takoradi",
     gestationalAge: 22,
-    lastUpdatedAt: "2024-04-20T09:00:00Z",
+    lastUpdatedGestAgeAt: "2024-04-20T09:00:00Z",
     clientStatusId: "cs-2", // Transferred
     avatar: "https://placehold.co/40x40.png?text=CO"
   },
@@ -149,7 +149,7 @@ export const initialClientsData: Client[] = [
     phone: "020 888 9900",
     address: "101 Neem Rd, Cape Coast",
     gestationalAge: 18,
-    lastUpdatedAt: "2024-08-05T14:00:00Z",
+    lastUpdatedGestAgeAt: "2024-08-05T14:00:00Z",
     clientStatusId: "cs-1", // Active
     avatar: "https://placehold.co/40x40.png?text=DA"
   },
@@ -159,7 +159,7 @@ export const initialClientsData: Client[] = [
     phone: "027 333 4455",
     address: "212 Mango Blvd, Tamale",
     gestationalAge: 12,
-    lastUpdatedAt: "2024-08-01T16:00:00Z",
+    lastUpdatedGestAgeAt: "2024-08-01T16:00:00Z",
     clientStatusId: "cs-3", // Inactive
     avatar: "https://placehold.co/40x40.png?text=EA"
   },
@@ -169,7 +169,7 @@ export const initialClientsData: Client[] = [
     phone: "233244567890",
     address: "Accra, Greater Accra",
     gestationalAge: 15,
-    lastUpdatedAt: "2024-08-25T08:45:00Z",
+    lastUpdatedGestAgeAt: "2024-08-25T08:45:00Z",
     clientStatusId: "cs-1", // Active
     avatar: "https://placehold.co/40x40.png?text=GO"
   },
@@ -179,7 +179,7 @@ export const initialClientsData: Client[] = [
     phone: "233201112233",
     address: "Takoradi, Western Region",
     gestationalAge: 24,
-    lastUpdatedAt: "2024-08-10T13:00:00Z",
+    lastUpdatedGestAgeAt: "2024-08-10T13:00:00Z",
     clientStatusId: "cs-1", // Active
     avatar: "https://placehold.co/40x40.png?text=AM"
   },
@@ -189,7 +189,7 @@ export const initialClientsData: Client[] = [
     phone: "233207654321",
     address: "Tema, Greater Accra",
     gestationalAge: 19,
-    lastUpdatedAt: "2024-08-12T15:10:00Z",
+    lastUpdatedGestAgeAt: "2024-08-12T15:10:00Z",
     clientStatusId: "cs-2", // Transferred
     avatar: "https://placehold.co/40x40.png?text=AB"
   },
@@ -199,7 +199,7 @@ export const initialClientsData: Client[] = [
     phone: "233209876543",
     address: "Ho, Volta Region",
     gestationalAge: 17,
-    lastUpdatedAt: "2024-08-28T11:00:00Z",
+    lastUpdatedGestAgeAt: "2024-08-28T11:00:00Z",
     clientStatusId: "cs-1", // Active
     avatar: "https://placehold.co/40x40.png?text=EA"
   }

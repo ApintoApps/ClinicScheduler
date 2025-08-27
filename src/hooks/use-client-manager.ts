@@ -41,7 +41,7 @@ export function useClientManager() {
     }, [forceClientUpdate, forceClientStatusUpdate, forceImportLogUpdate]);
 
 
-    const addClient = useCallback((newClientData: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt' | 'clientStatusId'>): Client | undefined => {
+    const addClient = useCallback((newClientData: Omit<Client, 'id' | 'avatar' | 'lastUpdatedGestAgeAt' | 'clientStatusId'>): Client | undefined => {
         const avatarText = newClientData.name.split(' ').map(n => n[0]).join('').toUpperCase();
         const activeStatusId = clientStatuses.find(cs => cs.name === 'Active')?.id;
 
@@ -59,7 +59,7 @@ export function useClientManager() {
             id: `client-${Date.now()}`,
             clientStatusId: activeStatusId,
             avatar: `https://placehold.co/40x40.png?text=${avatarText}`,
-            lastUpdatedAt: new Date().toISOString()
+            lastUpdatedGestAgeAt: new Date().toISOString()
         };
         addClientDirectly(clientWithAvatar);
         toast({
@@ -71,7 +71,7 @@ export function useClientManager() {
     }, [addClientDirectly, toast, clientStatuses]);
 
     const addBulkClients = useCallback((
-        newClients: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt'>[], 
+        newClients: Omit<Client, 'id' | 'avatar' | 'lastUpdatedGestAgeAt'>[], 
         fileName: string, 
         incompleteRecords: IncompleteClient[], 
         importId: string
@@ -82,7 +82,7 @@ export function useClientManager() {
                 ...client, 
                 id: `client-${Date.now()}-${Math.random()}`,
                 avatar: `https://placehold.co/40x40.png?text=${avatarText}`,
-                lastUpdatedAt: new Date().toISOString() 
+                lastUpdatedGestAgeAt: new Date().toISOString() 
             };
         });
         

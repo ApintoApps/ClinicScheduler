@@ -35,14 +35,14 @@ interface EditClientDialogProps {
 }
 
 export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }: EditClientDialogProps) {
-  const [editingClient, setEditingClient] = useState<Omit<EnrichedClient, 'lastUpdatedAt' | 'status'> | null>(null);
+  const [editingClient, setEditingClient] = useState<Omit<EnrichedClient, 'lastUpdatedGestAgeAt' | 'status'> | null>(null);
   const [gestAgeValue, setGestAgeValue] = useState<number | string>('');
   const { toast } = useToast();
   const { clientStatuses } = useClientManager();
 
   useEffect(() => {
     if (client) {
-        const { lastUpdatedAt, status, ...clientData } = client;
+        const { lastUpdatedGestAgeAt, status, ...clientData } = client;
         setEditingClient(clientData);
         setGestAgeValue(client.gestationalAge);
     }
@@ -70,10 +70,14 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
           });
           return;
       }
+
+      const newGestationalAge = typeof gestAgeValue === 'number' ? gestAgeValue : parseInt(gestAgeValue, 10);
+      const gestAgeChanged = newGestationalAge !== client.gestationalAge;
+
       onClientUpdated(client.phone, {
         ...editingClient,
-        gestationalAge: typeof gestAgeValue === 'number' ? gestAgeValue : parseInt(gestAgeValue, 10),
-        lastUpdatedAt: new Date().toISOString(),
+        gestationalAge: newGestationalAge,
+        lastUpdatedGestAgeAt: gestAgeChanged ? new Date().toISOString() : client.lastUpdatedGestAgeAt,
       });
       onOpenChange(false);
     }
