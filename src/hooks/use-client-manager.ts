@@ -19,7 +19,9 @@ export function useClientManager() {
     const { data: clientStatuses } = useLocalStorageManager<ClientStatus>('clientStatuses', clientStatusData);
 
     const {
-        addItem: addLogEntry,
+        data: importLog,
+        addItem: addLogEntryDirectly,
+        updateItem: updateLogEntry,
     } = useLocalStorageManager<ImportLogEntry>('importLog', []);
 
     const addClient = useCallback((newClientData: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt' | 'clientStatusId'>): Client | undefined => {
@@ -51,7 +53,7 @@ export function useClientManager() {
         return clientWithAvatar;
     }, [addClientDirectly, toast, clientStatuses]);
 
-    const addBulkClients = useCallback((newClients: Client[], fileName: string, incompleteCount: number, importId: string) => {
+    const addBulkClients = useCallback((newClients: Client[], fileName: string, incompleteCount: number, importId: string, createLog = true) => {
         const newClientsWithAvatars = newClients.map(client => {
             if (!client.name) return { ...client, avatar: 'https://placehold.co/40x40.png', lastUpdatedAt: new Date().toISOString() };
             const avatarText = client.name.split(' ').map(n => n[0]).join('').toUpperCase();
@@ -62,16 +64,18 @@ export function useClientManager() {
             addBulkClientsDirectly(newClientsWithAvatars);
         }
         
-        const logEntry: ImportLogEntry = {
-            id: importId,
-            date: new Date().toISOString(),
-            fileName,
-            successfulImports: newClients.length,
-            incompleteRecords: incompleteCount,
-        };
-        addLogEntry(logEntry);
+        if (createLog) {
+            const logEntry: ImportLogEntry = {
+                id: importId,
+                date: new Date().toISOString(),
+                fileName,
+                successfulImports: newClients.length,
+                incompleteRecords: incompleteCount,
+            };
+            addLogEntryDirectly(logEntry);
+        }
 
-    }, [addBulkClientsDirectly, addLogEntry]);
+    }, [addBulkClientsDirectly, addLogEntryDirectly]);
     
     const updateClient = useCallback((originalPhone: string, updatedClient: Client) => {
         updateClientDirectly((client) => client.phone === originalPhone, updatedClient);
@@ -99,10 +103,12 @@ export function useClientManager() {
     return {
         clients,
         clientStatuses,
+        importLog,
         addClient,
         addBulkClients,
         updateClient,
         deleteClient,
         getClientById,
+        updateLogEntry,
     };
 }

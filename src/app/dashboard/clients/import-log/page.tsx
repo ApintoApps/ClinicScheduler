@@ -35,7 +35,7 @@ export default function ImportLogPage() {
     const { toast } = useToast();
     const [logToDelete, setLogToDelete] = useState<ImportLogEntry | null>(null);
     const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-    const { addClient } = useClientManager();
+    const { addClient, addBulkClients } = useClientManager();
     
     useEffect(() => {
         const savedLog = localStorage.getItem('importLog');
@@ -65,7 +65,10 @@ export default function ImportLogPage() {
     const handleReviewComplete = useCallback((newlyValidClients: Client[], remainingIncomplete: IncompleteClient[]) => {
         if (!selectedLog) return;
         
-        newlyValidClients.forEach(client => addClient(client));
+        if (newlyValidClients.length > 0) {
+            // Using addBulkClients to add all corrected clients at once
+            addBulkClients(newlyValidClients, selectedLog.fileName, remainingIncomplete.length, selectedLog.id, false);
+        }
         
         const updatedLog = importLog.map(log => {
             if (log.id === selectedLog.id) {
@@ -97,7 +100,7 @@ export default function ImportLogPage() {
                 variant: 'success'
             });
         }
-    }, [selectedLog, importLog, toast, addClient]);
+    }, [selectedLog, importLog, toast, addBulkClients]);
 
     const openDeleteDialog = (log: ImportLogEntry) => {
         setLogToDelete(log);
