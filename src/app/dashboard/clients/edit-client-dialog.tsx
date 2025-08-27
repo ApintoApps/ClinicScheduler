@@ -24,8 +24,11 @@ import type { Client, ClientStatus } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 import { useClientManager } from "@/hooks/use-client-manager";
 
+type EnrichedClient = Client & {
+    status: ClientStatus | undefined;
+}
 interface EditClientDialogProps {
-  client: Client | null;
+  client: EnrichedClient | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onClientUpdated: (originalPhone: string, client: Client) => void;
@@ -39,7 +42,7 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
 
   useEffect(() => {
     if (client) {
-        const { lastUpdatedAt, ...clientData } = client;
+        const { lastUpdatedAt, status, ...clientData } = client;
         setEditingClient(clientData);
         setGestAgeValue(client.gestationalAge);
     }

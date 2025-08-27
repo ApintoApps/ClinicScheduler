@@ -32,13 +32,13 @@ import { useSettingsManager } from '@/hooks/use-settings-manager';
 export function ScheduleAppointmentDialog({ children }: { children: React.ReactNode }) {
     const { toast } = useToast();
     const { clients, addClient } = useClientManager();
-    const { appointments, addAppointment } = useAppointmentManager();
+    const { appointments, addAppointment, appointmentStatuses } = useAppointmentManager();
     const { settings } = useSettingsManager();
     
     const [open, setOpen] = useState(false);
     const [addClientDialogOpen, setAddClientDialogOpen] = useState(false);
 
-    const [selectedClientName, setSelectedClientName] = useState<string | null>(null);
+    const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
     const [appointmentType, setAppointmentType] = useState<string | null>(null);
     const [date, setDate] = useState<Date>(new Date());
@@ -51,16 +51,19 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
     }, [settings.appointmentTypes]);
 
     const filteredClients = useMemo(() => {
+        const pendingStatusId = appointmentStatuses.find(s => s.name === 'Pending')?.id;
+        const dueStatusId = appointmentStatuses.find(s => s.name === 'Due')?.id;
+
         const clientsWithActiveAppointments = new Set(
             appointments
-                .filter(appt => ['due', 'pending'].includes(appt.status))
-                .map(appt => appt.phone)
+                .filter(appt => [dueStatusId, pendingStatusId].includes(appt.appointmentStatusId))
+                .map(appt => appt.clientId)
         );
 
         return clients
-            .filter(client => !clientsWithActiveAppointments.has(client.phone))
+            .filter(client => !clientsWithActiveAppointments.has(client.id))
             .filter(client => client.name.toLowerCase().includes(searchTerm.toLowerCase()));
-    }, [clients, appointments, searchTerm]);
+    }, [clients, appointments, searchTerm, appointmentStatuses]);
 
     const allTimeSlots = useMemo(() => {
         return Object.entries(settings.availableTimeSlots)
@@ -87,24 +90,23 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
 
     }, [date, appointments, allTimeSlots, settings.schedulingLimits.hourly]);
 
-    const handleClientAdded = (newClient: Client) => {
-        addClient(newClient);
-        setSelectedClientName(newClient.name);
+    const handleClientAdded = (newClient: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt' | 'clientStatusId'>) => {
+        const addedClient = addClient(newClient); // Assumes addClient returns the new client with an ID
+        if(addedClient) {
+            setSelectedClientId(addedClient.id);
+        }
         setAddClientDialogOpen(false);
         setOpen(true); // Re-open the schedule appointment dialog
     };
     
     const handleBookAppointment = () => {
-        if (selectedClientName && selectedTime && appointmentType && date) {
-            const clientData = clients.find(c => c.name === selectedClientName);
-            if (clientData) {
+        const clientData = clients.find(c => c.id === selectedClientId);
+
+        if (clientData && selectedTime && appointmentType && date) {
                 addAppointment({
-                    id: `appt-${Date.now()}`,
-                    client: clientData.name,
-                    phone: clientData.phone,
+                    clientId: clientData.id,
                     time: selectedTime,
                     type: appointmentType,
-                    status: 'pending',
                     date: date.toISOString(),
                 });
                 
@@ -114,12 +116,11 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
                     variant: 'success',
                 });
 
-                setSelectedClientName(null);
+                setSelectedClientId(null);
                 setSelectedTime(null);
                 setAppointmentType(settings.appointmentTypes?.[0]?.name || null);
                 setDate(new Date());
                 setOpen(false);
-            }
         } else {
             toast({
                 title: "Incomplete Information",
@@ -162,10 +163,10 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
                         <ScrollArea className="h-60 md:h-[calc(100%-140px)] flex-grow rounded-md border">
                           <div className="p-2">
                               {filteredClients.map((client, index) => (
-                                  <div key={client.phone}>
+                                  <div key={client.id}>
                                       <div
-                                          className={cn("p-3 rounded-md cursor-pointer hover:bg-muted", selectedClientName === client.name && "bg-muted border border-primary")}
-                                          onClick={() => setSelectedClientName(client.name)}
+                                          className={cn("p-3 rounded-md cursor-pointer hover:bg-muted", selectedClientId === client.id && "bg-muted border border-primary")}
+                                          onClick={() => setSelectedClientId(client.id)}
                                       >
                                           <p className="font-semibold">{client.name}</p>
                                           <p className="text-sm text-muted-foreground">{client.phone}</p>

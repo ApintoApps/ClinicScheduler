@@ -97,9 +97,9 @@ export default function ClientsPage() {
   const [gestationalAgeFilter, setGestationalAgeFilter] = useState<GestationalAgeFilter>({ condition: 'equals', value1: '', value2: ''});
   const [sortConfig, setSortConfig] = useState<SortConfig>(null);
   
-  const [selectedClientForView, setSelectedClientForView] = useState<Client | null>(null);
-  const [editingClient, setEditingClient] = useState<Client | null>(null);
-  const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
+  const [selectedClientForView, setSelectedClientForView] = useState<EnrichedClient | null>(null);
+  const [editingClient, setEditingClient] = useState<EnrichedClient | null>(null);
+  const [clientToDelete, setClientToDelete] = useState<EnrichedClient | null>(null);
 
   const [addClientDialogOpen, setAddClientDialogOpen] = useState(false);
   const [bulkAddDialogOpen, setBulkAddDialogOpen] = useState(false);
@@ -133,17 +133,17 @@ export default function ClientsPage() {
     }
   }
 
-  const openDeleteDialog = (client: Client) => {
+  const openDeleteDialog = (client: EnrichedClient) => {
     setClientToDelete(client);
     setDeleteConfirmOpen(true);
   }
   
-  const openEditDialog = (client: Client) => {
+  const openEditDialog = (client: EnrichedClient) => {
     setEditingClient({ ...client });
     setEditOpen(true);
   }
 
-  const handleViewClient = (client: Client) => {
+  const handleViewClient = (client: EnrichedClient) => {
     setSelectedClientForView(client);
     setViewClientOpen(true);
   };

@@ -83,7 +83,7 @@ export function useAppointmentManager() {
         addAppointmentDirectly(appointmentToAdd);
     }, [addAppointmentDirectly, appointmentStatuses, toast]);
     
-    const updateAppointment = useCallback((appointmentId: string, updatedAppointmentData: Partial<Appointment>) => {
+    const updateAppointment = useCallback((appointmentId: string, updatedAppointmentData: Partial<Omit<Appointment, 'id' | 'clientId'>>) => {
         const appointmentToUpdate = appointments.find(a => a.id === appointmentId);
         if (!appointmentToUpdate) return;
         

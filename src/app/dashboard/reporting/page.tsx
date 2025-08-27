@@ -35,12 +35,12 @@ import {
 import { ListFilter, FileDown, Search, Calendar as CalendarIcon } from 'lucide-react';
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import type { Client, Appointment, User } from '@/lib/data';
+import type { Client, Appointment, User, ClientStatus, AppointmentStatus, UserStatus } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
-import { cn, getClientStatusBadgeClass, getStatusBadgeClass } from '@/lib/utils';
+import { cn, getClientStatusBadgeClass, getStatusBadgeClass, utcToZonedTime } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useClientManager } from '@/hooks/use-client-manager';
 import { useAppointmentManager } from '@/hooks/use-appointment-manager';
@@ -48,6 +48,9 @@ import { useUserManager } from '@/hooks/use-user-manager';
 import { useSettingsManager } from '@/hooks/use-settings-manager';
 import { DownloadReportDialog } from './download-report-dialog';
 
+type EnrichedClient = Client & { status: ClientStatus | undefined };
+type EnrichedAppointment = Appointment & { client: Client | undefined; status: AppointmentStatus | undefined; };
+type EnrichedUser = User & { status: UserStatus | undefined };
 
 type ClientReportFilters = {
   searchTerm: string;
@@ -70,9 +73,9 @@ type UserReportFilters = {
 export default function ReportingPage() {
   const { toast } = useToast();
   const searchParams = useSearchParams();
-  const { clients } = useClientManager();
-  const { appointments } = useAppointmentManager();
-  const { users } = useUserManager();
+  const { clients, clientStatuses } = useClientManager();
+  const { appointments, appointmentStatuses } = useAppointmentManager();
+  const { users, userStatuses } = useUserManager();
   const { settings } = useSettingsManager();
 
   const [activeTab, setActiveTab] = useState('clients');
@@ -112,25 +115,41 @@ export default function ReportingPage() {
     }
   }, [searchParams, settings.appointmentTypes]);
 
-  const filteredClients = useMemo(() => {
-    return clients.filter(client => {
-      const searchMatch =
-        client.name.toLowerCase().includes(clientFilters.searchTerm.toLowerCase()) ||
-        client.phone.includes(clientFilters.searchTerm);
-      const statusMatch =
-        clientFilters.status.length === 0 || clientFilters.status.includes(client.status);
-      return searchMatch && statusMatch;
-    });
-  }, [clients, clientFilters]);
+    const enrichedClients = useMemo((): EnrichedClient[] => {
+        return clients.map(client => ({
+            ...client,
+            status: clientStatuses.find(s => s.id === client.clientStatusId)
+        }));
+    }, [clients, clientStatuses]);
+
+    const filteredClients = useMemo(() => {
+        return enrichedClients.filter(client => {
+            const searchMatch =
+                client.name.toLowerCase().includes(clientFilters.searchTerm.toLowerCase()) ||
+                client.phone.includes(clientFilters.searchTerm);
+            const statusMatch =
+                clientFilters.status.length === 0 || (client.status && clientFilters.status.includes(client.status.name));
+            return searchMatch && statusMatch;
+        });
+    }, [enrichedClients, clientFilters]);
+
+    const enrichedAppointments = useMemo((): EnrichedAppointment[] => {
+        return appointments.map(appt => ({
+            ...appt,
+            client: clients.find(c => c.id === appt.clientId),
+            status: appointmentStatuses.find(s => s.id === appt.appointmentStatusId)
+        }));
+    }, [appointments, clients, appointmentStatuses]);
+
 
   const filteredAppointments = useMemo(() => {
-      return appointments.filter(appt => {
-          const searchMatch = appt.client.toLowerCase().includes(appointmentFilters.searchTerm.toLowerCase());
-          const statusMatch = appointmentFilters.status.length === 0 || appointmentFilters.status.includes(appt.status);
+      return enrichedAppointments.filter(appt => {
+          const searchMatch = appt.client?.name.toLowerCase().includes(appointmentFilters.searchTerm.toLowerCase()) ?? false;
+          const statusMatch = appointmentFilters.status.length === 0 || (appt.status && appointmentFilters.status.includes(appt.status.name.toLowerCase()));
           const typeMatch = appointmentFilters.type.length === 0 || appointmentFilters.type.includes(appt.type);
           
           let dateMatch = true;
-          const apptDate = new Date(appt.date);
+          const apptDate = utcToZonedTime(appt.date);
           if (appointmentFilters.dateRange.from) {
               dateMatch = apptDate >= appointmentFilters.dateRange.from;
           }
@@ -140,16 +159,23 @@ export default function ReportingPage() {
 
           return searchMatch && statusMatch && typeMatch && dateMatch;
       });
-  }, [appointments, appointmentFilters]);
+  }, [enrichedAppointments, appointmentFilters]);
   
+  const enrichedUsers = useMemo((): EnrichedUser[] => {
+    return users.map(user => ({
+        ...user,
+        status: userStatuses.find(s => s.id === user.userStatusId)
+    }))
+  }, [users, userStatuses]);
+
   const filteredUsers = useMemo(() => {
-      return users.filter(user => {
+      return enrichedUsers.filter(user => {
           const searchMatch = user.name.toLowerCase().includes(userFilters.searchTerm.toLowerCase()) || user.email.toLowerCase().includes(userFilters.searchTerm.toLowerCase());
           const roleMatch = userFilters.role.length === 0 || userFilters.role.includes(user.role);
-          const statusMatch = userFilters.status.length === 0 || userFilters.status.includes(user.status);
+          const statusMatch = userFilters.status.length === 0 || (user.status && userFilters.status.includes(user.status.name));
           return searchMatch && roleMatch && statusMatch;
       })
-  }, [users, userFilters]);
+  }, [enrichedUsers, userFilters]);
 
 
   const handleClientStatusToggle = (status: string) => {
@@ -226,19 +252,17 @@ export default function ReportingPage() {
       });
       return;
     }
-    const headers = Object.keys(data[0]);
-    const filteredHeaders = headers.filter(h => h !== 'avatar' && h !== 'id');
-
+    const headers = Object.keys(data[0]).filter(h => !['id', 'clientId', 'clientStatusId', 'appointmentStatusId', 'userStatusId', 'avatar'].includes(h));
+    
     const csvContent = [
-        filteredHeaders.join(','),
-        ...data.map(row => filteredHeaders.map(header => {
+        headers.join(','),
+        ...data.map(row => headers.map(header => {
             let cell = row[header];
-            if (cell instanceof Date) {
-              cell = format(cell, 'yyyy-MM-dd');
+            if (header === 'status' || header === 'client') {
+              cell = cell?.name || '';
             } else if (header === 'date') {
-              cell = format(new Date(cell), 'yyyy-MM-dd');
-            }
-            if (typeof cell === 'string' && cell.includes(',')) {
+              cell = format(utcToZonedTime(cell), 'yyyy-MM-dd');
+            } else if (typeof cell === 'string' && cell.includes(',')) {
                 cell = `"${cell}"`;
             }
             return cell;
@@ -344,8 +368,8 @@ export default function ReportingPage() {
                             <TableCell className="hidden md:table-cell">{client.address}</TableCell>
                             <TableCell className="hidden lg:table-cell">{client.gestationalAge}</TableCell>
                             <TableCell>
-                            <Badge variant="outline" className={getClientStatusBadgeClass(client.status)}>
-                                {client.status}
+                            <Badge variant="outline" className={getClientStatusBadgeClass(client.status?.name)}>
+                                {client.status?.name}
                             </Badge>
                             </TableCell>
                         </TableRow>
@@ -467,13 +491,13 @@ export default function ReportingPage() {
                             <TableBody>
                                 {filteredAppointments.map((appt, i) => (
                                     <TableRow key={`${appt.id}-${i}`}>
-                                        <TableCell className="font-medium">{appt.client}</TableCell>
-                                        <TableCell className="hidden sm:table-cell">{format(new Date(appt.date), 'PPP')}</TableCell>
+                                        <TableCell className="font-medium">{appt.client?.name}</TableCell>
+                                        <TableCell className="hidden sm:table-cell">{format(utcToZonedTime(appt.date), 'PPP')}</TableCell>
                                         <TableCell className="hidden md:table-cell">{appt.time}</TableCell>
                                         <TableCell className="hidden lg:table-cell">{appt.type}</TableCell>
                                         <TableCell>
-                                            <Badge variant={'outline'} className={cn(getStatusBadgeClass(appt.status))}>
-                                                {appt.status}
+                                            <Badge variant={'outline'} className={cn(getStatusBadgeClass(appt.status?.name))}>
+                                                {appt.status?.name}
                                             </Badge>
                                         </TableCell>
                                     </TableRow>
@@ -565,7 +589,7 @@ export default function ReportingPage() {
                                         <Badge variant={user.role === 'Admin' ? 'default' : 'secondary'}>{user.role}</Badge>
                                     </TableCell>
                                     <TableCell>
-                                        <Badge variant={user.status === 'Approved' ? 'outline' : 'destructive'}>{user.status}</Badge>
+                                        <Badge variant={user.status?.name === 'Approved' ? 'outline' : 'destructive'}>{user.status?.name}</Badge>
                                     </TableCell>
                                     <TableCell className="hidden md:table-cell">{user.joined}</TableCell>
                                     </TableRow>

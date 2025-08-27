@@ -45,8 +45,17 @@ import Link from "next/link"
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Pie, Tooltip, Legend, CartesianGrid, Area, Cell, Sector, PieChart, AreaChart } from "recharts"
 import { useEffect, useState, useMemo } from "react";
 import { useAppointmentManager } from "@/hooks/use-appointment-manager";
-import { cn, getStatusBadgeClass } from "@/lib/utils"
+import { cn, getStatusBadgeClass, utcToZonedTime } from "@/lib/utils"
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useClientManager } from "@/hooks/use-client-manager";
+import type { Appointment, AppointmentStatus, Client } from "@/lib/data"
+import { isSameDayInUTC } from "@/lib/utils";
+
+type EnrichedAppointment = Appointment & {
+  client: Client | undefined;
+  status: AppointmentStatus | undefined;
+}
+
 
 const initialChartData = [
   { name: "Mon", total: 0 },
@@ -60,7 +69,8 @@ const initialChartData = [
 
 export default function Dashboard() {
   const [chartData, setChartData] = useState(initialChartData);
-  const { appointments } = useAppointmentManager();
+  const { appointments, appointmentStatuses } = useAppointmentManager();
+  const { clients, getClientById } = useClientManager();
 
   useEffect(() => {
     // Avoid hydration mismatch by generating random data on the client
@@ -75,16 +85,29 @@ export default function Dashboard() {
     ]);
   }, []);
 
+  const enrichedAppointments = useMemo(() => {
+    return appointments.map(appt => ({
+        ...appt,
+        client: getClientById(appt.clientId),
+        status: appointmentStatuses.find(s => s.id === appt.appointmentStatusId)
+    }));
+  }, [appointments, getClientById, appointmentStatuses]);
+  
   const { completedAppointments, totalAppointments, dueAppointments, overdueAppointments, pendingAppointments } = useMemo(() => {
-    const today = new Date();
-    today.setHours(0,0,0,0);
-    const todaysAppointments = appointments.filter(a => new Date(a.date).setHours(0,0,0,0) === today.getTime());
+    const today = utcToZonedTime(new Date());
 
-    const completed = todaysAppointments.filter(a => a.status === 'completed').length;
+    const todaysAppointments = enrichedAppointments.filter(a => isSameDayInUTC(utcToZonedTime(a.date), today));
+
+    const completed = todaysAppointments.filter(a => a.status?.name === 'Completed').length;
     const total = todaysAppointments.length;
-    const due = appointments.filter(a => a.status === 'due').length;
-    const overdue = appointments.filter(a => a.status === 'overdue').length;
-    const pending = appointments.filter(a => a.status === 'pending').length;
+    
+    const dueStatusId = appointmentStatuses.find(s => s.name === 'Due')?.id;
+    const overdueStatusId = appointmentStatuses.find(s => s.name === 'Overdue')?.id;
+    const pendingStatusId = appointmentStatuses.find(s => s.name === 'Pending')?.id;
+
+    const due = appointments.filter(a => a.appointmentStatusId === dueStatusId).length;
+    const overdue = appointments.filter(a => a.appointmentStatusId === overdueStatusId).length;
+    const pending = appointments.filter(a => a.appointmentStatusId === pendingStatusId).length;
 
     return { 
       completedAppointments: completed, 
@@ -93,14 +116,18 @@ export default function Dashboard() {
       overdueAppointments: overdue,
       pendingAppointments: pending
     };
-  }, [appointments]);
+  }, [enrichedAppointments, appointments, appointmentStatuses]);
 
   const upcomingAppointments = useMemo(() => {
-    return appointments
-      .filter(appointment => ['pending', 'due'].includes(appointment.status))
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    const pendingStatusId = appointmentStatuses.find(s => s.name === 'Pending')?.id;
+    const dueStatusId = appointmentStatuses.find(s => s.name === 'Due')?.id;
+    
+    return enrichedAppointments
+      .filter(appointment => [pendingStatusId, dueStatusId].includes(appointment.appointmentStatusId))
+      .sort((a, b) => utcToZonedTime(a.date).getTime() - utcToZonedTime(b.date).getTime())
       .slice(0, 5);
-  }, [appointments]);
+  }, [enrichedAppointments, appointmentStatuses]);
+
 
   const timeSlotData = useMemo(() => {
       const counts = appointments.reduce((acc, appt) => {
@@ -127,8 +154,9 @@ export default function Dashboard() {
   const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#AF19FF'];
 
 
-  const getStatusBadgeVariant = (status: string) => {
-    switch (status) {
+  const getStatusBadgeVariant = (status?: string) => {
+    if (!status) return 'outline';
+    switch (status.toLowerCase()) {
       case 'due':
         return 'default';
       case 'completed':
@@ -257,16 +285,16 @@ export default function Dashboard() {
                 <div key={appointment.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg mb-2">
                   <div className="flex items-center gap-3">
                     <Avatar className="hidden h-9 w-9 sm:flex">
-                      <AvatarImage src={`https://placehold.co/40x40.png?text=${appointment.client.charAt(0)}`} alt="Avatar" />
-                      <AvatarFallback>{appointment.client.charAt(0)}</AvatarFallback>
+                      <AvatarImage src={`https://placehold.co/40x40.png?text=${appointment.client?.name.charAt(0)}`} alt="Avatar" />
+                      <AvatarFallback>{appointment.client?.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div className="grid gap-0.5">
-                      <p className="text-sm font-medium leading-none">{appointment.client}</p>
+                      <p className="text-sm font-medium leading-none">{appointment.client?.name}</p>
                       <p className="text-xs text-muted-foreground">{appointment.type}</p>
                     </div>
                   </div>
-                  <Badge variant={getStatusBadgeVariant(appointment.status)} className={cn('text-xs', getStatusBadgeClass(appointment.status))}>
-                      {appointment.status}
+                  <Badge variant={getStatusBadgeVariant(appointment.status?.name)} className={cn('text-xs', getStatusBadgeClass(appointment.status?.name))}>
+                      {appointment.status?.name}
                   </Badge>
                 </div>
               ))}
@@ -321,5 +349,3 @@ export default function Dashboard() {
     </div>
   )
 }
-
-    

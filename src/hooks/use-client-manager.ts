@@ -22,7 +22,7 @@ export function useClientManager() {
         addItem: addLogEntry,
     } = useLocalStorageManager<ImportLogEntry>('importLog', []);
 
-    const addClient = useCallback((newClientData: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt' | 'clientStatusId'>) => {
+    const addClient = useCallback((newClientData: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt' | 'clientStatusId'>): Client | undefined => {
         const avatarText = newClientData.name.split(' ').map(n => n[0]).join('').toUpperCase();
         const activeStatusId = clientStatuses.find(cs => cs.name === 'Active')?.id;
 
@@ -48,6 +48,7 @@ export function useClientManager() {
             description: `${newClientData.name} has been successfully added.`,
             variant: "success",
         });
+        return clientWithAvatar;
     }, [addClientDirectly, toast, clientStatuses]);
 
     const addBulkClients = useCallback((newClients: Client[], fileName: string, incompleteCount: number, importId: string) => {

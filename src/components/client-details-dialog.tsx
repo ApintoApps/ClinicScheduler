@@ -12,12 +12,16 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
-import type { Client } from '@/lib/data';
+import type { Client, ClientStatus } from '@/lib/data';
 import { getClientStatusBadgeClass, calculateCurrentGestationalAge } from '@/lib/utils';
 import { format } from 'date-fns';
 
+type EnrichedClient = Client & {
+    status: ClientStatus | undefined;
+}
+
 interface ClientDetailsDialogProps {
-  client: Client | null;
+  client: EnrichedClient | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -46,8 +50,8 @@ export function ClientDetailsDialog({ client, open, onOpenChange }: ClientDetail
                         </div>
                     </div>
                     <div className="space-y-2">
-                        <p><strong>Status:</strong> <Badge variant="outline" className={getClientStatusBadgeClass(client.status)}>
-                            {client.status}
+                        <p><strong>Status:</strong> <Badge variant="outline" className={getClientStatusBadgeClass(client.status?.name)}>
+                            {client.status?.name}
                         </Badge>
                         </p>
                         <p><strong>Address:</strong> {client.address}</p>
