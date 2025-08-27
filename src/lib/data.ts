@@ -10,18 +10,12 @@ export type Appointment = {
     status: 'due' | 'completed' | 'pending' | 'overdue' | 'cancelled';
 };
 
-const today = new Date('2024-08-01T12:00:00Z');
-const yesterday = new Date('2024-07-31T12:00:00Z');
-const tomorrow = new Date('2024-08-02T12:00:00Z');
-const twoDaysAgo = new Date('2024-07-30T12:00:00Z');
-
-
 export const appointmentsData: Appointment[] = [
   {
     id: "appt-1",
     client: "Afi Mawuli",
     phone: "024 123 4567",
-    date: today.toISOString(),
+    date: '2024-08-01T12:00:00Z',
     time: "8:00 AM - 9:00 AM",
     type: "Review",
     status: "due",
@@ -30,7 +24,7 @@ export const appointmentsData: Appointment[] = [
     id: "appt-2",
     client: "Grace Osei",
     phone: "233244567890",
-    date: today.toISOString(),
+    date: '2024-08-01T12:00:00Z',
     time: "8:00 AM - 9:00 AM",
     type: "Immunization",
     status: "pending",
@@ -39,7 +33,7 @@ export const appointmentsData: Appointment[] = [
     id: "appt-3",
     client: "Chidinma Okoro",
     phone: "050 555 1212",
-    date: twoDaysAgo.toISOString(),
+    date: '2024-07-30T12:00:00Z',
     time: "10:00 AM - 11:00 AM",
     type: "Check-up",
     status: "overdue",
@@ -48,7 +42,7 @@ export const appointmentsData: Appointment[] = [
     id: "appt-4",
     client: "Akosua Mensah",
     phone: "233201112233",
-    date: yesterday.toISOString(),
+    date: '2024-07-31T12:00:00Z',
     time: "9:00 AM - 10:00 AM",
     type: "Scan",
     status: "completed",
@@ -57,7 +51,7 @@ export const appointmentsData: Appointment[] = [
     id: "appt-5",
     client: "Ama Boateng",
     phone: "233207654321",
-    date: today.toISOString(),
+    date: '2024-08-01T12:00:00Z',
     time: "9:00 AM - 10:00 AM",
     type: "Check-up",
     status: "due",
@@ -66,7 +60,7 @@ export const appointmentsData: Appointment[] = [
     id: "appt-6",
     client: "Efua Asare",
     phone: "233209876543",
-    date: tomorrow.toISOString(),
+    date: '2024-08-02T12:00:00Z',
     time: "9:00 AM - 10:00 AM",
     type: "Review",
     status: "pending",
@@ -84,24 +78,13 @@ export type Client = {
     avatar: string;
 };
 
-const threeMonthsAgo = new Date();
-threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
-
-const threeAndAHalfMonthsAgo = new Date();
-threeAndAHalfMonthsAgo.setMonth(threeAndAHalfMonthsAgo.getMonth() - 3);
-threeAndAHalfMonthsAgo.setDate(threeAndAHalfMonthsAgo.getDate() - 15);
-
-const fourMonthsAgo = new Date();
-fourMonthsAgo.setMonth(fourMonthsAgo.getMonth() - 4);
-
-
 export const initialClientsData: Client[] = [
   {
     name: "Afi Mawuli",
     phone: "024 123 4567",
     address: "123 Palm St, Accra",
     gestationalAge: 16,
-    lastUpdatedAt: threeMonthsAgo.toISOString(),
+    lastUpdatedAt: "2024-05-01T10:00:00Z",
     status: "Active",
     avatar: "https://placehold.co/40x40.png?text=AM"
   },
@@ -110,7 +93,7 @@ export const initialClientsData: Client[] = [
     phone: "055 987 6543",
     address: "456 Baobab Ave, Kumasi",
     gestationalAge: 14,
-    lastUpdatedAt: fourMonthsAgo.toISOString(),
+    lastUpdatedAt: "2024-04-15T11:30:00Z",
     status: "Active",
     avatar: "https://placehold.co/40x40.png?text=BA"
   },
@@ -119,7 +102,7 @@ export const initialClientsData: Client[] = [
     phone: "050 555 1212",
     address: "789 Hibiscus Ln, Takoradi",
     gestationalAge: 22,
-    lastUpdatedAt: threeAndAHalfMonthsAgo.toISOString(),
+    lastUpdatedAt: "2024-04-20T09:00:00Z",
     status: "Transferred",
     avatar: "https://placehold.co/40x40.png?text=CO"
   },
@@ -128,7 +111,7 @@ export const initialClientsData: Client[] = [
     phone: "020 888 9900",
     address: "101 Neem Rd, Cape Coast",
     gestationalAge: 18,
-    lastUpdatedAt: threeMonthsAgo.toISOString(),
+    lastUpdatedAt: "2024-05-05T14:00:00Z",
     status: "Active",
     avatar: "https://placehold.co/40x40.png?text=DA"
   },
@@ -137,7 +120,7 @@ export const initialClientsData: Client[] = [
     phone: "027 333 4455",
     address: "212 Mango Blvd, Tamale",
     gestationalAge: 12,
-    lastUpdatedAt: fourMonthsAgo.toISOString(),
+    lastUpdatedAt: "2024-04-01T16:00:00Z",
     status: "Inactive",
     avatar: "https://placehold.co/40x40.png?text=EA"
   },
@@ -146,7 +129,7 @@ export const initialClientsData: Client[] = [
     phone: "233244567890",
     address: "Accra, Greater Accra",
     gestationalAge: 15,
-    lastUpdatedAt: threeAndAHalfMonthsAgo.toISOString(),
+    lastUpdatedAt: "2024-04-25T08:45:00Z",
     status: "Active",
     avatar: "https://placehold.co/40x40.png?text=GO"
   },
@@ -155,7 +138,7 @@ export const initialClientsData: Client[] = [
     phone: "233201112233",
     address: "Takoradi, Western Region",
     gestationalAge: 24,
-    lastUpdatedAt: threeMonthsAgo.toISOString(),
+    lastUpdatedAt: "2024-05-10T13:00:00Z",
     status: "Active",
     avatar: "https://placehold.co/40x40.png?text=AM"
   },
@@ -164,7 +147,7 @@ export const initialClientsData: Client[] = [
     phone: "233207654321",
     address: "Tema, Greater Accra",
     gestationalAge: 19,
-    lastUpdatedAt: fourMonthsAgo.toISOString(),
+    lastUpdatedAt: "2024-04-12T15:10:00Z",
     status: "Transferred",
     avatar: "https://placehold.co/40x40.png?text=AB"
   },
@@ -173,7 +156,7 @@ export const initialClientsData: Client[] = [
     phone: "233209876543",
     address: "Ho, Volta Region",
     gestationalAge: 17,
-    lastUpdatedAt: threeAndAHalfMonthsAgo.toISOString(),
+    lastUpdatedAt: "2024-04-28T11:00:00Z",
     status: "Active",
     avatar: "https://placehold.co/40x40.png?text=EA"
   }
