@@ -124,7 +124,7 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onDialogClose
                     </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
-                    <Alert>
+                    <Alert className="bg-white">
                         <Lightbulb className="h-4 w-4" />
                         <AlertTitle>How to proceed:</AlertTitle>
                         <AlertDescription>
@@ -132,7 +132,7 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onDialogClose
                             Any rows that are still incomplete will remain for further editing. You can close this window and come back later via the Import Log.
                         </AlertDescription>
                     </Alert>
-                    <ScrollArea className="h-[50vh] border rounded-md">
+                    <ScrollArea className="h-[50vh] border rounded-md bg-white">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -163,7 +163,7 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onDialogClose
                     </ScrollArea>
                 </div>
                 <DialogFooter>
-                    <Button variant="outline" onClick={onDialogClose}>Close</Button>
+                    <Button variant="outline" onClick={onDialogClose} className="bg-white text-black hover:bg-gray-100">Close</Button>
                     <Button onClick={handleProcessAndSave}>Save Validated Clients</Button>
                 </DialogFooter>
             </DialogContent>
