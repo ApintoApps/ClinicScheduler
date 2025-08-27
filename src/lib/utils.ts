@@ -68,6 +68,9 @@ export function isSameDayInUTC(dateLeft: Date, dateRight: Date): boolean {
  * @returns The calculated current gestational age as a string, e.g., "30 weeks".
  */
 export function calculateCurrentGestationalAge(lastRecordedAge: string, lastUpdatedAt: string): string {
+    if (!lastRecordedAge || !lastUpdatedAt) {
+        return 'N/A'; // Return a default value if data is missing
+    }
     const baseAgeInWeeks = parseInt(lastRecordedAge.split(' ')[0], 10);
     if (isNaN(baseAgeInWeeks)) {
         return lastRecordedAge; // Return original if parsing fails
