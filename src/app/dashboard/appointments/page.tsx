@@ -64,8 +64,8 @@ export default function AppointmentsPage() {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+  const [statusFilter, setStatusFilter] = useState('due');
+  const [dateRange, setDateRange] = useState<DateRange | undefined>({ from: utcToZonedTime(new Date()), to: utcToZonedTime(new Date())});
   const [selectedAppointments, setSelectedAppointments] = useState<string[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -305,7 +305,7 @@ export default function AppointmentsPage() {
                  />
                  <Button variant="outline" onClick={resetFilters} size="icon" className="h-9 w-9 sm:h-auto sm:w-auto sm:px-4 sm:py-2">
                     <X className="h-4 w-4" />
-                    <span className="sr-only sm:not-sr-only sm:ml-2">Clear</span>
+                    <span className="sr-only sm:not-sr-only sm:ml-2">Show All</span>
                  </Button>
             </div>
             <div className="flex items-center gap-2">
@@ -434,5 +434,3 @@ export default function AppointmentsPage() {
     </>
   )
 }
-
-    

@@ -18,38 +18,44 @@ export function useAppointmentManager() {
         deleteItem: deleteAppointmentDirectly,
     } = useLocalStorageManager<Appointment>('allAppointments', appointmentsData);
 
+    const updateStatuses = useCallback(() => {
+        const today = utcToZonedTime(new Date());
+        
+        const updatedAppointments = appointments.map(appointment => {
+            const appointmentDate = utcToZonedTime(appointment.date);
+            const a = { ...appointment };
+
+            // Only update statuses that are not manually set to a final state
+            if (a.status !== 'completed' && a.status !== 'cancelled') {
+                if (isPast(appointmentDate) && !isSameDayInUTC(appointmentDate, today)) {
+                    a.status = 'overdue';
+                } else if (isSameDayInUTC(appointmentDate, today)) {
+                    a.status = 'due';
+                } else if (isFuture(appointmentDate)) {
+                    a.status = 'pending';
+                }
+            }
+            return a;
+        });
+        
+        setAppointments(prev => {
+            if (JSON.stringify(prev) !== JSON.stringify(updatedAppointments)) {
+                return updatedAppointments;
+            }
+            return prev;
+        });
+    }, [appointments, setAppointments]);
+
     useEffect(() => {
-        const updateStatuses = () => {
-            const today = utcToZonedTime(new Date());
-            
-            const updatedAppointments = appointments.map(appointment => {
-                const appointmentDate = utcToZonedTime(appointment.date);
-                const a = { ...appointment };
-
-                // Only update statuses that are not manually set to a final state
-                if (a.status !== 'completed' && a.status !== 'cancelled') {
-                    if (isPast(appointmentDate) && !isSameDayInUTC(appointmentDate, today)) {
-                        a.status = 'overdue';
-                    } else if (isSameDayInUTC(appointmentDate, today)) {
-                        a.status = 'due';
-                    } else if (isFuture(appointmentDate)) {
-                        a.status = 'pending';
-                    }
-                }
-                return a;
-            });
-            
-            setAppointments(prev => {
-                if (JSON.stringify(prev) !== JSON.stringify(updatedAppointments)) {
-                    return updatedAppointments;
-                }
-                return prev;
-            });
-        };
-
+        // Run once on initial load
         updateStatuses();
+        
+        // And then run every 30 seconds to keep statuses fresh
+        const intervalId = setInterval(updateStatuses, 30000); 
+
+        return () => clearInterval(intervalId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []); // Run only once on initial load
+    }, []); // Run only once on initial mount to set up interval
 
     const addAppointment = useCallback((newAppointment: Appointment) => {
         addAppointmentDirectly(newAppointment);
