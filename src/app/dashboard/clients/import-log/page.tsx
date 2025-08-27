@@ -28,26 +28,14 @@ import {
 import { useClientManager } from '@/hooks/use-client-manager';
 
 export default function ImportLogPage() {
-    const [importLog, setImportLog] = useState<ImportLogEntry[]>([]);
+    const { importLog, setImportLog, addBulkClients } = useClientManager();
     const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
     const [incompleteClients, setIncompleteClients] = useState<IncompleteClient[]>([]);
     const [selectedLog, setSelectedLog] = useState<ImportLogEntry | null>(null);
     const { toast } = useToast();
     const [logToDelete, setLogToDelete] = useState<ImportLogEntry | null>(null);
     const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-    const { addClient, addBulkClients } = useClientManager();
     
-    useEffect(() => {
-        const savedLog = localStorage.getItem('importLog');
-        if (savedLog) {
-            const parsedLog = JSON.parse(savedLog).map((entry: ImportLogEntry) => ({
-                ...entry,
-                date: new Date(entry.date),
-            }));
-            setImportLog(parsedLog);
-        }
-    }, []);
-
     const handleReview = (logEntry: ImportLogEntry) => {
         const incompleteData = localStorage.getItem(`incomplete-import-${logEntry.id}`);
         if (incompleteData) {
@@ -61,46 +49,12 @@ export default function ImportLogPage() {
             });
         }
     };
-
-    const handleReviewComplete = useCallback((newlyValidClients: Client[], remainingIncomplete: IncompleteClient[]) => {
-        if (!selectedLog) return;
-        
-        if (newlyValidClients.length > 0) {
-            // Using addBulkClients to add all corrected clients at once
-            addBulkClients(newlyValidClients, selectedLog.fileName, remainingIncomplete.length, selectedLog.id, false);
-        }
-        
-        const updatedLog = importLog.map(log => {
-            if (log.id === selectedLog.id) {
-                return {
-                    ...log,
-                    successfulImports: log.successfulImports + newlyValidClients.length,
-                    incompleteRecords: remainingIncomplete.length,
-                }
-            }
-            return log;
-        });
-
-        localStorage.setItem('importLog', JSON.stringify(updatedLog));
-        setImportLog(updatedLog.map(entry => ({...entry, date: new Date(entry.date)})));
-
-        if (remainingIncomplete.length > 0) {
-            localStorage.setItem(`incomplete-import-${selectedLog.id}`, JSON.stringify(remainingIncomplete));
-        } else {
-            localStorage.removeItem(`incomplete-import-${selectedLog.id}`);
-        }
-
+    
+    const handleReviewComplete = useCallback(() => {
+        // The hook now manages updating the log, so we just close the dialog
         setReviewDialogOpen(false);
         setSelectedLog(null);
-        
-        if (newlyValidClients.length > 0) {
-            toast({
-                title: "Clients Added",
-                description: `${newlyValidClients.length} clients were added after review.`,
-                variant: 'success'
-            });
-        }
-    }, [selectedLog, importLog, toast, addBulkClients]);
+    }, []);
 
     const openDeleteDialog = (log: ImportLogEntry) => {
         setLogToDelete(log);
@@ -110,9 +64,8 @@ export default function ImportLogPage() {
     const handleDeleteLog = () => {
         if (logToDelete) {
             const updatedLog = importLog.filter(log => log.id !== logToDelete.id);
-            localStorage.setItem('importLog', JSON.stringify(updatedLog));
-            localStorage.removeItem(`incomplete-import-${logToDelete.id}`);
             setImportLog(updatedLog);
+            localStorage.removeItem(`incomplete-import-${logToDelete.id}`);
 
             setDeleteConfirmOpen(false);
             setLogToDelete(null);
@@ -218,6 +171,7 @@ export default function ImportLogPage() {
         
         {reviewDialogOpen && selectedLog && (
           <CsvReviewDialog
+            importId={selectedLog.id}
             incompleteClients={incompleteClients}
             onOpenChange={setReviewDialogOpen}
             onReviewComplete={handleReviewComplete}

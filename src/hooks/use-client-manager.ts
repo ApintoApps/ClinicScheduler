@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 import { useLocalStorageManager } from './use-local-storage-manager';
 import { initialClientsData, type Client, type ImportLogEntry, clientStatusData, type ClientStatus } from '@/lib/data';
 import { useToast } from './use-toast';
+import type { IncompleteClient } from '@/app/dashboard/clients/bulk-add-clients-dialog';
 
 export function useClientManager() {
     const { toast } = useToast();
@@ -20,6 +21,7 @@ export function useClientManager() {
 
     const {
         data: importLog,
+        setData: setImportLog,
         addItem: addLogEntryDirectly,
         updateItem: updateLogEntry,
     } = useLocalStorageManager<ImportLogEntry>('importLog', []);
@@ -53,29 +55,60 @@ export function useClientManager() {
         return clientWithAvatar;
     }, [addClientDirectly, toast, clientStatuses]);
 
-    const addBulkClients = useCallback((newClients: Client[], fileName: string, incompleteCount: number, importId: string, createLog = true) => {
+    const addBulkClients = useCallback((
+        newClients: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt'>[], 
+        fileName: string, 
+        incompleteRecords: IncompleteClient[], 
+        importId: string
+    ) => {
         const newClientsWithAvatars = newClients.map(client => {
-            if (!client.name) return { ...client, avatar: 'https://placehold.co/40x40.png', lastUpdatedAt: new Date().toISOString() };
             const avatarText = client.name.split(' ').map(n => n[0]).join('').toUpperCase();
-            return { ...client, avatar: `https://placehold.co/40x40.png?text=${avatarText}`, lastUpdatedAt: new Date().toISOString() };
+            return { 
+                ...client, 
+                id: `client-${Date.now()}-${Math.random()}`,
+                avatar: `https://placehold.co/40x40.png?text=${avatarText}`,
+                lastUpdatedAt: new Date().toISOString() 
+            };
         });
         
         if (newClientsWithAvatars.length > 0) {
             addBulkClientsDirectly(newClientsWithAvatars);
         }
         
-        if (createLog) {
+        const existingLogEntry = importLog.find(log => log.id === importId);
+        
+        if (existingLogEntry) {
+            // This is a review session, update the existing log
+            const updatedLogEntry = {
+                ...existingLogEntry,
+                successfulImports: existingLogEntry.successfulImports + newClients.length,
+                incompleteRecords: incompleteRecords.length,
+            };
+            updateLogEntry(log => log.id === importId, updatedLogEntry);
+
+            if (incompleteRecords.length > 0) {
+                localStorage.setItem(`incomplete-import-${importId}`, JSON.stringify(incompleteRecords));
+            } else {
+                localStorage.removeItem(`incomplete-import-${importId}`);
+            }
+
+        } else {
+            // This is a new import
             const logEntry: ImportLogEntry = {
                 id: importId,
                 date: new Date().toISOString(),
                 fileName,
                 successfulImports: newClients.length,
-                incompleteRecords: incompleteCount,
+                incompleteRecords: incompleteRecords.length,
             };
             addLogEntryDirectly(logEntry);
+
+            if (incompleteRecords.length > 0) {
+                localStorage.setItem(`incomplete-import-${importId}`, JSON.stringify(incompleteRecords));
+            }
         }
 
-    }, [addBulkClientsDirectly, addLogEntryDirectly]);
+    }, [addBulkClientsDirectly, addLogEntryDirectly, updateLogEntry, importLog]);
     
     const updateClient = useCallback((originalPhone: string, updatedClient: Client) => {
         updateClientDirectly((client) => client.phone === originalPhone, updatedClient);
@@ -104,6 +137,7 @@ export function useClientManager() {
         clients,
         clientStatuses,
         importLog,
+        setImportLog,
         addClient,
         addBulkClients,
         updateClient,

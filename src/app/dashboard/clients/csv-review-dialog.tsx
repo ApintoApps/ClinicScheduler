@@ -16,19 +16,20 @@ import { useToast } from "@/hooks/use-toast";
 import { useClientManager } from "@/hooks/use-client-manager";
 
 interface CsvReviewDialogProps {
+    importId: string;
     incompleteClients: IncompleteClient[];
     onOpenChange: (open: boolean) => void;
     onDialogClose: () => void;
-    onReviewComplete: (newlyValidClients: Client[], remainingIncomplete: IncompleteClient[]) => void;
+    onReviewComplete: () => void;
 }
 
 type EditableClientKeys = 'name' | 'phone' | 'address' | 'gestationalAge';
 const requiredHeaders: EditableClientKeys[] = ['name', 'phone', 'address', 'gestationalAge'];
 
-export function CsvReviewDialog({ incompleteClients, onOpenChange, onDialogClose, onReviewComplete }: CsvReviewDialogProps) {
+export function CsvReviewDialog({ importId, incompleteClients, onOpenChange, onDialogClose, onReviewComplete }: CsvReviewDialogProps) {
     const [editingClients, setEditingClients] = useState<IncompleteClient[]>(incompleteClients);
     const { toast } = useToast();
-    const { clientStatuses } = useClientManager();
+    const { addBulkClients, clientStatuses } = useClientManager();
 
     const handleInputChange = (index: number, field: EditableClientKeys, value: string) => {
         const updatedClients = [...editingClients];
@@ -55,7 +56,7 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onDialogClose
     };
 
     const handleProcessAndSave = () => {
-        const newlyValidClients: Client[] = [];
+        const newlyValidClients: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt'>[] = [];
         const remainingIncompleteClients: IncompleteClient[] = [];
         const activeStatusId = clientStatuses.find(cs => cs.name === 'Active')?.id;
 
@@ -70,16 +71,12 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onDialogClose
 
         editingClients.forEach((client, index) => {
             if (client.errors.length === 0) {
-                const avatarText = client.name?.split(' ').map(n => n[0]).join('').toUpperCase() || '';
                 newlyValidClients.push({
-                    id: `client-review-${Date.now()}-${index}`,
                     name: client.name!,
                     phone: client.phone!,
                     address: client.address!,
                     gestationalAge: typeof client.gestationalAge === 'string' ? parseInt(client.gestationalAge, 10) : client.gestationalAge!,
                     clientStatusId: activeStatusId,
-                    avatar: `https://placehold.co/40x40.png?text=${avatarText}`,
-                    lastUpdatedAt: new Date().toISOString()
                 });
             } else {
                 remainingIncompleteClients.push(client);
@@ -87,7 +84,7 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onDialogClose
         });
 
         if (newlyValidClients.length > 0) {
-            onReviewComplete(newlyValidClients, remainingIncompleteClients);
+            addBulkClients(newlyValidClients, "Reviewed Data", remainingIncompleteClients, importId);
         }
 
         setEditingClients(remainingIncompleteClients);
@@ -98,7 +95,7 @@ export function CsvReviewDialog({ incompleteClients, onOpenChange, onDialogClose
                 description: "All incomplete records have been processed.",
                 variant: 'success'
             });
-            onDialogClose();
+            onReviewComplete();
         } else if (newlyValidClients.length > 0) {
             toast({
                 title: `${newlyValidClients.length} Client(s) Saved`,

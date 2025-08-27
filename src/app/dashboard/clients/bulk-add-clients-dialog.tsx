@@ -22,7 +22,6 @@ import { cn } from "@/lib/utils";
 import { useClientManager } from "@/hooks/use-client-manager";
 
 interface BulkAddClientsDialogProps {
-  onClientsAdded: (clients: Client[], fileName: string, incompleteCount: number, importId: string) => void;
   onDialogClose: () => void;
 }
 
@@ -30,7 +29,7 @@ export type IncompleteClient = Partial<Omit<Client, 'gestationalAge' | 'id' | 'c
 
 const requiredHeaders = ['name', 'phone', 'address', 'gestationalAge'];
 
-export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddClientsDialogProps) {
+export function BulkAddClientsDialog({ onDialogClose }: BulkAddClientsDialogProps) {
   const [file, setFile] = useState<File | null>(null);
   const [isParsing, setIsParsing] = useState(false);
   const [incompleteClients, setIncompleteClients] = useState<IncompleteClient[]>([]);
@@ -38,8 +37,9 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
   const { toast } = useToast();
   const [dragActive, setDragActive] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const [currentImportId, setCurrentImportId] = useState<string | null>(null);
 
-  const { addClient, clientStatuses } = useClientManager();
+  const { addBulkClients, clientStatuses } = useClientManager();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
@@ -98,6 +98,7 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
 
     const currentFile = file;
     const importId = `import-${Date.now()}`;
+    setCurrentImportId(importId);
     setIsParsing(true);
 
     Papa.parse<any>(currentFile, {
@@ -117,7 +118,7 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
             return;
         }
 
-        const validClients: Client[] = [];
+        const validClients: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt'>[] = [];
         const invalidClients: IncompleteClient[] = [];
         
         const activeStatusId = clientStatuses.find(cs => cs.name === 'Active')?.id;
@@ -135,23 +136,18 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
                 invalidClients.push({ ...row, errors, originalIndex: index });
             } else {
                 validClients.push({
-                    id: `client-${Date.now()}-${index}`,
                     name: row.name,
                     phone: row.phone,
                     address: row.address,
                     gestationalAge: parseInt(row.gestationalAge, 10),
                     clientStatusId: activeStatusId,
-                    avatar: '', 
-                    lastUpdatedAt: new Date().toISOString(),
-                } as Client);
+                });
             }
         });
 
-        onClientsAdded(validClients, currentFile.name, invalidClients.length, importId);
+        addBulkClients(validClients, currentFile.name, invalidClients, importId);
 
         if (invalidClients.length > 0) {
-            localStorage.setItem(`incomplete-import-${importId}`, JSON.stringify(invalidClients));
-
             setIncompleteClients(invalidClients);
             setReviewDialogOpen(true);
             onDialogClose(); 
@@ -178,18 +174,10 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
     });
   };
 
-  const handleReviewComplete = useCallback((newlyValidClients: Client[]) => {
-      newlyValidClients.forEach(client => addClient(client));
+  const handleReviewComplete = useCallback(() => {
       setReviewDialogOpen(false);
-
-      if (newlyValidClients.length > 0) {
-        toast({
-            title: "Clients Added",
-            description: `${newlyValidClients.length} clients were added after review.`,
-            variant: 'success'
-        });
-      }
-  }, [addClient, toast]);
+      // The parent component (ClientsPage) will handle the refresh now
+  }, []);
 
   return (
     <>
@@ -233,8 +221,9 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
           </Button>
         </DialogFooter>
       </DialogContent>
-      {reviewDialogOpen && (
+      {reviewDialogOpen && currentImportId && (
           <CsvReviewDialog
+            importId={currentImportId}
             incompleteClients={incompleteClients}
             onOpenChange={setReviewDialogOpen}
             onReviewComplete={handleReviewComplete}

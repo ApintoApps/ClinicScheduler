@@ -84,7 +84,6 @@ export default function ClientsPage() {
   const { 
     clients, 
     addClient, 
-    addBulkClients, 
     updateClient, 
     deleteClient,
     clientStatuses 
@@ -387,7 +386,7 @@ export default function ClientsPage() {
                 </DropdownMenu>
 
                 <Dialog open={bulkAddDialogOpen} onOpenChange={setBulkAddDialogOpen}>
-                    <BulkAddClientsDialog onClientsAdded={addBulkClients} onDialogClose={() => setBulkAddDialogOpen(false)} />
+                    <BulkAddClientsDialog onDialogClose={() => setBulkAddDialogOpen(false)} />
                 </Dialog>
 
                 <Dialog open={addClientDialogOpen} onOpenChange={setAddClientDialogOpen}>
