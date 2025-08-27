@@ -13,7 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import type { Client } from '@/lib/data';
-import { getClientStatusBadgeClass } from '@/lib/utils';
+import { getClientStatusBadgeClass, calculateCurrentGestationalAge } from '@/lib/utils';
+import { format } from 'date-fns';
 
 interface ClientDetailsDialogProps {
   client: Client | null;
@@ -23,6 +24,8 @@ interface ClientDetailsDialogProps {
 
 export function ClientDetailsDialog({ client, open, onOpenChange }: ClientDetailsDialogProps) {
     if (!client) return null;
+
+    const currentGestationalAge = calculateCurrentGestationalAge(client.gestationalAge, client.lastUpdatedAt);
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -47,7 +50,8 @@ export function ClientDetailsDialog({ client, open, onOpenChange }: ClientDetail
                         </Badge>
                         </p>
                         <p><strong>Address:</strong> {client.address}</p>
-                        <p><strong>Gest. Age:</strong> {client.gestationalAge}</p>
+                        <p><strong>Current Gest. Age:</strong> {currentGestationalAge}</p>
+                        <p className="text-xs text-muted-foreground">Based on {client.gestationalAge} recorded on {format(new Date(client.lastUpdatedAt), 'PPP')}</p>
                     </div>
                 </div>
                 <DialogFooter>

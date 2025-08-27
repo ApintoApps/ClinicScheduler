@@ -60,7 +60,7 @@ import { AddClientDialog } from "./add-client-dialog";
 import { BulkAddClientsDialog } from "./bulk-add-clients-dialog";
 import { useClientManager } from "@/hooks/use-client-manager";
 import { ClientDetailsDialog } from "@/components/client-details-dialog";
-import { getClientStatusBadgeClass } from "@/lib/utils";
+import { getClientStatusBadgeClass, calculateCurrentGestationalAge } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 
@@ -88,7 +88,7 @@ export default function ClientsPage() {
   const { toast } = useToast();
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState<"All" | "Active" | "Transferred" | "Inactive">("All");
   const [gestationalAgeFilter, setGestationalAgeFilter] = useState<GestationalAgeFilter>({ condition: 'equals', value1: '', value2: ''});
   const [sortConfig, setSortConfig] = useState<SortConfig>(null);
   
@@ -105,7 +105,7 @@ export default function ClientsPage() {
   useEffect(() => {
     const status = searchParams.get('status');
     if (status && ['Active', 'Transferred', 'Inactive'].includes(status)) {
-      setStatusFilter(status);
+      setStatusFilter(status as "Active" | "Transferred" | "Inactive");
     }
   }, [searchParams]);
 
@@ -154,21 +154,21 @@ export default function ClientsPage() {
       const addressMatch = client.address.toLowerCase().includes(lowercasedSearchTerm);
       const statusMatch = statusFilter === 'All' || client.status === statusFilter;
 
-      const clientGestationalAge = parseInt(client.gestationalAge.split(' ')[0]);
+      const currentGestationalAge = parseInt(calculateCurrentGestationalAge(client.gestationalAge, client.lastUpdatedAt).split(' ')[0]);
       let gestAgeMatch = true;
       if (gestationalAgeFilter.value1 !== '') {
           switch (gestationalAgeFilter.condition) {
               case 'equals':
-                  gestAgeMatch = clientGestationalAge === gestationalAgeFilter.value1;
+                  gestAgeMatch = currentGestationalAge === gestationalAgeFilter.value1;
                   break;
               case 'greater':
-                  gestAgeMatch = clientGestationalAge > gestationalAgeFilter.value1;
+                  gestAgeMatch = currentGestationalAge > gestationalAgeFilter.value1;
                   break;
               case 'less':
-                  gestAgeMatch = clientGestationalAge < gestationalAgeFilter.value1;
+                  gestAgeMatch = currentGestationalAge < gestationalAgeFilter.value1;
                   break;
               case 'range':
-                  gestAgeMatch = gestationalAgeFilter.value2 !== '' && clientGestationalAge >= gestationalAgeFilter.value1 && clientGestationalAge <= gestationalAgeFilter.value2;
+                  gestAgeMatch = gestationalAgeFilter.value2 !== '' && currentGestationalAge >= gestationalAgeFilter.value1 && currentGestationalAge <= gestationalAgeFilter.value2;
                   break;
           }
       }
@@ -179,10 +179,18 @@ export default function ClientsPage() {
     // Sorting
     if (sortConfig !== null) {
       sortableClients.sort((a, b) => {
-        if (a[sortConfig.key] < b[sortConfig.key]) {
+        let valA = a[sortConfig.key];
+        let valB = b[sortConfig.key];
+
+        if (sortConfig.key === 'gestationalAge') {
+            valA = parseInt(calculateCurrentGestationalAge(a.gestationalAge, a.lastUpdatedAt).split(' ')[0]);
+            valB = parseInt(calculateCurrentGestationalAge(b.gestationalAge, b.lastUpdatedAt).split(' ')[0]);
+        }
+
+        if (valA < valB) {
           return sortConfig.direction === 'ascending' ? -1 : 1;
         }
-        if (a[sortConfig.key] > b[sortConfig.key]) {
+        if (valA > valB) {
           return sortConfig.direction === 'ascending' ? 1 : -1;
         }
         return 0;
@@ -225,6 +233,10 @@ export default function ClientsPage() {
         ...data.map(row => headers.map(header => {
             let cell = row[header as keyof Client];
             
+            if (header === 'gestationalAge') {
+                cell = calculateCurrentGestationalAge(row.gestationalAge, row.lastUpdatedAt);
+            }
+
             if (typeof cell === 'string' && cell.includes(',')) {
                 cell = `"${cell}"`;
             }
@@ -257,7 +269,7 @@ export default function ClientsPage() {
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input type="search" placeholder="Search clients..." className="pl-8 w-full sm:w-48 h-9" onChange={(e) => setSearchTerm(e.target.value)} />
               </div>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as any)}>
                 <SelectTrigger className="w-full sm:w-[180px] h-9">
                     <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
@@ -404,7 +416,7 @@ export default function ClientsPage() {
               </TableHead>
               <TableHead className="hidden md:table-cell w-[10%]">
                 <Button variant="ghost" onClick={() => requestSort('gestationalAge')} className="px-0 hover:bg-transparent">
-                  Gest. Age
+                  Current Gest. Age
                   {getSortIndicator('gestationalAge')}
                 </Button>
               </TableHead>
@@ -433,7 +445,7 @@ export default function ClientsPage() {
                 </TableCell>
                 <TableCell className="hidden md:table-cell">{client.phone}</TableCell>
                 <TableCell className="hidden md:table-cell">{client.address}</TableCell>
-                <TableCell className="hidden md:table-cell">{client.gestationalAge}</TableCell>
+                <TableCell className="hidden md:table-cell">{calculateCurrentGestationalAge(client.gestationalAge, client.lastUpdatedAt)}</TableCell>
                 <TableCell>
                   <Badge variant="outline" className={getClientStatusBadgeClass(client.status)}>
                     {client.status}

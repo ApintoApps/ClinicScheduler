@@ -31,13 +31,14 @@ interface EditClientDialogProps {
 }
 
 export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }: EditClientDialogProps) {
-  const [editingClient, setEditingClient] = useState<Client | null>(client);
+  const [editingClient, setEditingClient] = useState<Omit<Client, 'lastUpdatedAt'> | null>(null);
   const [gestAgeValue, setGestAgeValue] = useState('');
   const { toast } = useToast();
 
   useEffect(() => {
-    setEditingClient(client);
     if (client) {
+        const { lastUpdatedAt, ...clientData } = client;
+        setEditingClient(clientData);
         // Extract number from "XX weeks"
         setGestAgeValue(client.gestationalAge.split(' ')[0] || '');
     }
@@ -71,6 +72,7 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
       onClientUpdated(client.phone, {
         ...editingClient,
         gestationalAge: `${gestAgeValue} weeks`,
+        lastUpdatedAt: new Date().toISOString(),
       });
       onOpenChange(false);
     }
@@ -82,7 +84,7 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
         <DialogHeader>
           <DialogTitle>Edit Client</DialogTitle>
           <DialogDescription>
-            Update the client's information below.
+            Update the client's information below. Updating the gestational age will reset the calculation date to today.
           </DialogDescription>
         </DialogHeader>
         {editingClient && (
@@ -105,7 +107,7 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="status" className="text-right">Status</Label>
-              <Select value={editingClient.status} onValueChange={(value) => setEditingClient(prev => prev ? ({ ...prev, status: value }) : null)}>
+              <Select value={editingClient.status} onValueChange={(value: 'Active' | 'Transferred' | 'Inactive') => setEditingClient(prev => prev ? ({ ...prev, status: value }) : null)}>
                 <SelectTrigger className="col-span-3">
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>

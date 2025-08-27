@@ -22,7 +22,11 @@ export function useClientManager() {
 
     const addClient = useCallback((newClient: Client) => {
         const avatarText = newClient.name.split(' ').map(n => n[0]).join('').toUpperCase();
-        const clientWithAvatar: Client = { ...newClient, avatar: `https://placehold.co/40x40.png?text=${avatarText}` };
+        const clientWithAvatar: Client = { 
+            ...newClient, 
+            avatar: `https://placehold.co/40x40.png?text=${avatarText}`,
+            lastUpdatedAt: new Date().toISOString()
+        };
         addClientDirectly(clientWithAvatar);
         toast({
             title: "Client Added",
@@ -33,9 +37,9 @@ export function useClientManager() {
 
     const addBulkClients = useCallback((newClients: Client[], fileName: string, incompleteCount: number, importId: string) => {
         const newClientsWithAvatars = newClients.map(client => {
-            if (!client.name) return { ...client, avatar: 'https://placehold.co/40x40.png' };
+            if (!client.name) return { ...client, avatar: 'https://placehold.co/40x40.png', lastUpdatedAt: new Date().toISOString() };
             const avatarText = client.name.split(' ').map(n => n[0]).join('').toUpperCase();
-            return { ...client, avatar: `https://placehold.co/40x40.png?text=${avatarText}` };
+            return { ...client, avatar: `https://placehold.co/40x40.png?text=${avatarText}`, lastUpdatedAt: new Date().toISOString() };
         });
         
         if (newClientsWithAvatars.length > 0) {
@@ -85,5 +89,3 @@ export function useClientManager() {
         getClientByPhone,
     };
 }
-
-    

@@ -26,8 +26,6 @@ export function AddClientDialog({ onClientAdded, onDialogClose }: AddClientDialo
     phone: '',
     address: '',
     gestationalAge: '',
-    status: 'Active',
-    avatar: 'https://placehold.co/40x40.png'
   });
   const { toast } = useToast();
 
@@ -52,6 +50,8 @@ export function AddClientDialog({ onClientAdded, onDialogClose }: AddClientDialo
     const newClientWithAvatar: Client = { 
         ...newClient, 
         gestationalAge: `${newClient.gestationalAge} weeks`,
+        lastUpdatedAt: new Date().toISOString(),
+        status: 'Active',
         avatar: `https://placehold.co/40x40.png?text=${avatarText}` 
     };
     onClientAdded(newClientWithAvatar);
@@ -60,8 +60,6 @@ export function AddClientDialog({ onClientAdded, onDialogClose }: AddClientDialo
         phone: '',
         address: '',
         gestationalAge: '',
-        status: 'Active',
-        avatar: 'https://placehold.co/40x40.png'
     });
   }
 
