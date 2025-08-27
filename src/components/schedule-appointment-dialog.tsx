@@ -90,7 +90,7 @@ export function ScheduleAppointmentDialog({ children }: { children: React.ReactN
 
     }, [date, appointments, allTimeSlots, settings.schedulingLimits.hourly]);
 
-    const handleClientAdded = (newClient: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt' | 'clientStatusId'>) => {
+    const handleClientAdded = (newClient: Omit<Client, 'id' | 'avatar' | 'lastUpdatedGestAgeAt' | 'clientStatusId'>) => {
         const addedClient = addClient(newClient); // Assumes addClient returns the new client with an ID
         if(addedClient) {
             setSelectedClientId(addedClient.id);
