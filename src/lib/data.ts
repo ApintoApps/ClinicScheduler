@@ -212,13 +212,14 @@ export type User = {
     role: 'Admin' | 'Staff';
     userStatusId: string;
     joined: string;
+    avatar: string;
 };
 
 export const usersData: User[] = [
-    { id: 'user-1', name: 'Admin User', email: 'jakjoejoe@gmail.com', role: 'Admin', userStatusId: 'us-1', joined: '2023-01-15' },
-    { id: 'user-2', name: 'Staff User 1', email: 'staff1@example.com', role: 'Staff', userStatusId: 'us-1', joined: '2023-02-20' },
-    { id: 'user-3', name: 'Staff User 2', email: 'staff2@example.com', role: 'Staff', userStatusId: 'us-2', joined: '2024-07-20' },
-    { id: 'user-4', name: 'Staff User 3', email: 'staff3@example.com', role: 'Staff', userStatusId: 'us-1', joined: '2023-05-10' },
+    { id: 'user-1', name: 'Admin User', email: 'jakjoejoe@gmail.com', role: 'Admin', userStatusId: 'us-1', joined: '2023-01-15', avatar: 'https://placehold.co/40x40.png?text=AU' },
+    { id: 'user-2', name: 'Staff User 1', email: 'staff1@example.com', role: 'Staff', userStatusId: 'us-1', joined: '2023-02-20', avatar: 'https://placehold.co/40x40.png?text=S1' },
+    { id: 'user-3', name: 'Staff User 2', email: 'staff2@example.com', role: 'Staff', userStatusId: 'us-2', joined: '2024-07-20', avatar: 'https://placehold.co/40x40.png?text=S2' },
+    { id: 'user-4', name: 'Staff User 3', email: 'staff3@example.com', role: 'Staff', userStatusId: 'us-1', joined: '2023-05-10', avatar: 'https://placehold.co/40x40.png?text=S3' },
 ];
 
 export type ImportLogEntry = {

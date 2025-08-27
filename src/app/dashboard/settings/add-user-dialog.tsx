@@ -17,7 +17,7 @@ import type { User } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 
 interface AddUserDialogProps {
-  onUserAdded: (user: Omit<User, 'id' | 'joined' | 'userStatusId'>) => void;
+  onUserAdded: (user: Omit<User, 'id' | 'joined' | 'userStatusId' | 'avatar'>) => void;
   onDialogClose: () => void;
 }
 

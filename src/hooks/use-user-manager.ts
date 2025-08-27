@@ -17,7 +17,7 @@ export function useUserManager() {
 
     const { data: userStatuses } = useLocalStorageManager<UserStatus>('userStatuses', userStatusData);
 
-    const addUser = useCallback((newUserData: Omit<User, 'id' | 'joined' | 'userStatusId'>) => {
+    const addUser = useCallback((newUserData: Omit<User, 'id' | 'joined' | 'userStatusId' | 'avatar'>) => {
         const userExists = users.some(user => user.email.toLowerCase() === newUserData.email.toLowerCase());
         if (userExists) {
             toast({
@@ -33,12 +33,15 @@ export function useUserManager() {
             toast({ title: 'Error', description: "Could not find 'Pending' status.", variant: 'destructive'});
             return;
         }
+        
+        const avatarText = newUserData.name.split(' ').map(n => n[0]).join('').toUpperCase();
 
         const newUser: User = {
             ...newUserData,
             id: `user-${Date.now()}`,
             userStatusId: pendingStatusId,
             joined: new Date().toISOString().split('T')[0],
+            avatar: `https://placehold.co/40x40.png?text=${avatarText}`,
         }
 
         addUserDirectly(newUser);

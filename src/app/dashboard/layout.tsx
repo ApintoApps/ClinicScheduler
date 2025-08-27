@@ -153,7 +153,7 @@ export default function DashboardLayout({
         </div>
       </div>
       <div className="flex flex-col h-screen">
-        <header className="flex h-14 shrink-0 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="shrink-0 md:hidden">
@@ -201,7 +201,7 @@ export default function DashboardLayout({
               </div>
             </SheetContent>
           </Sheet>
-          <div className="w-full flex-1">
+          <div className="flex-1">
              <div>
                 <h1 className="text-lg sm:text-2xl font-bold tracking-tight">{pageInfo.title}</h1>
                 <p className="text-sm text-muted-foreground hidden sm:block">{pageInfo.description}</p>
@@ -221,6 +221,7 @@ export default function DashboardLayout({
               <DropdownMenuTrigger asChild>
                 <Button variant="secondary" size="icon" className="rounded-full">
                   <Avatar>
+                      <AvatarImage src={currentUser?.avatar} alt={currentUser?.name} />
                       <AvatarFallback>{userAvatarText || 'U'}</AvatarFallback>
                   </Avatar>
                   <span className="sr-only">Toggle user menu</span>
@@ -234,6 +235,7 @@ export default function DashboardLayout({
                   <DropdownMenuItem className="flex flex-col items-start gap-2 focus:bg-transparent">
                     <div className="flex items-center gap-2">
                        <Avatar>
+                          <AvatarImage src={currentUser?.avatar} alt={currentUser?.name} />
                           <AvatarFallback>{userAvatarText}</AvatarFallback>
                        </Avatar>
                        <div className="flex flex-col">
