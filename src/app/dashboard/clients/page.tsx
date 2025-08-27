@@ -52,7 +52,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input"
 import Image from "next/image"
-import type { Client } from "@/lib/data";
+import type { Client, ClientStatus } from "@/lib/data";
 import { EditClientDialog } from "./edit-client-dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
@@ -75,6 +75,10 @@ type GestationalAgeFilter = {
     value2: number | '';
 };
 
+type EnrichedClient = Client & {
+    status: ClientStatus | undefined;
+}
+
 
 export default function ClientsPage() {
   const { 
@@ -82,7 +86,8 @@ export default function ClientsPage() {
     addClient, 
     addBulkClients, 
     updateClient, 
-    deleteClient 
+    deleteClient,
+    clientStatuses 
   } = useClientManager();
   const searchParams = useSearchParams();
   const { toast } = useToast();
@@ -103,14 +108,14 @@ export default function ClientsPage() {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
   useEffect(() => {
-    const status = searchParams.get('status');
-    if (status && ['Active', 'Transferred', 'Inactive'].includes(status)) {
-      setStatusFilter(status as "Active" | "Transferred" | "Inactive");
+    const statusParam = searchParams.get('status');
+    if (statusParam && ['Active', 'Transferred', 'Inactive'].includes(statusParam)) {
+      setStatusFilter(statusParam as "Active" | "Transferred" | "Inactive");
     }
   }, [searchParams]);
 
-  const handleAddClient = (newClient: Client) => {
-    addClient(newClient);
+  const handleAddClient = (newClientData: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt' | 'clientStatusId'>) => {
+    addClient(newClientData);
     setAddClientDialogOpen(false);
   }
 
@@ -143,8 +148,15 @@ export default function ClientsPage() {
     setViewClientOpen(true);
   };
 
+  const enrichedClients = useMemo(() => {
+    return clients.map(client => ({
+        ...client,
+        status: clientStatuses.find(s => s.id === client.clientStatusId)
+    }))
+  }, [clients, clientStatuses]);
+
   const sortedClients = useMemo(() => {
-    let sortableClients = [...clients];
+    let sortableClients: EnrichedClient[] = [...enrichedClients];
 
     // Filtering
     sortableClients = sortableClients.filter(client => {
@@ -152,7 +164,7 @@ export default function ClientsPage() {
       const nameMatch = client.name.toLowerCase().includes(lowercasedSearchTerm);
       const phoneMatch = client.phone.toLowerCase().includes(lowercasedSearchTerm);
       const addressMatch = client.address.toLowerCase().includes(lowercasedSearchTerm);
-      const statusMatch = statusFilter === 'All' || client.status === statusFilter;
+      const statusMatch = statusFilter === 'All' || client.status?.name === statusFilter;
 
       const currentGestationalAge = parseInt(calculateCurrentGestationalAge(client.gestationalAge, client.lastUpdatedAt).split(' ')[0]);
       let gestAgeMatch = true;
@@ -179,12 +191,17 @@ export default function ClientsPage() {
     // Sorting
     if (sortConfig !== null) {
       sortableClients.sort((a, b) => {
-        let valA: string | number = a[sortConfig.key];
-        let valB: string | number = b[sortConfig.key];
+        let valA: string | number = a[sortConfig.key as keyof Client];
+        let valB: string | number = b[sortConfig.key as keyof Client];
 
         if (sortConfig.key === 'gestationalAge') {
             valA = parseInt(calculateCurrentGestationalAge(a.gestationalAge, a.lastUpdatedAt).split(' ')[0]);
             valB = parseInt(calculateCurrentGestationalAge(b.gestationalAge, b.lastUpdatedAt).split(' ')[0]);
+        }
+        
+        if (sortConfig.key === 'clientStatusId') {
+            valA = a.status?.name || '';
+            valB = b.status?.name || '';
         }
 
         if (valA < valB) {
@@ -197,14 +214,14 @@ export default function ClientsPage() {
       });
     }
     return sortableClients;
-  }, [clients, searchTerm, statusFilter, sortConfig, gestationalAgeFilter]);
+  }, [enrichedClients, searchTerm, statusFilter, sortConfig, gestationalAgeFilter]);
 
-  const requestSort = (key: keyof Client) => {
+  const requestSort = (key: keyof EnrichedClient) => {
     let direction: 'ascending' | 'descending' = 'ascending';
     if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
       direction = 'descending';
     }
-    setSortConfig({ key, direction });
+    setSortConfig({ key: key as keyof Client, direction });
   };
 
   const getSortIndicator = (key: keyof Client) => {
@@ -218,7 +235,7 @@ export default function ClientsPage() {
     setGestationalAgeFilter({ condition: 'equals', value1: '', value2: ''});
   }
   
-  const downloadAsCSV = (data: Client[], filename: string) => {
+  const downloadAsCSV = (data: EnrichedClient[], filename: string) => {
     if (data.length === 0) {
       toast({
         title: "No data to download",
@@ -230,18 +247,13 @@ export default function ClientsPage() {
     const headers = ['name', 'phone', 'address', 'gestationalAge', 'status'];
     const csvContent = [
         headers.join(','),
-        ...data.map(row => headers.map(header => {
-            let cell: string | number = row[header as keyof Client];
-            
-            if (header === 'gestationalAge') {
-                cell = calculateCurrentGestationalAge(row.gestationalAge, row.lastUpdatedAt);
-            }
-
-            if (typeof cell === 'string' && cell.includes(',')) {
-                cell = `"${cell}"`;
-            }
-            return cell;
-        }).join(','))
+        ...data.map(row => [
+            `"${row.name}"`,
+            row.phone,
+            `"${row.address}"`,
+            calculateCurrentGestationalAge(row.gestationalAge, row.lastUpdatedAt),
+            row.status?.name
+        ].join(','))
     ].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -421,9 +433,9 @@ export default function ClientsPage() {
                 </Button>
               </TableHead>
                <TableHead className="w-[10%]">
-                <Button variant="ghost" onClick={() => requestSort('status')} className="px-0 hover:bg-transparent">
+                <Button variant="ghost" onClick={() => requestSort('clientStatusId')} className="px-0 hover:bg-transparent">
                   Status
-                  {getSortIndicator('status')}
+                  {getSortIndicator('clientStatusId')}
                 </Button>
               </TableHead>
               <TableHead className="w-[5%]">
@@ -447,8 +459,8 @@ export default function ClientsPage() {
                 <TableCell className="hidden md:table-cell">{client.address}</TableCell>
                 <TableCell className="hidden md:table-cell">{calculateCurrentGestationalAge(client.gestationalAge, client.lastUpdatedAt)}</TableCell>
                 <TableCell>
-                  <Badge variant="outline" className={getClientStatusBadgeClass(client.status)}>
-                    {client.status}
+                  <Badge variant="outline" className={getClientStatusBadgeClass(client.status?.name)}>
+                    {client.status?.name}
                   </Badge>
                 </TableCell>
                 <TableCell>

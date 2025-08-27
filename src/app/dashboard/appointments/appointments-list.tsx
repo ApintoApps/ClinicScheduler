@@ -14,22 +14,29 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn, getStatusBadgeClass, utcToZonedTime } from '@/lib/utils';
-import type { Appointment } from '@/lib/data';
+import type { Appointment, Client, AppointmentStatus } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { format } from 'date-fns';
 import { formatInTimeZone } from 'date-fns-tz';
+import { useClientManager } from '@/hooks/use-client-manager';
+import { useAppointmentManager } from '@/hooks/use-appointment-manager';
 
-interface AppointmentsListProps {
-  appointments: Appointment[];
-  selectedAppointments: string[];
-  onSelectAppointment: (id: string) => void;
-  onEdit: (appointment: Appointment) => void;
-  onDelete: (appointment: Appointment) => void;
-  onSendReminder: (appointment: Appointment) => void;
-  onViewClient: (appointment: Appointment) => void;
+type EnrichedAppointment = Appointment & {
+    client: Client | undefined;
+    status: AppointmentStatus | undefined;
 }
 
-const groupAppointmentsByDateAndTime = (appointments: Appointment[]) => {
+interface AppointmentsListProps {
+  appointments: EnrichedAppointment[];
+  selectedAppointments: string[];
+  onSelectAppointment: (id: string) => void;
+  onEdit: (appointment: EnrichedAppointment) => void;
+  onDelete: (appointment: EnrichedAppointment) => void;
+  onSendReminder: (appointment: EnrichedAppointment) => void;
+  onViewClient: (appointment: EnrichedAppointment) => void;
+}
+
+const groupAppointmentsByDateAndTime = (appointments: EnrichedAppointment[]) => {
   return appointments.reduce((acc, appointment) => {
     // Group by UTC date to prevent timezone mismatches
     const date = formatInTimeZone(utcToZonedTime(appointment.date), 'UTC', 'yyyy-MM-dd');
@@ -43,7 +50,7 @@ const groupAppointmentsByDateAndTime = (appointments: Appointment[]) => {
     }
     acc[date][time].push(appointment);
     return acc;
-  }, {} as Record<string, Record<string, Appointment[]>>);
+  }, {} as Record<string, Record<string, EnrichedAppointment[]>>);
 };
 
 export const AppointmentsList = React.memo(({
@@ -105,17 +112,17 @@ export const AppointmentsList = React.memo(({
                                 id={`select-${appointment.id}`}
                                 checked={isSelected(appointment.id)}
                                 onCheckedChange={() => onSelectAppointment(appointment.id)}
-                                aria-label={`Select appointment for ${appointment.client}`}
+                                aria-label={`Select appointment for ${appointment.client?.name}`}
                                 />
                                 <div className="w-40">
-                                <p className="font-bold text-card-foreground truncate">{appointment.client}</p>
-                                <p className="text-sm text-muted-foreground">{appointment.phone}</p>
+                                <p className="font-bold text-card-foreground truncate">{appointment.client?.name}</p>
+                                <p className="text-sm text-muted-foreground">{appointment.client?.phone}</p>
                                 </div>
                                 <Badge variant="secondary">{appointment.type}</Badge>
                             </div>
                             <div className="flex items-center gap-2">
-                                <Badge variant="outline" className={cn(getStatusBadgeClass(appointment.status))}>
-                                {appointment.status}
+                                <Badge variant="outline" className={cn(getStatusBadgeClass(appointment.status?.name))}>
+                                {appointment.status?.name}
                                 </Badge>
                                 <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -146,5 +153,3 @@ export const AppointmentsList = React.memo(({
 });
 
 AppointmentsList.displayName = 'AppointmentsList';
-
-    

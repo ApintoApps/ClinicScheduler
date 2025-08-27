@@ -16,7 +16,7 @@ import type { Client } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 
 interface AddClientDialogProps {
-  onClientAdded: (client: Client) => void;
+  onClientAdded: (client: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt' | 'clientStatusId'>) => void;
   onDialogClose: () => void;
 }
 
@@ -46,15 +46,11 @@ export function AddClientDialog({ onClientAdded, onDialogClose }: AddClientDialo
       });
       return;
     }
-    const avatarText = newClient.name.split(' ').map(n => n[0]).join('').toUpperCase();
-    const newClientWithAvatar: Client = { 
+    
+    onClientAdded({ 
         ...newClient, 
         gestationalAge: parseInt(newClient.gestationalAge, 10),
-        lastUpdatedAt: new Date().toISOString(),
-        status: 'Active',
-        avatar: `https://placehold.co/40x40.png?text=${avatarText}` 
-    };
-    onClientAdded(newClientWithAvatar);
+    });
     setNewClient({
         name: '',
         phone: '',

@@ -20,12 +20,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Clock, Calendar as CalendarIcon, User } from 'lucide-react';
 import { cn, isSameDayInUTC, utcToZonedTime } from '@/lib/utils';
 import { format } from 'date-fns';
-import type { Appointment } from '@/lib/data';
+import type { Appointment, Client, AppointmentStatus } from '@/lib/data';
 import { useAppointmentManager } from '@/hooks/use-appointment-manager';
 import { useSettingsManager } from '@/hooks/use-settings-manager';
 
+type EnrichedAppointment = Appointment & {
+    client: Client | undefined;
+    status: AppointmentStatus | undefined;
+}
+
 interface RescheduleDialogProps {
-    appointment: Appointment | null;
+    appointment: EnrichedAppointment | null;
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onUpdateAppointment: (appointment: Appointment) => void;
@@ -92,12 +97,14 @@ export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppo
 
     }, [date, appointments, appointment, allTimeSlots, settings.schedulingLimits.hourly]);
     
-    if (!appointment) return null;
+    if (!appointment || !appointment.client) return null;
 
     const handleSaveChanges = () => {
         if (selectedTime && appointmentType && date) {
             onUpdateAppointment({
-                ...appointment,
+                id: appointment.id,
+                clientId: appointment.clientId,
+                appointmentStatusId: appointment.appointmentStatusId,
                 time: selectedTime,
                 type: appointmentType,
                 date: date.toISOString(),
@@ -120,8 +127,8 @@ export function RescheduleDialog({ appointment, open, onOpenChange, onUpdateAppo
                             <User className="h-6 w-6 text-primary" />
                         </div>
                         <div>
-                            <p className="font-bold text-lg">{appointment.client}</p>
-                            <p className="text-sm text-muted-foreground">{appointment.phone}</p>
+                            <p className="font-bold text-lg">{appointment.client.name}</p>
+                            <p className="text-sm text-muted-foreground">{appointment.client.phone}</p>
                         </div>
                     </div>
                     

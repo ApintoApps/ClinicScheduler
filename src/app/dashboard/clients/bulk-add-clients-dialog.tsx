@@ -26,7 +26,7 @@ interface BulkAddClientsDialogProps {
   onDialogClose: () => void;
 }
 
-export type IncompleteClient = Partial<Omit<Client, 'gestationalAge'>> & { gestationalAge?: string | number, errors: string[], originalIndex: number };
+export type IncompleteClient = Partial<Omit<Client, 'gestationalAge' | 'id' | 'clientStatusId'>> & { gestationalAge?: string | number, errors: string[], originalIndex: number };
 
 const requiredHeaders = ['name', 'phone', 'address', 'gestationalAge'];
 
@@ -119,6 +119,8 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
 
         const validClients: Client[] = [];
         const invalidClients: IncompleteClient[] = [];
+        const { clientStatuses } = useClientManager();
+        const activeStatusId = clientStatuses.find(cs => cs.name === 'Active')?.id;
 
         results.data.forEach((row, index) => {
             const errors: string[] = [];
@@ -129,14 +131,18 @@ export function BulkAddClientsDialog({ onClientsAdded, onDialogClose }: BulkAddC
                 }
             });
 
-            if (errors.length > 0) {
+            if (errors.length > 0 || !activeStatusId) {
                 invalidClients.push({ ...row, errors, originalIndex: index });
             } else {
                 validClients.push({
-                    ...row,
+                    id: `client-${Date.now()}-${index}`,
+                    name: row.name,
+                    phone: row.phone,
+                    address: row.address,
                     gestationalAge: parseInt(row.gestationalAge, 10),
-                    status: 'Active',
+                    clientStatusId: activeStatusId,
                     avatar: '', 
+                    lastUpdatedAt: new Date().toISOString(),
                 } as Client);
             }
         });

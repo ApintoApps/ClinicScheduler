@@ -3,7 +3,7 @@
 
 import { useCallback } from 'react';
 import { useLocalStorageManager } from './use-local-storage-manager';
-import { initialClientsData, type Client, type ImportLogEntry } from '@/lib/data';
+import { initialClientsData, type Client, type ImportLogEntry, clientStatusData, type ClientStatus } from '@/lib/data';
 import { useToast } from './use-toast';
 
 export function useClientManager() {
@@ -16,24 +16,39 @@ export function useClientManager() {
         deleteItem: deleteClientDirectly,
     } = useLocalStorageManager<Client>('allClients', initialClientsData);
 
+    const { data: clientStatuses } = useLocalStorageManager<ClientStatus>('clientStatuses', clientStatusData);
+
     const {
         addItem: addLogEntry,
     } = useLocalStorageManager<ImportLogEntry>('importLog', []);
 
-    const addClient = useCallback((newClient: Client) => {
-        const avatarText = newClient.name.split(' ').map(n => n[0]).join('').toUpperCase();
+    const addClient = useCallback((newClientData: Omit<Client, 'id' | 'avatar' | 'lastUpdatedAt' | 'clientStatusId'>) => {
+        const avatarText = newClientData.name.split(' ').map(n => n[0]).join('').toUpperCase();
+        const activeStatusId = clientStatuses.find(cs => cs.name === 'Active')?.id;
+
+        if (!activeStatusId) {
+            toast({
+                title: "Error",
+                description: "Default 'Active' client status not found.",
+                variant: "destructive"
+            });
+            return;
+        }
+
         const clientWithAvatar: Client = { 
-            ...newClient, 
+            ...newClientData, 
+            id: `client-${Date.now()}`,
+            clientStatusId: activeStatusId,
             avatar: `https://placehold.co/40x40.png?text=${avatarText}`,
             lastUpdatedAt: new Date().toISOString()
         };
         addClientDirectly(clientWithAvatar);
         toast({
             title: "Client Added",
-            description: `${newClient.name} has been successfully added.`,
+            description: `${newClientData.name} has been successfully added.`,
             variant: "success",
         });
-    }, [addClientDirectly, toast]);
+    }, [addClientDirectly, toast, clientStatuses]);
 
     const addBulkClients = useCallback((newClients: Client[], fileName: string, incompleteCount: number, importId: string) => {
         const newClientsWithAvatars = newClients.map(client => {
@@ -76,16 +91,17 @@ export function useClientManager() {
         });
     }, [clients, deleteClientDirectly, toast]);
 
-    const getClientByPhone = useCallback((phone: string) => {
-        return clients.find(client => client.phone === phone);
+    const getClientById = useCallback((id: string) => {
+        return clients.find(client => client.id === id);
     }, [clients]);
 
     return {
         clients,
+        clientStatuses,
         addClient,
         addBulkClients,
         updateClient,
         deleteClient,
-        getClientByPhone,
+        getClientById,
     };
 }

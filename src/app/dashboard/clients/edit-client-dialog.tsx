@@ -20,8 +20,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Client } from "@/lib/data";
+import type { Client, ClientStatus } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
+import { useClientManager } from "@/hooks/use-client-manager";
 
 interface EditClientDialogProps {
   client: Client | null;
@@ -34,6 +35,7 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
   const [editingClient, setEditingClient] = useState<Omit<Client, 'lastUpdatedAt'> | null>(null);
   const [gestAgeValue, setGestAgeValue] = useState<number | string>('');
   const { toast } = useToast();
+  const { clientStatuses } = useClientManager();
 
   useEffect(() => {
     if (client) {
@@ -103,14 +105,14 @@ export function EditClientDialog({ client, open, onOpenChange, onClientUpdated }
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="status" className="text-right">Status</Label>
-              <Select value={editingClient.status} onValueChange={(value: 'Active' | 'Transferred' | 'Inactive') => setEditingClient(prev => prev ? ({ ...prev, status: value }) : null)}>
+              <Select value={editingClient.clientStatusId} onValueChange={(value: string) => setEditingClient(prev => prev ? ({ ...prev, clientStatusId: value }) : null)}>
                 <SelectTrigger className="col-span-3">
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Active">Active</SelectItem>
-                  <SelectItem value="Transferred">Transferred</SelectItem>
-                  <SelectItem value="Inactive">Inactive</SelectItem>
+                  {clientStatuses.map(status => (
+                    <SelectItem key={status.id} value={status.id}>{status.name}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

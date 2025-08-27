@@ -39,7 +39,7 @@ import { useState, useMemo, useEffect, useCallback } from "react"
 import { useSearchParams } from "next/navigation"
 import { cn, getStatusBadgeClass, isSameDayInUTC, utcToZonedTime } from "@/lib/utils"
 import { format } from "date-fns"
-import type { Client, Appointment as AppointmentType } from "@/lib/data";
+import type { Client, Appointment as AppointmentType, AppointmentStatus } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast"
 import { ReminderDialog } from "./reminder-dialog";
 import { AppointmentsList } from "./appointments-list";
@@ -55,24 +55,28 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 
 const ITEMS_PER_PAGE = 10;
 
+type EnrichedAppointment = AppointmentType & {
+    client: Client | undefined;
+    status: AppointmentStatus | undefined;
+}
+
 export default function AppointmentsPage() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
 
-  const { appointments, updateAppointment, deleteAppointment } = useAppointmentManager();
-  const { clients } = useClientManager();
+  const { appointments, updateAppointment, deleteAppointment, appointmentStatuses } = useAppointmentManager();
+  const { clients, getClientById } = useClientManager();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
-  const [statusFilter, setStatusFilter] = useState('due');
+  const [statusFilter, setStatusFilter] = useState('Due');
   const [dateRange, setDateRange] = useState<DateRange | undefined>({ from: utcToZonedTime(new Date()), to: utcToZonedTime(new Date())});
   const [selectedAppointments, setSelectedAppointments] = useState<string[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
 
-
-  const [editingAppointment, setEditingAppointment] = useState<AppointmentType | null>(null);
-  const [appointmentToDelete, setAppointmentToDelete] = useState<AppointmentType | null>(null);
-  const [appointmentForReminder, setAppointmentForReminder] = useState<AppointmentType | null>(null);
+  const [editingAppointment, setEditingAppointment] = useState<EnrichedAppointment | null>(null);
+  const [appointmentToDelete, setAppointmentToDelete] = useState<EnrichedAppointment | null>(null);
+  const [appointmentForReminder, setAppointmentForReminder] = useState<EnrichedAppointment | null>(null);
   const [selectedClientForDetails, setSelectedClientForDetails] = useState<Client | null>(null);
 
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -98,23 +102,22 @@ export default function AppointmentsPage() {
     setCurrentPage(1);
   }, [searchTerm, typeFilter, statusFilter, dateRange]);
 
-  const handleEditOpen = useCallback((appointment: AppointmentType) => {
+  const handleEditOpen = useCallback((appointment: EnrichedAppointment) => {
     setEditingAppointment(appointment);
     setEditDialogOpen(true);
   }, []);
 
-  const handleReminderOpen = useCallback((appointment: AppointmentType) => {
+  const handleReminderOpen = useCallback((appointment: EnrichedAppointment) => {
     setAppointmentForReminder(appointment);
     setReminderDialogOpen(true);
   }, []);
   
-  const handleClientDetailsOpen = useCallback((appointment: AppointmentType) => {
-    const clientData = clients.find(c => c.phone === appointment.phone);
-    if (clientData) {
-        setSelectedClientForDetails(clientData);
+  const handleClientDetailsOpen = useCallback((appointment: EnrichedAppointment) => {
+    if (appointment.client) {
+        setSelectedClientForDetails(appointment.client);
         setClientDetailsOpen(true);
     }
-  }, [clients]);
+  }, []);
 
   const handleUpdateAppointment = (updatedAppt: AppointmentType) => {
     updateAppointment(editingAppointment!.id, updatedAppt);
@@ -122,7 +125,7 @@ export default function AppointmentsPage() {
     setEditingAppointment(null);
   };
 
-  const openDeleteDialog = useCallback((appointment: AppointmentType) => {
+  const openDeleteDialog = useCallback((appointment: EnrichedAppointment) => {
     setAppointmentToDelete(appointment);
     setDeleteConfirmOpen(true);
   }, []);
@@ -134,18 +137,28 @@ export default function AppointmentsPage() {
         setAppointmentToDelete(null);
         toast({
             title: "Appointment Cancelled",
-            description: `The appointment for ${appointmentToDelete.client} has been cancelled.`,
+            description: `The appointment for ${appointmentToDelete.client?.name} has been cancelled.`,
             variant: "destructive",
         });
     }
   };
+  
+  const enrichedAppointments = useMemo(() => {
+    return appointments.map(appt => ({
+        ...appt,
+        client: getClientById(appt.clientId),
+        status: appointmentStatuses.find(s => s.id === appt.appointmentStatusId)
+    }));
+  }, [appointments, getClientById, appointmentStatuses]);
 
   const filteredAppointments = useMemo(() => {
-    return appointments.filter(appointment => {
+    const statusId = appointmentStatuses.find(s => s.name.toLowerCase() === statusFilter.toLowerCase())?.id;
+
+    return enrichedAppointments.filter(appointment => {
       const lowercasedSearchTerm = searchTerm.toLowerCase();
-      const clientMatch = appointment.client.toLowerCase().includes(lowercasedSearchTerm);
+      const clientMatch = appointment.client?.name.toLowerCase().includes(lowercasedSearchTerm);
       const typeMatch = typeFilter === 'All' || appointment.type === typeFilter;
-      const statusMatch = statusFilter === 'All' || appointment.status === statusFilter;
+      const statusMatch = statusFilter === 'All' || appointment.appointmentStatusId === statusId;
 
       let dateMatch = true;
       const appointmentDate = utcToZonedTime(appointment.date);
@@ -161,7 +174,7 @@ export default function AppointmentsPage() {
       
       return clientMatch && typeMatch && statusMatch && dateMatch;
     });
-  }, [appointments, searchTerm, typeFilter, statusFilter, dateRange]);
+  }, [enrichedAppointments, searchTerm, typeFilter, statusFilter, dateRange, appointmentStatuses]);
   
   const totalPages = Math.ceil(filteredAppointments.length / ITEMS_PER_PAGE);
 
@@ -172,7 +185,7 @@ export default function AppointmentsPage() {
   }, [filteredAppointments, currentPage]);
 
 
-  const downloadAsCSV = (data: AppointmentType[], filename: string) => {
+  const downloadAsCSV = (data: EnrichedAppointment[], filename: string) => {
     if (data.length === 0) {
       toast({
         title: "No data to download",
@@ -184,19 +197,17 @@ export default function AppointmentsPage() {
     const headers = ['client', 'phone', 'date', 'time', 'type', 'status'];
     const csvContent = [
         headers.join(','),
-        ...data.map(row => headers.map(header => {
-            let cell: any;
-            if (header === 'date') {
-                cell = format(utcToZonedTime(row[header as keyof AppointmentType] as string), 'yyyy-MM-dd');
-            } else {
-                cell = row[header as keyof AppointmentType];
-            }
-            
-            if (typeof cell === 'string' && cell.includes(',')) {
-                cell = `"${cell}"`;
-            }
-            return cell;
-        }).join(','))
+        ...data.map(row => {
+            const client = clients.find(c => c.id === row.clientId);
+            return [
+                `"${client?.name}"`,
+                client?.phone,
+                format(utcToZonedTime(row.date), 'yyyy-MM-dd'),
+                row.time,
+                row.type,
+                row.status?.name
+            ].join(',');
+        })
     ].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -260,7 +271,7 @@ export default function AppointmentsPage() {
 
   const handleBulkReschedule = () => {
       if (selectedAppointments.length === 1) {
-          const appointmentToEdit = appointments.find(a => a.id === selectedAppointments[0]);
+          const appointmentToEdit = enrichedAppointments.find(a => a.id === selectedAppointments[0]);
           if (appointmentToEdit) {
               handleEditOpen(appointmentToEdit);
           }
@@ -268,10 +279,13 @@ export default function AppointmentsPage() {
   };
 
   const handleBulkMarkAsComplete = () => {
+      const completedStatus = appointmentStatuses.find(s => s.name === 'Completed');
+      if (!completedStatus) return;
+
       selectedAppointments.forEach(id => {
           const appointment = appointments.find(a => a.id === id);
           if (appointment) {
-              updateAppointment(id, { ...appointment, status: 'completed' });
+              updateAppointment(id, { ...appointment, appointmentStatusId: completedStatus.id });
           }
       });
       toast({
@@ -416,7 +430,7 @@ export default function AppointmentsPage() {
             <AlertDialogHeader>
                 <AlertDialogTitle>Are you sure you want to cancel this appointment?</AlertDialogTitle>
                 <AlertDialogDescription>
-                    This action cannot be undone. This will permanently remove the appointment for <strong>{appointmentToDelete?.client}</strong> on {appointmentToDelete && format(utcToZonedTime(appointmentToDelete.date), 'PPP')} at {appointmentToDelete?.time}.
+                    This action cannot be undone. This will permanently remove the appointment for <strong>{appointmentToDelete?.client?.name}</strong> on {appointmentToDelete && format(utcToZonedTime(appointmentToDelete.date), 'PPP')} at {appointmentToDelete?.time}.
                 </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

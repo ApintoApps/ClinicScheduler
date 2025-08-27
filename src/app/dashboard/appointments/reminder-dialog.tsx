@@ -9,22 +9,24 @@ import {
     DialogDescription,
 } from '@/components/ui/dialog';
 import { ReminderForm } from '../reminders/reminder-form';
-import type { Appointment } from '@/lib/data';
+import type { Appointment, Client, AppointmentStatus } from '@/lib/data';
 import { format } from 'date-fns';
 import { useClientManager } from '@/hooks/use-client-manager';
 
+type EnrichedAppointment = Appointment & {
+    client: Client | undefined;
+    status: AppointmentStatus | undefined;
+}
+
 interface ReminderDialogProps {
-    appointment: Appointment | null;
+    appointment: EnrichedAppointment | null;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }
 
 export function ReminderDialog({ appointment, open, onOpenChange }: ReminderDialogProps) {
-    const { getClientByPhone } = useClientManager();
-    
-    if (!appointment) return null;
+    if (!appointment || !appointment.client) return null;
 
-    const client = getClientByPhone(appointment.phone);
     const appointmentDetails = `Your ${appointment.type} appointment is on ${format(new Date(appointment.date), 'PPPP')} at ${appointment.time}.`;
 
     return (
@@ -36,16 +38,12 @@ export function ReminderDialog({ appointment, open, onOpenChange }: ReminderDial
                         Generate and send an SMS reminder for this appointment.
                     </DialogDescription>
                 </DialogHeader>
-                {client && (
-                    <ReminderForm
-                        selectedClient={client}
-                        appointmentDetails={appointmentDetails}
-                        onReminderSent={() => onOpenChange(false)}
-                    />
-                )}
+                <ReminderForm
+                    selectedClient={appointment.client}
+                    appointmentDetails={appointmentDetails}
+                    onReminderSent={() => onOpenChange(false)}
+                />
             </DialogContent>
         </Dialog>
     );
 }
-
-    

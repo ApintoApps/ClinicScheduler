@@ -3,7 +3,7 @@
 
 import { useCallback } from 'react';
 import { useLocalStorageManager } from './use-local-storage-manager';
-import { usersData, type User } from '@/lib/data';
+import { usersData, type User, userStatusData, type UserStatus } from '@/lib/data';
 import { useToast } from './use-toast';
 
 export function useUserManager() {
@@ -15,23 +15,39 @@ export function useUserManager() {
         deleteItem: deleteUserDirectly,
     } = useLocalStorageManager<User>('allUsers', usersData);
 
-    const addUser = useCallback((newUser: User) => {
-        const userExists = users.some(user => user.email.toLowerCase() === newUser.email.toLowerCase());
+    const { data: userStatuses } = useLocalStorageManager<UserStatus>('userStatuses', userStatusData);
+
+    const addUser = useCallback((newUserData: Omit<User, 'id' | 'joined' | 'userStatusId'>) => {
+        const userExists = users.some(user => user.email.toLowerCase() === newUserData.email.toLowerCase());
         if (userExists) {
             toast({
                 title: "User Exists",
-                description: `A user with the email ${newUser.email} already exists.`,
+                description: `A user with the email ${newUserData.email} already exists.`,
                 variant: "destructive",
             });
             return;
         }
+
+        const pendingStatusId = userStatuses.find(s => s.name === 'Pending')?.id;
+        if (!pendingStatusId) {
+            toast({ title: 'Error', description: "Could not find 'Pending' status.", variant: 'destructive'});
+            return;
+        }
+
+        const newUser: User = {
+            ...newUserData,
+            id: `user-${Date.now()}`,
+            userStatusId: pendingStatusId,
+            joined: new Date().toISOString().split('T')[0],
+        }
+
         addUserDirectly(newUser);
         toast({
             title: "User Added",
             description: `${newUser.name} has been added and is pending approval.`,
             variant: "success",
         });
-    }, [users, addUserDirectly, toast]);
+    }, [users, addUserDirectly, toast, userStatuses]);
 
     const updateUser = useCallback((updatedUser: User) => {
         updateUserDirectly(user => user.email === updatedUser.email, updatedUser);
@@ -71,11 +87,10 @@ export function useUserManager() {
 
     return {
         users,
+        userStatuses,
         addUser,
         updateUser,
         deleteUser,
         changePassword,
     };
 }
-
-    
