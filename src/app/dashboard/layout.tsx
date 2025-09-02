@@ -61,7 +61,6 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const [supportDialogOpen, setSupportDialogOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -110,17 +109,13 @@ export default function DashboardLayout({
     return pathname.startsWith(href);
   };
 
-  const handleMobileLinkClick = () => {
-    setMobileMenuOpen(false);
-  };
-
   return (
     <>
     <SidebarProvider>
       <Sidebar>
-        <SidebarHeader className="justify-between group">
-          <AppLogo />
-          <SidebarTrigger className="group-data-[state=collapsed]:opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+        <SidebarHeader className="relative h-14 justify-center p-0 group">
+          <AppLogo className="absolute transition-opacity duration-200 group-data-[collapsible=icon]:group-hover:opacity-0" />
+          <SidebarTrigger className="absolute transition-opacity duration-200 opacity-0 group-data-[collapsible=icon]:group-hover:opacity-100" />
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
