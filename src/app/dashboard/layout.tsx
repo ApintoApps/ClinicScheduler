@@ -118,9 +118,9 @@ export default function DashboardLayout({
     <>
     <SidebarProvider>
       <Sidebar>
-        <SidebarHeader className="justify-between">
+        <SidebarHeader className="justify-between group">
           <AppLogo />
-          <SidebarTrigger />
+          <SidebarTrigger className="group-data-[state=collapsed]:opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
