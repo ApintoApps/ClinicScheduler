@@ -55,7 +55,7 @@ export const appointmentsData: Appointment[] = [
     id: "appt-1",
     clientId: "client-1",
     appointmentStatusId: "status-2", // Due
-    date: '2025-09-02T12:00:00Z',
+    date: '2025-09-01T12:00:00Z',
     time: "8:00 AM - 9:00 AM",
     appointmentTypeId: "at-1",
   },
