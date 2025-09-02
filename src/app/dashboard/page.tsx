@@ -68,11 +68,13 @@ const initialChartData = [
 ]
 
 export default function Dashboard() {
+  const [isClient, setIsClient] = useState(false);
   const [chartData, setChartData] = useState(initialChartData);
   const { appointments, appointmentStatuses } = useAppointmentManager();
   const { clients, getClientById } = useClientManager();
 
   useEffect(() => {
+    setIsClient(true);
     // Avoid hydration mismatch by generating random data on the client
     setChartData([
       { name: "Mon", total: Math.floor(Math.random() * 20) + 5 },
@@ -94,6 +96,9 @@ export default function Dashboard() {
   }, [appointments, getClientById, appointmentStatuses]);
   
   const { completedAppointments, totalAppointments, dueAppointments, overdueAppointments, pendingAppointments } = useMemo(() => {
+    if (!isClient) {
+        return { completedAppointments: 0, totalAppointments: 0, dueAppointments: 0, overdueAppointments: 0, pendingAppointments: 0 };
+    }
     const today = utcToZonedTime(new Date());
 
     const todaysAppointments = enrichedAppointments.filter(a => isSameDayInUTC(utcToZonedTime(a.date), today));
@@ -116,7 +121,7 @@ export default function Dashboard() {
       overdueAppointments: overdue,
       pendingAppointments: pending
     };
-  }, [enrichedAppointments, appointments, appointmentStatuses]);
+  }, [enrichedAppointments, appointments, appointmentStatuses, isClient]);
 
   const upcomingAppointments = useMemo(() => {
     const pendingStatusId = appointmentStatuses.find(s => s.name === 'Pending')?.id;
@@ -167,6 +172,10 @@ export default function Dashboard() {
         return 'outline';
     }
   };
+
+  if (!isClient) {
+    return null; // or a loading skeleton
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -349,3 +358,5 @@ export default function Dashboard() {
     </div>
   )
 }
+
+    

@@ -43,7 +43,7 @@ import { AppLogo } from '@/components/app-logo';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogTrigger, DialogClose } from '@/components/ui/dialog';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { format } from 'date-fns';
 import { usersData } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
@@ -60,6 +60,11 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const [supportDialogOpen, setSupportDialogOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
   
   // Hardcoded current user for demonstration purposes
   const currentUser = useMemo(() => usersData.find(u => u.email.toLowerCase() === 'jakjoejoe@gmail.com'), []);
@@ -77,25 +82,24 @@ export default function DashboardLayout({
   ];
 
   const pageInfo = useMemo(() => {
-    switch (pathname) {
-      case '/dashboard':
-        return { title: 'Dashboard', description: 'Welcome to your analytics dashboard.' };
-      case '/dashboard/appointments':
-        return { title: "Today's Appointments", description: `Schedule overview for ${format(new Date(), 'EEEE, MMMM d, yyyy')}` };
-      case '/dashboard/clients':
-        return { title: 'Clients', description: 'Manage your clients and their information.' };
-      case '/dashboard/clients/import-log':
-        return { title: 'Clients', description: 'History of all bulk client imports from CSV files.' };
-      case '/dashboard/reminders':
-        return { title: 'SMS Reminders', description: 'Generate and send SMS reminders to clients.' };
-      case '/dashboard/reporting':
-        return { title: 'Reporting', description: 'View analytics and generate reports.' };
-      case '/dashboard/settings':
-        return { title: 'Settings', description: 'Manage system settings and user roles.' };
-      default:
-        return { title: 'Dashboard', description: '' };
+    const pageTitleMap: Record<string, { title: string; description: string }> = {
+      '/dashboard': { title: 'Dashboard', description: 'Welcome to your analytics dashboard.' },
+      '/dashboard/appointments': { title: "Today's Appointments", description: '' }, // Description set in useEffect
+      '/dashboard/clients': { title: 'Clients', description: 'Manage your clients and their information.' },
+      '/dashboard/clients/import-log': { title: 'Clients', description: 'History of all bulk client imports from CSV files.' },
+      '/dashboard/reminders': { title: 'SMS Reminders', description: 'Generate and send SMS reminders to clients.' },
+      '/dashboard/reporting': { title: 'Reporting', description: 'View analytics and generate reports.' },
+      '/dashboard/settings': { title: 'Settings', description: 'Manage system settings and user roles.' },
+    };
+
+    const info = pageTitleMap[pathname] || { title: 'Dashboard', description: '' };
+    
+    if (isClient && pathname === '/dashboard/appointments') {
+      info.description = `Schedule overview for ${format(new Date(), 'EEEE, MMMM d, yyyy')}`;
     }
-  }, [pathname]);
+
+    return info;
+  }, [pathname, isClient]);
   
   const getIsActive = (href: string) => {
     if (href === '/dashboard') {
@@ -269,3 +273,5 @@ export default function DashboardLayout({
     </>
   );
 }
+
+    
