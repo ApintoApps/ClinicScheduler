@@ -118,8 +118,9 @@ export default function DashboardLayout({
     <>
     <SidebarProvider>
       <Sidebar>
-        <SidebarHeader>
+        <SidebarHeader className="justify-between">
           <AppLogo />
+          <SidebarTrigger />
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
@@ -158,7 +159,6 @@ export default function DashboardLayout({
         <div className="flex flex-col h-screen">
           <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
             <div className="flex items-center gap-2">
-               <SidebarTrigger />
                <div className="flex-1">
                   <div>
                       <h1 className="text-lg sm:text-2xl font-bold tracking-tight">{pageInfo.title}</h1>
