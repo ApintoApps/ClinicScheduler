@@ -18,6 +18,7 @@ import {
   Calendar as CalendarIcon,
   LifeBuoy,
   Menu,
+  PanelLeft
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -273,5 +274,3 @@ export default function DashboardLayout({
     </>
   );
 }
-
-    
