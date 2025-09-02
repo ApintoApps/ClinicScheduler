@@ -6,53 +6,26 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 // This is a generic hook to manage any kind of data in localStorage.
 export function useLocalStorageManager<T>(key: string, initialData: T[]) {
     const initialDataRef = useRef(initialData);
+    
+    // Note: With database integration, we are no longer using localStorage for data persistence.
+    // This hook will now primarily manage in-memory state during the component lifecycle.
+    // The initial state is set from the initialData prop, not from localStorage.
+    const [data, setData] = useState<T[]>(initialDataRef.current);
     const [updateCount, setUpdateCount] = useState(0);
 
-    const [data, setData] = useState<T[]>(() => {
-        // This function now only runs on the client, preventing SSR issues.
-        if (typeof window === 'undefined') {
-            return initialDataRef.current;
-        }
-        try {
-            const item = window.localStorage.getItem(key);
-            return item ? JSON.parse(item) : initialDataRef.current;
-        } catch (error) {
-            console.error(error);
-            return initialDataRef.current;
-        }
-    });
-
     const forceUpdate = useCallback(() => {
-        const item = window.localStorage.getItem(key);
-        setData(item ? JSON.parse(item) : initialDataRef.current);
-        setUpdateCount(count => count + 1); // Force re-render on components using this hook
-    }, [key]);
+        // This function can be used to manually trigger a re-render in components.
+        // It no longer fetches from localStorage.
+        setUpdateCount(count => count + 1);
+    }, []);
 
-    // Effect to initialize data from localStorage on mount (client-side only)
+    // Effect to update localStorage whenever data changes (kept for potential debugging or future use)
     useEffect(() => {
         if (typeof window === 'undefined') {
             return;
         }
         try {
-            const item = window.localStorage.getItem(key);
-            if (item) {
-                setData(JSON.parse(item));
-            } else {
-                // If no data in localStorage, initialize it with the default data
-                window.localStorage.setItem(key, JSON.stringify(initialDataRef.current));
-                setData(initialDataRef.current);
-            }
-        } catch (error) {
-            console.error(`Error reading localStorage key “${key}”:`, error);
-        }
-    }, [key]);
-
-    // Effect to update localStorage whenever data changes
-    useEffect(() => {
-        if (typeof window === 'undefined') {
-            return;
-        }
-        try {
+            // We can still write to localStorage for debugging, but it's not the source of truth.
             window.localStorage.setItem(key, JSON.stringify(data));
         } catch (error) {
             console.error(`Error setting localStorage key “${key}”:`, error);

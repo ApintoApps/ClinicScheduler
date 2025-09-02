@@ -1,4 +1,5 @@
-
+// This file now only contains the initial data structures for seeding the database.
+// The application will fetch data from the database, not from these arrays.
 
 export type AppointmentStatus = {
     id: string;
@@ -54,7 +55,7 @@ export const appointmentsData: Appointment[] = [
     id: "appt-1",
     clientId: "client-1",
     appointmentStatusId: "status-2", // Due
-    date: '2025-09-01T12:00:00Z',
+    date: '2025-09-02T12:00:00Z',
     time: "8:00 AM - 9:00 AM",
     appointmentTypeId: "at-1",
   },
@@ -229,3 +230,16 @@ export type ImportLogEntry = {
     successfulImports: number;
     incompleteRecords: number;
 };
+
+
+export const allTimeSlots = [
+    "8:00 AM - 9:00 AM",
+    "9:00 AM - 10:00 AM",
+    "10:00 AM - 11:00 AM",
+    "11:00 AM - 12:00 PM",
+    "12:00 PM - 1:00 PM",
+    "1:00 PM - 2:00 PM",
+    "2:00 PM - 3:00 PM",
+    "3:00 PM - 4:00 PM",
+    "4:00 PM - 5:00 PM",
+];
