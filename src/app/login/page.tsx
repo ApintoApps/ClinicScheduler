@@ -1,16 +1,13 @@
-
 'use client';
 
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AppLogo } from '@/components/app-logo';
 import { useToast } from '@/hooks/use-toast';
-import { usersData } from '@/lib/data';
 import { useState } from 'react';
 
 export default function LoginPage() {
@@ -21,28 +18,18 @@ export default function LoginPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    const user = usersData.find(u => u.email.toLowerCase() === email.toLowerCase());
 
-    if (email === 'jakjoejoe@gmail.com' && password === 'admin') {
+    // Simplified login for prototype. In production, this would check the DB.
+    if ((email === 'admin@aintogh.com' || email === 'jakjoejoe@gmail.com') && password === 'admin') {
          router.push('/dashboard');
          return;
     }
 
-    if (user && user.status === 'Pending') {
-        toast({
-            title: "Login Failed",
-            description: "Your account is pending approval from an administrator.",
-            variant: "destructive",
-        });
-    } else if (user && user.status === 'Approved') {
-        router.push('/dashboard');
-    } else {
-         toast({
-            title: "Login Failed",
-            description: "Invalid email or password.",
-            variant: "destructive",
-        });
-    }
+    toast({
+        title: "Login Failed",
+        description: "Invalid email or password. Use admin@aintogh.com / admin",
+        variant: "destructive",
+    });
   };
 
   return (
@@ -60,7 +47,7 @@ export default function LoginPage() {
             <div className="grid gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} className="bg-white" />
+                <Input id="email" type="email" placeholder="admin@aintogh.com" required value={email} onChange={(e) => setEmail(e.target.value)} className="bg-white" />
               </div>
               <div className="grid gap-2">
                 <div className="flex items-center">

@@ -1,133 +1,62 @@
-
 'use client';
 
-import { useCallback, useEffect } from 'react';
-import { useLocalStorageManager } from './use-local-storage-manager';
-import { appointmentsData, type Appointment, appointmentStatusData, type AppointmentStatus } from '@/lib/data';
+import { useCallback, useState, useEffect } from 'react';
 import { useToast } from './use-toast';
-import { utcToZonedTime, isSameDayInUTC } from '@/lib/utils';
-import { isFuture, isPast } from 'date-fns';
-import { useClientManager } from './use-client-manager';
+import { getAppointments, addAppointment as addApptAction, updateAppointment as updateApptAction, deleteAppointment as deleteApptAction, getAppointmentStatuses } from '@/lib/actions';
 
 export function useAppointmentManager() {
     const { toast } = useToast();
-    const { getClientById } = useClientManager();
-    const { 
-        data: appointments,
-        setData: setAppointments,
-        addItem: addAppointmentDirectly, 
-        updateItem: updateAppointmentDirectly,
-        deleteItem: deleteAppointmentDirectly,
-    } = useLocalStorageManager<Appointment>('allAppointments', appointmentsData);
+    const [appointments, setAppointments] = useState<any[]>([]);
+    const [appointmentStatuses, setAppointmentStatuses] = useState<any[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
-    const { data: appointmentStatuses } = useLocalStorageManager<AppointmentStatus>('appointmentStatuses', appointmentStatusData);
-
-    const updateStatuses = useCallback(() => {
-        const today = utcToZonedTime(new Date());
-        
-        const completedStatus = appointmentStatuses.find(s => s.name === 'Completed');
-        const cancelledStatus = appointmentStatuses.find(s => s.name === 'Cancelled');
-        const overdueStatus = appointmentStatuses.find(s => s.name === 'Overdue');
-        const dueStatus = appointmentStatuses.find(s => s.name === 'Due');
-        const pendingStatus = appointmentStatuses.find(s => s.name === 'Pending');
-        
-        const updatedAppointments = appointments.map(appointment => {
-            const currentStatusId = appointment.appointmentStatusId;
-            const a = { ...appointment };
-
-            // Only update statuses that are not manually set to a final state
-            if (currentStatusId !== completedStatus?.id && currentStatusId !== cancelledStatus?.id) {
-                const appointmentDate = utcToZonedTime(appointment.date);
-                if (isPast(appointmentDate) && !isSameDayInUTC(appointmentDate, today)) {
-                    a.appointmentStatusId = overdueStatus?.id || currentStatusId;
-                } else if (isSameDayInUTC(appointmentDate, today)) {
-                    a.appointmentStatusId = dueStatus?.id || currentStatusId;
-                } else if (isFuture(appointmentDate)) {
-                    a.appointmentStatusId = pendingStatus?.id || currentStatusId;
-                }
-            }
-            return a;
-        });
-        
-        setAppointments(prev => {
-            if (JSON.stringify(prev) !== JSON.stringify(updatedAppointments)) {
-                return updatedAppointments;
-            }
-            return prev;
-        });
-    }, [appointments, setAppointments, appointmentStatuses]);
+    const refresh = useCallback(async () => {
+        setIsLoading(true);
+        try {
+            const [a, s] = await Promise.all([getAppointments(), getAppointmentStatuses()]);
+            setAppointments(a);
+            setAppointmentStatuses(s);
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
 
     useEffect(() => {
-        // Run once on initial load
-        updateStatuses();
-        
-        // And then run every 30 seconds to keep statuses fresh
-        const intervalId = setInterval(updateStatuses, 30000); 
+        refresh();
+    }, [refresh]);
 
-        return () => clearInterval(intervalId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []); // Run only once on initial mount to set up interval
-
-    const addAppointment = useCallback((newAppointment: Omit<Appointment, 'id' | 'appointmentStatusId'>) => {
+    const addAppointment = useCallback(async (newAppointment: any) => {
         const pendingStatus = appointmentStatuses.find(s => s.name === 'Pending');
-        if (!pendingStatus) {
-            toast({ title: 'Error', description: "Could not find 'Pending' status.", variant: 'destructive'});
-            return;
-        }
-
-        const appointmentToAdd: Appointment = {
+        const appointmentToAdd = {
             ...newAppointment,
             id: `appt-${Date.now()}`,
-            appointmentStatusId: pendingStatus.id
+            appointmentStatusId: pendingStatus?.id || 'status-1'
         }
-        addAppointmentDirectly(appointmentToAdd);
-    }, [addAppointmentDirectly, appointmentStatuses, toast]);
+        await addApptAction(appointmentToAdd);
+        toast({ title: 'Appointment Booked', variant: 'success'});
+        refresh();
+    }, [appointmentStatuses, toast, refresh]);
     
-    const updateAppointment = useCallback((appointmentId: string, updatedAppointmentData: Partial<Omit<Appointment, 'id' | 'clientId'>>) => {
-        const appointmentToUpdate = appointments.find(a => a.id === appointmentId);
-        if (!appointmentToUpdate) return;
-        
-        let finalUpdatedData = { ...appointmentToUpdate, ...updatedAppointmentData };
+    const updateAppointment = useCallback(async (appointmentId: string, updatedAppointmentData: any) => {
+        await updateApptAction(appointmentId, updatedAppointmentData);
+        toast({ title: "Appointment Updated", variant: "success" });
+        refresh();
+    }, [toast, refresh]);
 
-        // If the date was changed, automatically update the status
-        if (updatedAppointmentData.date && updatedAppointmentData.date !== appointmentToUpdate.date) {
-            const today = utcToZonedTime(new Date());
-            const newAppointmentDate = utcToZonedTime(finalUpdatedData.date);
-
-            const overdueStatus = appointmentStatuses.find(s => s.name === 'Overdue');
-            const dueStatus = appointmentStatuses.find(s => s.name === 'Due');
-            const pendingStatus = appointmentStatuses.find(s => s.name === 'Pending');
-
-            if (isPast(newAppointmentDate) && !isSameDayInUTC(newAppointmentDate, today)) {
-                finalUpdatedData.appointmentStatusId = overdueStatus?.id || finalUpdatedData.appointmentStatusId;
-            } else if (isSameDayInUTC(newAppointmentDate, today)) {
-                finalUpdatedData.appointmentStatusId = dueStatus?.id || finalUpdatedData.appointmentStatusId;
-            } else if (isFuture(newAppointmentDate)) {
-                finalUpdatedData.appointmentStatusId = pendingStatus?.id || finalUpdatedData.appointmentStatusId;
-            }
-        }
-
-        updateAppointmentDirectly((appointment) => appointment.id === appointmentId, finalUpdatedData);
-        const client = getClientById(finalUpdatedData.clientId);
-
-        toast({
-            title: "Appointment Updated",
-            description: `The appointment for ${client?.name} has been rescheduled.`,
-            variant: "success",
-        });
-    }, [appointments, updateAppointmentDirectly, toast, appointmentStatuses, getClientById]);
-
-    const deleteAppointment = useCallback((appointmentId: string) => {
-        deleteAppointmentDirectly((appointment) => appointment.id === appointmentId);
-        // Toast is handled in the component
-    }, [deleteAppointmentDirectly]);
+    const deleteAppointment = useCallback(async (appointmentId: string) => {
+        await deleteApptAction(appointmentId);
+        refresh();
+    }, [refresh]);
 
     return {
         appointments,
         appointmentStatuses,
-        setAppointments,
         addAppointment,
         updateAppointment,
         deleteAppointment,
+        isLoading,
+        refresh
     };
 }
