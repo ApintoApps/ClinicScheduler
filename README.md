@@ -2,21 +2,22 @@
 
 A professional Antenatal Care (ANC) scheduling system built with Next.js 15, PostgreSQL, Drizzle ORM, and Genkit AI.
 
-## GitHub Remote Setup
+## GitHub Remote Setup (HTTPS Method)
 
-To "log out" of the old remote and connect to the new repository at `git@github.com:ApintoApps/ClinicScheduler.git`, follow these steps:
+If you get a "Permission denied (publickey)" error, it means you haven't set up SSH keys. Follow these steps to use HTTPS instead:
 
-1. **Initialize Git (if not already done):**
-   ```bash
-   git init
-   ```
-
-2. **Switch to the new remote:**
-   Run the helper script added to `package.json`:
+1. **Reset Remote to HTTPS:**
+   Run the following command in your terminal:
    ```bash
    npm run git:setup
    ```
-   *This command removes the old 'origin' and adds the new one.*
+   *This removes the old SSH 'origin' and adds the HTTPS one.*
+
+2. **Generate a Personal Access Token (PAT):**
+   - Go to [GitHub Settings > Developer Settings > Personal access tokens > Tokens (classic)](https://github.com/settings/tokens).
+   - Click **Generate new token (classic)**.
+   - Give it a name (e.g., "ClinicScheduler") and select the **repo** scope.
+   - Copy the token immediately! (You won't see it again).
 
 3. **Push your code:**
    ```bash
@@ -24,12 +25,13 @@ To "log out" of the old remote and connect to the new repository at `git@github.
    git commit -m "Initial commit to new repository"
    git push -u origin main
    ```
+   - When prompted for a **username**, enter your GitHub username.
+   - When prompted for a **password**, **PASTE THE TOKEN** you just generated (standard passwords no longer work for Git pushes).
 
 ## Local Development
 
 1. **Install dependencies:**
-   ```bashgit branch -M main
-
+   ```bash
    npm install
    ```
 
