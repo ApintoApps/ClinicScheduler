@@ -28,7 +28,8 @@ To "log out" of the old remote and connect to the new repository at `git@github.
 ## Local Development
 
 1. **Install dependencies:**
-   ```bash
+   ```bashgit branch -M main
+
    npm install
    ```
 
