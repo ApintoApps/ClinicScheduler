@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "tsx src/lib/db/seed.ts"
+    "db:seed": "tsx src/lib/db/seed.ts",
+    "git:setup": "git remote remove origin || true && git remote add origin git@github.com:ApintoApps/ClinicScheduler.git && git branch -M main"
   },
   "dependencies": {
     "@genkit-ai/googleai": "^1.14.1",
